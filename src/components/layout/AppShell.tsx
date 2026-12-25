@@ -31,13 +31,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [flushPendingSave]);
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex h-dvh overflow-hidden">
       <OrientationController />
       <PlayerProfileModal />
       <Sidebar />
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopBar />
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4 pt-2 md:px-6">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4 pt-2 md:px-6 land:px-3 land:pb-2 land:pt-1.5">
           <div className="mx-auto max-w-[1600px]">{children}</div>
         </main>
       </div>

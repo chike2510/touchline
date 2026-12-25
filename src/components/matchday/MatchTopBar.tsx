@@ -24,8 +24,8 @@ export function MatchTopBar({
 }) {
   const statusLabel = status === "half-time" ? "HT" : status === "finished" ? "FT" : `${minute}'`;
   return (
-    <div className="glass-panel flex flex-col gap-1 rounded-card px-3 py-1.5">
-      <div className="flex items-center justify-between text-[11px] text-ink-500">
+    <div className="glass-panel flex flex-col gap-1 rounded-card px-3 py-1.5 land:py-1">
+      <div className="flex items-center justify-between text-[11px] text-ink-500 land:hidden">
         <span className="truncate">{competitionName} · {stadiumName} · {attendance.toLocaleString()}</span>
         <span className="flex shrink-0 items-center gap-1">
           {WEATHER_ICON[weather]}

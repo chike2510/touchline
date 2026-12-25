@@ -77,9 +77,9 @@ export default function SquadPage() {
   }
 
   return (
-    <div className="flex flex-col gap-3 py-3 lg:flex-row lg:items-start lg:gap-4">
+    <div className="flex flex-col gap-3 py-3 lg:flex-row lg:items-start lg:gap-4 land:gap-2 land:py-1">
       <div className="min-w-0 flex-1">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between land:hidden">
           <h1 className="font-display text-2xl text-ink-100">Squad</h1>
         </div>
 

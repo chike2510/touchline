@@ -226,7 +226,7 @@ export default function SettingsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-3 py-3">
+    <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl text-ink-100">Settings</h1>
         <button onClick={resetPrefs} className="flex items-center gap-1.5 rounded-card border border-navy-600 px-3 py-1.5 text-xs text-ink-300 hover:bg-navy-800">
@@ -243,7 +243,7 @@ export default function SettingsPage() {
       </div>
 
       {tab === "Overview" && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 land:grid-cols-3 land:gap-2">
           <GameplaySection prefs={prefs} update={update} />
           <MatchSection prefs={prefs} update={update} />
           <InterfaceSection />

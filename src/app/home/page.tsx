@@ -25,7 +25,7 @@ const TONE_TEXT: Record<string, string> = {
 
 function SectionCard({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="glass-panel flex flex-col gap-2.5 rounded-card p-4">
+    <div className="tl-card glass-panel flex flex-col gap-2.5 rounded-card p-4 land:gap-1.5">
       <div className="flex items-center justify-between">
         <p className="text-xs font-bold uppercase tracking-wide text-accent-400">{title}</p>
         {right}
@@ -126,10 +126,10 @@ export default function HomePage() {
   const opponentRank = standings.findIndex((r) => r.clubId === opponentId) + 1;
 
   return (
-    <div className="flex flex-col gap-4 py-3 pb-16">
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+    <div className="flex flex-col gap-4 py-3 pb-16 land:gap-3 land:py-1 land:pb-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 land:grid-cols-3 land:gap-3">
         {/* Column 1 */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 land:gap-3">
           <SectionCard title="Next Match" right={<ChevronRight size={15} className="text-ink-500" />}>
             {nextFixture ? (
               <>
@@ -180,7 +180,7 @@ export default function HomePage() {
         </div>
 
         {/* Column 2 */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 land:gap-3">
           <SectionCard title="League Table" right={<button onClick={() => setShowFullTable(true)}><ChevronRight size={15} className="text-ink-500" /></button>}>
             <table className="w-full text-xs">
               <thead>
@@ -252,7 +252,7 @@ export default function HomePage() {
         </div>
 
         {/* Column 3 */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 land:gap-3">
           <SectionCard title="Team Status" right={<RefreshCcw size={13} className="text-ink-500" />}>
             {teamStatus && (
               <div className="flex flex-col gap-1.5 text-sm">

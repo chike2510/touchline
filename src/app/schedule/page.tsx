@@ -49,7 +49,7 @@ export default function SchedulePage() {
   if (!world || !club) return <p className="px-4 py-6 text-sm text-ink-500">No save loaded.</p>;
 
   return (
-    <div className="flex flex-col gap-3 py-3">
+    <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
       <h1 className="font-display text-2xl text-ink-100">Schedule</h1>
 
       <SectionCard title="Upcoming fixtures" subtitle="League, cups and Europe">

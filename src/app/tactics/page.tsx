@@ -244,8 +244,8 @@ export default function TacticsPage() {
   const intensity = intensityScore(tactic);
 
   return (
-    <div className="flex flex-col gap-3 py-3">
-      <div className="glass-panel flex flex-wrap items-center gap-3 rounded-card px-4 py-3">
+    <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
+      <div className="glass-panel flex flex-wrap items-center gap-3 rounded-card px-4 py-3 land:hidden">
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-xl leading-tight text-ink-100">Tactics</h1>
           <p className="truncate text-xs text-ink-500">{style.label} · {tactic.inPossession.formation} → {tactic.outOfPossession.formation} · {tactic.mentality.replace(/-/g, " ")}</p>
@@ -262,7 +262,7 @@ export default function TacticsPage() {
           <button
             key={t}
             onClick={() => setTopTab(t)}
-            className={`shrink-0 px-3 py-2 text-sm transition-colors duration-150 ${
+            className={`shrink-0 px-3 py-2 text-sm transition-colors duration-150 land:py-1 ${
               topTab === t ? "border-b-2 border-accent-500 font-medium text-ink-100" : "text-ink-500"
             }`}
           >
@@ -272,7 +272,7 @@ export default function TacticsPage() {
       </div>
 
       {topTab === "Overview" && (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[260px_1fr_300px]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[260px_1fr_300px] land:grid-cols-[195px_minmax(0,1fr)_215px] land:gap-3">
           {/* Left column */}
           <div className="flex flex-col gap-3">
             <button onClick={() => setCreatingTactic(true)} className="rounded-card border border-navy-600 bg-navy-900 p-3 text-left hover:bg-navy-800">
@@ -313,11 +313,11 @@ export default function TacticsPage() {
 
           {/* Center column */}
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between rounded-card border border-navy-600 bg-navy-900 px-3 py-2">
+            <div className="flex items-center justify-between rounded-card border border-navy-600 bg-navy-900 px-3 py-2 land:py-1.5">
               <button onClick={() => setChangingFormation(true)} className="text-left">
                 <p className="text-[11px] uppercase tracking-wide text-ink-500">Formation</p>
                 <p className="text-sm font-semibold text-ink-100">
-                  {tactic.inPossession.formation} <span className="text-ink-500">IN POSSESSION</span>
+                  {tactic.inPossession.formation} <span className="text-ink-500 land:hidden">IN POSSESSION</span>
                 </p>
               </button>
               <div className="flex gap-4">
@@ -326,7 +326,7 @@ export default function TacticsPage() {
               </div>
             </div>
 
-            <div className="relative rounded-card border border-navy-600 bg-navy-900 p-3">
+            <div className="relative rounded-card border border-navy-600 bg-navy-900 p-3 land:p-2">
               <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
                 <button
                   onClick={() => setPitchPhase((p) => (p === "in" ? "out" : "in"))}
@@ -340,7 +340,7 @@ export default function TacticsPage() {
                 </button>
               </div>
 
-              <div className="mx-auto max-w-sm">
+              <div className="tl-pitch-wrap mx-auto max-w-sm land:max-w-none">
                 {pitchPhase === "in" ? (
                   <FormationPitch
                     coords={inCoords} slotPositions={inSlots} assignments={inAssignments}
@@ -496,7 +496,7 @@ export default function TacticsPage() {
       {topTab === "Player" && (
         <Card>
           <CardHeader title="Player Instructions" subtitle="Tap a slot on the pitch to change that player's role and duty" />
-          <div className="mx-auto max-w-sm">
+          <div className="tl-pitch-wrap mx-auto max-w-sm land:max-w-none">
             <FormationPitch
               coords={inCoords} slotPositions={inSlots} assignments={inAssignments}
               players={world.players} onSlotClick={(i) => setSelectedSlot(i)} selectedSlot={selectedSlot}
@@ -788,7 +788,7 @@ function FormationPopover({ currentFormation, onPick, onClose }: { currentFormat
   const [category, setCategory] = useState<"3-at-back" | "4-at-back" | "5-at-back">(FORMATION_CATEGORY[currentFormation] ?? "4-at-back");
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-card bg-navy-900 p-4" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[94dvh] w-full max-w-sm overflow-y-auto rounded-card bg-navy-900 p-4 land:max-w-lg land:p-3" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <p className="font-display text-lg text-ink-100">Change formation</p>
           <button onClick={onClose}><X size={18} className="text-ink-500" /></button>
@@ -800,9 +800,9 @@ function FormationPopover({ currentFormation, onPick, onClose }: { currentFormat
             </button>
           ))}
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 land:grid land:grid-cols-3">
           {FORMATIONS.filter((f) => FORMATION_CATEGORY[f] === category).map((f) => (
-            <button key={f} onClick={() => onPick(f)} className={`rounded-card px-3 py-2 text-left text-sm ${f === currentFormation ? "bg-accent-500/20 text-accent-400" : "text-ink-200 hover:bg-navy-800"}`}>
+            <button key={f} onClick={() => onPick(f)} className={`rounded-card px-3 py-2 text-left text-sm land:py-1.5 land:text-center ${f === currentFormation ? "bg-accent-500/20 text-accent-400" : "text-ink-200 hover:bg-navy-800"}`}>
               {f}
             </button>
           ))}
@@ -824,7 +824,7 @@ function CreateTacticModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-card bg-navy-900 sm:rounded-card">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col land:max-h-[94dvh] land:max-w-2xl overflow-hidden rounded-t-card bg-navy-900 sm:rounded-card">
         <div className="flex items-center justify-between border-b border-navy-700 px-4 py-3">
           <p className="font-display text-lg text-ink-100">Create Tactic</p>
           <button onClick={onClose} className="text-ink-500"><X size={18} /></button>
@@ -839,7 +839,7 @@ function CreateTacticModal({
               </button>
             ))}
           </div>
-          <div className="mb-4 flex flex-col gap-1">
+          <div className="mb-4 flex flex-col gap-1 land:grid land:grid-cols-3">
             {formationsInCategory.map((f) => (
               <button key={f} onClick={() => setFormation(f)}
                 className={`flex items-center justify-between rounded-card px-3 py-2 text-sm ${formation === f ? "bg-accent-500/20 text-accent-400" : "text-ink-200 hover:bg-navy-800"}`}>

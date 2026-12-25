@@ -86,6 +86,11 @@ const config: Config = {
       },
       screens: {
         xs: "375px",
+        // Phone landscape (e.g. 844x390): width breakpoints lie here — an
+        // 844px-wide phone is NOT a desktop. Height is the constraint, so
+        // `land:` targets short landscape viewports specifically and is
+        // the primary phone mode (FM Mobile style).
+        land: { raw: "(orientation: landscape) and (max-height: 500px)" },
       },
       transitionDuration: {
         150: "150ms",

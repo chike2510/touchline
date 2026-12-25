@@ -77,7 +77,7 @@ export default function NewGamePage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
+    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4 land:max-w-3xl land:gap-2 land:py-2">
       <div>
         <h1 className="font-display text-2xl text-ink-100">New career</h1>
         <p className="text-sm text-ink-500">Set up your manager and pick a club to take charge of.</p>
@@ -180,7 +180,7 @@ export default function NewGamePage() {
             placeholder="Search clubs…"
             className="mb-3 w-full rounded-card border border-navy-600 bg-navy-800 px-3 py-2 text-sm text-ink-100 outline-none"
           />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 land:grid-cols-5">
             {clubsInLeague.map((c) => (
               <button
                 key={c.id}

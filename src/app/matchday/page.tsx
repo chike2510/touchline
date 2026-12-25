@@ -261,7 +261,7 @@ export default function MatchdayPage() {
   // ---- Build-up screen (before kickoff) --------------------------------------
   if (!isLive) {
     return (
-      <div className="flex flex-col gap-3 py-3">
+      <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
         <h1 className="font-display text-2xl text-ink-100">Matchday build-up</h1>
         <Card>
           <CardHeader
@@ -308,7 +308,7 @@ export default function MatchdayPage() {
   // ---- Live match --------------------------------------------------------------
   if (!talkDone) {
     return (
-      <div className="flex flex-col gap-3 py-3">
+      <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
         <BriefingCard world={world} fixture={fixture} onTalk={(talk) => {
           if (talk) {
             const xi = Object.keys(world.activeTactic.playerRoles);
@@ -354,7 +354,7 @@ export default function MatchdayPage() {
   const possessionHome = totalPoss > 0 ? Math.round((state.possessionHomeTicks / totalPoss) * 100) : 50;
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col gap-1.5 bg-navy-950 p-2">
+    <div className="fixed inset-0 z-30 flex flex-col gap-1.5 bg-navy-950 p-2 land:grid land:grid-cols-[minmax(0,1fr)_292px] land:grid-rows-[auto_minmax(0,1fr)_auto_auto]">
       {goalMoment && (
         <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center">
           <div className="animate-bounce rounded-card bg-gradient-to-r from-accent-500 to-pulse-500 px-8 py-4 text-center shadow-glow">
@@ -364,7 +364,7 @@ export default function MatchdayPage() {
         </div>
       )}
 
-      <MatchTopBar
+      <div className="land:col-span-2"><MatchTopBar
         competitionName={competitionName}
         homeName={homeClub?.shortName ?? "Home"}
         awayName={awayClub?.shortName ?? "Away"}
@@ -379,9 +379,9 @@ export default function MatchdayPage() {
         stadiumName={homeClub?.stadium.name ?? "Stadium"}
         attendance={Math.round((homeClub?.stadium.avgAttendance ?? 20000) * 0.9)}
         weather={fixture.weather}
-      />
+      /></div>
 
-      <div className="min-h-0 flex-1">
+      <div className="min-h-0 flex-1 land:row-span-3">
         <PitchViz
           minute={state.minute}
           possessionHome={possessionHome}
@@ -397,14 +397,14 @@ export default function MatchdayPage() {
       </div>
 
       {latestCommentary && (
-        <div className="glass-panel flex items-center gap-2 rounded-card px-3 py-2 text-sm">
+        <div className="glass-panel flex min-w-0 items-center gap-2 rounded-card px-3 py-2 text-sm land:self-start land:py-1.5 land:text-xs">
           <span className="font-data text-xs text-ink-500">{latestCommentary.minute}&apos;</span>
           <span className="truncate text-ink-200">{latestCommentary.text}</span>
         </div>
       )}
 
       {!finished && (
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {pausedForHalfTime ? (
             <button
               onClick={() => { setPausedForHalfTime(false); setIsPlaying(true); }}
@@ -459,7 +459,7 @@ export default function MatchdayPage() {
       {/* Floating corner icon toolbar — tap to open the corresponding panel
           as a bottom sheet, instead of three cards always stacked below the
           pitch. */}
-      <div className="fixed bottom-36 right-3 z-30 flex flex-col gap-2">
+      <div className="fixed bottom-36 right-3 z-30 flex flex-col gap-2 land:bottom-2 land:right-[302px] land:gap-1.5">
         <ToolbarIcon
           icon={<Users size={18} />}
           label="Subs"
@@ -487,7 +487,7 @@ export default function MatchdayPage() {
           onClick={() => setActivePanel(null)}
         >
           <div
-            className="glass-panel max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-t-card rounded-b-none p-4"
+            className="tl-card glass-panel max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-t-card rounded-b-none p-4 land:max-h-[92dvh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between">
@@ -562,17 +562,17 @@ function BriefingCard({ world, fixture, onTalk }: {
   const oppManager = opp.managerId ? world.managers[opp.managerId] : undefined;
   const [picked, setPicked] = useState<TeamTalkId | null>(null);
   return (
-    <div className="glass-panel flex flex-col gap-3 rounded-card p-4">
+    <div className="tl-card glass-panel flex flex-col gap-3 rounded-card p-4 land:gap-2">
       <div>
         <p className="text-[11px] uppercase tracking-wide text-ink-500">Pre-match briefing</p>
         <h2 className="font-display text-lg text-ink-100">{userClub.name} vs {opp.name}</h2>
         <p className="text-xs text-ink-500">{fixture.kickoff.slice(0, 10)} · {fixture.weather} · {fixture.homeClubId === world.userClubId ? "Home" : "Away"}</p>
       </div>
-      <div className="grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">Your form</p><p className="font-data font-bold text-ink-100">{clubForm(world, userClub.id)}</p></div>
-        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">{opp.shortName} form</p><p className="font-data font-bold text-ink-100">{clubForm(world, opp.id)}</p></div>
-        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">Opponent style</p><p className="capitalize text-ink-100">{opp.culture.playingPhilosophy.replace("-", " ")}{oppManager ? ` · ${oppManager.tacticalTendencies.preferredFormation} · ${oppManager.tacticalTendencies.mentality.replace(/-/g, " ")}` : ""}</p></div>
-        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">Tactical Effectiveness</p><p className="font-data font-bold text-positive-500">{eff.overall} <span className="text-[10px] font-normal text-ink-500">ability {eff.ability} · info {eff.nextMatchInfo} · buy-in {eff.buyIn} · understanding {eff.understanding}</span></p></div>
+      <div className="grid grid-cols-2 gap-2 text-sm land:grid-cols-4 land:text-xs">
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">Your form</p><p className="font-data font-bold text-ink-100">{clubForm(world, userClub.id)}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">{opp.shortName} form</p><p className="font-data font-bold text-ink-100">{clubForm(world, opp.id)}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">Opponent style</p><p className="capitalize text-ink-100">{opp.culture.playingPhilosophy.replace("-", " ")}{oppManager ? ` · ${oppManager.tacticalTendencies.preferredFormation} · ${oppManager.tacticalTendencies.mentality.replace(/-/g, " ")}` : ""}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">Tactical Effectiveness</p><p className="font-data font-bold text-positive-500">{eff.overall} <span className="text-[10px] font-normal text-ink-500">ability {eff.ability} · info {eff.nextMatchInfo} · buy-in {eff.buyIn} · understanding {eff.understanding}</span></p></div>
       </div>
       <p className="text-xs text-ink-400">
         Unavailable: {unavailable.length ? unavailable.map((p) => `${p!.lastName} (${p!.injuryStatus?.description ?? "suspended"})`).join(", ") : "none"}.
@@ -581,17 +581,17 @@ function BriefingCard({ world, fixture, onTalk }: {
       {onTalk && (
         <div>
           <p className="mb-1.5 text-xs font-medium text-ink-200">Team talk</p>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 land:grid land:grid-cols-5">
             {TEAM_TALKS.map((t) => (
-              <button key={t.id} onClick={() => setPicked(t.id)}
-                className={`rounded-card px-3 py-2 text-left ${picked === t.id ? "bg-accent-500/20 ring-1 ring-accent-400" : "bg-navy-800 hover:bg-navy-700"}`}>
-                <span className="block text-sm font-medium text-ink-100">“{t.label}”</span>
-                <span className="block text-[11px] text-ink-500">{t.blurb}</span>
+              <button key={t.id} title={t.blurb} onClick={() => setPicked(t.id)}
+                className={`rounded-card px-3 py-2 text-left land:px-2 land:py-1.5 ${picked === t.id ? "bg-accent-500/20 ring-1 ring-accent-400" : "bg-navy-800 hover:bg-navy-700"}`}>
+                <span className="block text-sm font-medium text-ink-100 land:text-[13px] land:leading-tight">“{t.label}”</span>
+                <span className="block text-[11px] text-ink-500 land:hidden">{t.blurb}</span>
               </button>
             ))}
           </div>
           <button onClick={() => onTalk(picked)} disabled={!picked}
-            className="mt-3 w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-sm font-bold text-white shadow-glow disabled:opacity-40 active:scale-95">
+            className="mt-3 w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-sm font-bold text-white shadow-glow disabled:opacity-40 active:scale-95 land:mt-2 land:py-2">
             {picked ? "Give talk & kick off" : "Pick a team talk"}
           </button>
           <button onClick={() => onTalk(null)} className="mt-1.5 w-full py-1 text-xs text-ink-500">Skip team talk</button>
@@ -607,7 +607,7 @@ function ToolbarIcon({
   return (
     <button
       onClick={onClick}
-      className={`glass-panel relative flex h-12 w-12 flex-col items-center justify-center gap-0 rounded-full transition-transform duration-150 active:scale-90 ${
+      className={`glass-panel relative flex h-12 w-12 land:h-10 land:w-10 flex-col items-center justify-center gap-0 rounded-full transition-transform duration-150 active:scale-90 ${
         active ? "ring-2 ring-accent-400" : ""
       }`}
       aria-label={label}
@@ -633,20 +633,20 @@ function LiveTweaks({ tactic, cooldownUntil, minute, onTactic, onShout }: {
   const cycle = <T,>(arr: readonly T[], cur: T, dir: 1 | -1): T => arr[Math.max(0, Math.min(arr.length - 1, arr.indexOf(cur) + dir))]!;
   const btn = "rounded-card bg-navy-800 px-2.5 py-1.5 text-xs font-semibold text-ink-200 active:scale-95 disabled:opacity-40";
   return (
-    <div className="glass-panel flex flex-nowrap items-center gap-x-2 gap-y-1.5 overflow-x-auto whitespace-nowrap rounded-card px-3 py-2 lg:flex-wrap lg:gap-x-3">
+    <div className="glass-panel flex min-w-0 flex-nowrap items-center gap-x-2 gap-y-1.5 overflow-x-auto whitespace-nowrap rounded-card px-3 py-2 lg:flex-wrap lg:gap-x-3 land:flex-wrap land:whitespace-normal land:px-2 land:py-1.5">
       <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Tweaks</p>
       <div className="flex flex-nowrap items-center gap-1.5">
         <span className="text-xs text-ink-400">Mentality</span>
         <button className={btn} disabled={mi <= 0} onClick={() => onTactic({ ...tactic, mentality: mentalities[mi - 1]! })}>−</button>
-        <span className="min-w-24 text-center text-xs font-bold capitalize text-ink-100">{tactic.mentality.replace(/-/g, " ")}</span>
+        <span className="min-w-24 land:min-w-16 text-center text-xs font-bold capitalize text-ink-100">{tactic.mentality.replace(/-/g, " ")}</span>
         <button className={btn} disabled={mi >= mentalities.length - 1} onClick={() => onTactic({ ...tactic, mentality: mentalities[mi + 1]! })}>+</button>
         <span className="ml-2 text-xs text-ink-400">Tempo</span>
         <button className={btn} onClick={() => onTactic({ ...tactic, inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: cycle(tempos, tactic.inPossession.instructions.tempo, -1) } } })}>−</button>
-        <span className="min-w-14 text-center text-xs font-bold capitalize text-ink-100">{tactic.inPossession.instructions.tempo}</span>
+        <span className="min-w-14 land:min-w-10 text-center text-xs font-bold capitalize text-ink-100">{tactic.inPossession.instructions.tempo}</span>
         <button className={btn} onClick={() => onTactic({ ...tactic, inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: cycle(tempos, tactic.inPossession.instructions.tempo, 1) } } })}>+</button>
         <span className="ml-2 text-xs text-ink-400">Pressing</span>
         <button className={btn} onClick={() => onTactic({ ...tactic, outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: cycle(presses, tactic.outOfPossession.instructions.closingDown, -1) } } })}>−</button>
-        <span className="min-w-20 text-center text-xs font-bold capitalize text-ink-100">{tactic.outOfPossession.instructions.closingDown.replace(/-/g, " ")}</span>
+        <span className="min-w-20 land:min-w-14 text-center text-xs font-bold capitalize text-ink-100">{tactic.outOfPossession.instructions.closingDown.replace(/-/g, " ")}</span>
         <button className={btn} onClick={() => onTactic({ ...tactic, outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: cycle(presses, tactic.outOfPossession.instructions.closingDown, 1) } } })}>+</button>
       </div>
       <div className="flex flex-nowrap gap-1.5">

@@ -38,36 +38,37 @@ export function Sidebar() {
   const reputationStars = Math.round((manager?.reputation ?? 0) / 40); // 1-200 -> 0-5
 
   return (
-    <aside className="glass-panel flex h-dvh w-16 shrink-0 flex-col overflow-y-auto rounded-none border-y-0 border-l-0 md:w-60">
-      <div className="flex shrink-0 items-center gap-2.5 border-b border-glass-border px-2.5 py-3 md:px-4">
+    <aside className="glass-panel flex h-dvh w-16 shrink-0 flex-col overflow-y-auto rounded-none border-y-0 border-l-0 md:w-60 land:!w-14">
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-glass-border px-2.5 py-3 md:px-4 land:justify-center land:px-1 land:py-2">
         <ClubCrest clubId={club?.id} abbreviation={club?.abbreviation ?? "TL"} color={club?.colors.primary} size={32} />
-        <div className="hidden min-w-0 md:block">
+        <div className="hidden min-w-0 md:block land:!hidden">
           <p className="truncate text-sm font-semibold leading-tight text-ink-100">{club?.name ?? meta?.clubName ?? "Touchline"}</p>
           <p className="truncate text-[11px] leading-tight text-ink-500">{manager ? `${manager.firstName} ${manager.lastName}` : "No manager"}</p>
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-0.5 px-1.5 py-2 md:px-2.5">
+      <nav className="flex flex-1 flex-col gap-0.5 px-1.5 py-2 md:px-2.5 land:gap-0 land:px-1 land:py-1">
         {NAV_ITEMS.map(({ href, label, Icon }) => {
           const active = pathname === href || (href !== "/home" && pathname?.startsWith(href));
           return (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-2.5 rounded-card px-2.5 py-2 text-[13px] transition-all duration-150 ${
+              title={label}
+              className={`flex items-center gap-2.5 rounded-card px-2.5 py-2 text-[13px] transition-all duration-150 land:justify-center land:px-1 land:py-[5px] ${
                 active
                   ? "border-l-2 border-accent-500 bg-accent-500/12 font-medium text-accent-300"
                   : "border-l-2 border-transparent text-ink-300 hover:bg-navy-700/60 hover:text-ink-100"
               }`}
             >
               <Icon size={16} strokeWidth={active ? 2.2 : 1.8} aria-hidden className="shrink-0" />
-              <span className="hidden truncate md:inline">{label}</span>
+              <span className="hidden truncate md:inline land:!hidden">{label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="hidden shrink-0 flex-col gap-2 border-t border-glass-border px-4 py-3 md:flex">
+      <div className="hidden shrink-0 flex-col gap-2 border-t border-glass-border px-4 py-3 md:flex land:!hidden">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500/30 to-pulse-500/30 text-[11px] font-semibold text-ink-100 ring-1 ring-glass-border">
             {manager ? `${manager.firstName[0]}${manager.lastName[0]}` : "?"}
