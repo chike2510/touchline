@@ -28,8 +28,13 @@ function ordinal(n: number): string {
 export default function CompetitionsPage() {
   const world = useGameStore((s) => s.world);
   const club = world?.clubs[world.userClubId];
-  const league = club ? world!.leagues[club.leagueId] : undefined;
+  const [tableLeagueId, setTableLeagueId] = useState<string | null>(null);
+  const league = world ? world.leagues[tableLeagueId ?? club?.leagueId ?? ""] : undefined;
   const standings = useMemo(() => (world && league ? computeStandings(world, league.id) : []), [world, league]);
+  const allLeagues = useMemo(
+    () => (world ? Object.values(world.leagues).sort((a, b) => a.tier - b.tier || b.reputation - a.reputation) : []),
+    [world]
+  );
   const competitions = useMemo(
     () => (world ? Object.values(world.competitions ?? {}) : []),
     [world]
@@ -45,7 +50,22 @@ export default function CompetitionsPage() {
     <div className="flex flex-col gap-3 py-3">
       <h1 className="font-display text-2xl text-ink-100">Competitions</h1>
 
-      <SectionCard title={league.name} subtitle={seasonStarted ? `Currently ${userRank}${ordinal(userRank)} of ${standings.length}` : "Season not started — no positions yet"}>
+      <div className="flex flex-wrap gap-1.5">
+        {allLeagues.map((l) => (
+          <button
+            key={l.id}
+            onClick={() => setTableLeagueId(l.id)}
+            className={`rounded-card px-3 py-2 text-xs font-semibold transition-colors ${
+              league.id === l.id ? "bg-accent-500 text-white" : "bg-navy-800 text-ink-300 hover:bg-navy-700"
+            }`}
+          >
+            {l.name}
+          </button>
+        ))}
+      </div>
+      <SectionCard title={league.name} subtitle={league.id === club.leagueId
+        ? (seasonStarted ? `Currently ${userRank}${ordinal(userRank)} of ${standings.length}` : "Season not started — no positions yet")
+        : seasonStarted ? `${standings.length} clubs` : "Season not started — no positions yet"}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-navy-600 text-left text-xs text-ink-500">

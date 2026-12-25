@@ -18,9 +18,15 @@ export default function NewGamePage() {
   const loadSave = useGameStore((s) => s.loadSave);
   const allClubs = useMemo(() => listStarterClubs(), []);
   const leagues = useMemo(() => {
-    const names = Array.from(new Set(allClubs.map((c) => c.leagueName)));
-    return names.map((name) => ({ name, count: allClubs.filter((c) => c.leagueName === name).length }));
+    const byId = new Map<string, { id: string; name: string; countryCode: string; tier: number; count: number }>();
+    for (const c of allClubs) {
+      const entry = byId.get(c.leagueId) ?? { id: c.leagueId, name: c.leagueName, countryCode: c.countryCode, tier: c.tier, count: 0 };
+      entry.count++;
+      byId.set(c.leagueId, entry);
+    }
+    return [...byId.values()];
   }, [allClubs]);
+  const [clubSearch, setClubSearch] = useState("");
 
   const [step, setStep] = useState(0);
   const [managerFirstName, setManagerFirstName] = useState("");
@@ -30,7 +36,8 @@ export default function NewGamePage() {
   const [selectedClubId, setSelectedClubId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const clubsInLeague = selectedLeague ? allClubs.filter((c) => c.leagueName === selectedLeague) : [];
+  const clubsInLeague = (selectedLeague ? allClubs.filter((c) => c.leagueName === selectedLeague) : [])
+    .filter((c) => c.name.toLowerCase().includes(clubSearch.trim().toLowerCase()));
 
   const stepValid = [
     managerFirstName.trim().length > 0 && managerLastName.trim().length > 0,
@@ -134,21 +141,30 @@ export default function NewGamePage() {
       {/* ---- Step 2: League -------------------------------------------------- */}
       {step === 1 && (
         <Card>
-          <CardHeader title="Choose a league" subtitle="Which division do you want to manage in?" />
-          <div className="flex flex-col gap-2">
-            {leagues.map((l) => (
-              <button
-                key={l.name}
-                onClick={() => { setSelectedLeague(l.name); setSelectedClubId(null); }}
-                className={`rounded-card border px-4 py-3 text-left transition-colors duration-150 ${
-                  selectedLeague === l.name
-                    ? "border-accent-400 bg-accent-500/10"
-                    : "border-navy-600 bg-navy-800"
-                }`}
-              >
-                <p className="text-sm font-medium text-ink-100">{l.name}</p>
-                <p className="text-xs text-ink-500">{l.count} clubs</p>
-              </button>
+          <CardHeader title="Choose a league" subtitle="Five countries, six divisions — every league is simulated" />
+          <div className="flex flex-col gap-3">
+            {Array.from(new Set(leagues.map((l) => l.countryCode))).map((country) => (
+              <div key={country}>
+                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-ink-500">
+                  {{ ENG: "England", ESP: "Spain", ITA: "Italy", GER: "Germany", FRA: "France" }[country] ?? country}
+                </p>
+                <div className="flex flex-col gap-2">
+                  {leagues.filter((l) => l.countryCode === country).map((l) => (
+                    <button
+                      key={l.id}
+                      onClick={() => { setSelectedLeague(l.name); setSelectedClubId(null); setClubSearch(""); }}
+                      className={`rounded-card border px-4 py-3 text-left transition-colors duration-150 ${
+                        selectedLeague === l.name
+                          ? "border-accent-400 bg-accent-500/10"
+                          : "border-navy-600 bg-navy-800"
+                      }`}
+                    >
+                      <p className="text-sm font-medium text-ink-100">{l.name}</p>
+                      <p className="text-xs text-ink-500">{l.count} clubs{l.tier === 2 ? " · promotion to the top flight" : ""}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </Card>
@@ -158,6 +174,12 @@ export default function NewGamePage() {
       {step === 2 && (
         <Card>
           <CardHeader title="Choose your club" subtitle={selectedLeague ?? undefined} />
+          <input
+            value={clubSearch}
+            onChange={(e) => setClubSearch(e.target.value)}
+            placeholder="Search clubs…"
+            className="mb-3 w-full rounded-card border border-navy-600 bg-navy-800 px-3 py-2 text-sm text-ink-100 outline-none"
+          />
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {clubsInLeague.map((c) => (
               <button
@@ -207,10 +229,9 @@ export default function NewGamePage() {
       </div>
 
       <p className="text-center text-xs text-ink-500">
-        This generates squads for every club in the league. Edit
-        <code className="mx-1 rounded bg-navy-800 px-1 py-0.5 font-data">src/data/leagues/premier-league.json</code>
-        or
-        <code className="mx-1 rounded bg-navy-800 px-1 py-0.5 font-data">efl-championship.json</code>
+        This generates squads for every club in all six divisions. Edit the
+        JSON files in
+        <code className="mx-1 rounded bg-navy-800 px-1 py-0.5 font-data">src/data/leagues/</code>
         to tweak clubs, managers, or add more real player data — see the schema notes in
         <code className="mx-1 rounded bg-navy-800 px-1 py-0.5 font-data">src/data/README.md</code>.
       </p>

@@ -35,9 +35,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <OrientationController />
       <PlayerProfileModal />
       <Sidebar />
-      <div className="flex min-h-dvh flex-1 flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <TopBar />
-        <main className="flex-1 overflow-y-auto px-4 pb-4 pt-2 md:px-6">
+        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4 pt-2 md:px-6">
           <div className="mx-auto max-w-[1600px]">{children}</div>
         </main>
       </div>

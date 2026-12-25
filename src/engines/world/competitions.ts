@@ -31,6 +31,7 @@ type Kind = NonNullable<Competition["kind"]>;
 
 interface CompConfig {
   kind: Kind;
+  countryCode?: string; // domestic cups
   name: string;
   type: Competition["type"];
   format: Competition["format"];
@@ -71,7 +72,29 @@ const CONFIGS: CompConfig[] = [
   },
 ];
 
-const SQUAD_POSITIONS = ["GK", "GK", "CB", "CB", "CB", "LB", "RB", "CDM", "CM", "CM", "CAM", "LW", "RW", "ST", "ST", "CB", "CM", "GK"] as const;
+// One domestic cup per non-English top flight (England has FA + League Cup
+// above). 20/18 entrants -> preliminary round for the weakest clubs, byes
+// for the rest, landing on a clean 16-team bracket.
+const DOMESTIC_CUP_CONFIGS: CompConfig[] = [
+  { kind: "domestic-cup", countryCode: "ESP", name: "Copa del Rey", type: "domestic-cup", format: "knockout", prizeMoneyWinner: 1_500_000,
+    knockoutRounds: [["Round 1", 39], ["Round of 16", 74], ["Quarter-Final", 123], ["Semi-Final", 179], ["Final", 242]] },
+  { kind: "domestic-cup", countryCode: "ITA", name: "Coppa Italia", type: "domestic-cup", format: "knockout", prizeMoneyWinner: 1_500_000,
+    knockoutRounds: [["Round 1", 46], ["Round of 16", 81], ["Quarter-Final", 130], ["Semi-Final", 186], ["Final", 246]] },
+  { kind: "domestic-cup", countryCode: "GER", name: "DFB-Pokal", type: "domestic-cup", format: "knockout", prizeMoneyWinner: 1_500_000,
+    knockoutRounds: [["Round 1", 53], ["Round of 16", 88], ["Quarter-Final", 137], ["Semi-Final", 193], ["Final", 250]] },
+  { kind: "domestic-cup", countryCode: "FRA", name: "Coupe de France", type: "domestic-cup", format: "knockout", prizeMoneyWinner: 1_500_000,
+    knockoutRounds: [["Round 1", 60], ["Round of 16", 95], ["Quarter-Final", 144], ["Semi-Final", 200], ["Final", 253]] },
+];
+const ALL_CONFIGS: CompConfig[] = [...CONFIGS, ...DOMESTIC_CUP_CONFIGS];
+function configFor(competition: Competition): CompConfig | undefined {
+  return ALL_CONFIGS.find((c) => c.kind === competition.kind &&
+    (c.kind !== "domestic-cup" || c.countryCode === competition.countryCode));
+}
+
+const SQUAD_POSITIONS = [
+  "GK", "LB", "RB", "CB", "CB", "CDM", "CM", "CAM", "LW", "RW", "ST",
+  "GK", "LB", "RB", "CB", "CDM", "CM", "CAM", "LW", "RW", "ST", "GK", "CB", "CM", "ST",
+] as const;
 
 // Generated European field (elite tier feeds the UCL, mid tier the UEL).
 const FOREIGN_CLUBS: { id: string; name: string; short: string; abbr: string; country: string; color: string; strength: number; capacity: number }[] = [
@@ -134,8 +157,9 @@ export function clubStrength(world: SaveGameWorld, clubId: ID): number {
   return topXiAverageAbility(squad);
 }
 
-function ensureForeignClubs(world: SaveGameWorld, asOfDate: string): void {
+function ensureForeignClubs(world: SaveGameWorld, asOfDate: string, onlyIds?: ID[]): void {
   for (const fc of FOREIGN_CLUBS) {
+    if (onlyIds && !onlyIds.includes(fc.id)) continue;
     if (world.clubs[fc.id]) continue;
     const squad: Player[] = SQUAD_POSITIONS.map((pos, i) => {
       const p = generateProceduralPlayer({
@@ -217,12 +241,29 @@ function inbox(world: SaveGameWorld, subject: string, body: string, priority: In
   world.inboxItems[item.id] = item;
 }
 
+// League rounds drift across weekdays (6/7/8-day spacing per league), so a
+// fixed cup date can land on a league matchday for some entrant. Shift the
+// whole round forward until no entrant already has a fixture that day.
+function clashFreeDate(world: SaveGameWorld, entrants: ID[], date: string): string {
+  const entrantSet = new Set(entrants);
+  let candidate = date;
+  for (let shift = 0; shift < 7; shift++) {
+    const clash = Object.values(world.fixtures).some(
+      (f) => f.status === "scheduled" && f.kickoff.slice(0, 10) === candidate &&
+        (entrantSet.has(f.homeClubId) || entrantSet.has(f.awayClubId))
+    );
+    if (!clash) return candidate;
+    candidate = addDays(candidate, 1);
+  }
+  return candidate;
+}
+
 function drawKnockoutRound(
   world: SaveGameWorld, competition: Competition, config: CompConfig,
   roundIndex: number, entrants: ID[]
 ): void {
   const [roundName, offset] = config.knockoutRounds[roundIndex]!;
-  const date = addDays(competition.seasonStart!, offset);
+  const date = clashFreeDate(world, entrants, addDays(competition.seasonStart!, offset));
   const shuffled = seededShuffle(entrants, `${world.seed}::${competition.id}::${roundName}`);
   const fixtureIds: ID[] = [];
   for (let i = 0; i + 1 < shuffled.length; i += 2) {
@@ -248,7 +289,7 @@ function generateLeaguePhase(
   const n = teams.length;
   let rotation = [...teams];
   config.leaguePhaseDays!.forEach((offset, roundIdx) => {
-    const date = addDays(competition.seasonStart!, offset);
+    const date = clashFreeDate(world, entrants, addDays(competition.seasonStart!, offset));
     const fixtureIds: ID[] = [];
     for (let i = 0; i < n / 2; i++) {
       const a = rotation[i]!;
@@ -264,50 +305,84 @@ function generateLeaguePhase(
 
 export interface EuropeanQualifiers { championsLeague: ID[]; europaLeague: ID[] }
 
-// Creates all four competitions for a season starting on `seasonStart`
-// (the first league Saturday). Replaces any previous season's competitions.
+// 16-team league phases. UCL: ENG top 4 + ESP/ITA/GER/FRA top 3.
+// UEL: ENG 5-8 + ESP/ITA/GER/FRA 4-6. Leagues missing from an old save
+// are backfilled from the generated European pool (Benfica, Ajax, ...).
+const UCL_SLOTS: Record<string, number> = { ENG: 4, ESP: 3, ITA: 3, GER: 3, FRA: 3 };
+const UEL_SLOTS: Record<string, [number, number]> = { ENG: [4, 8], ESP: [3, 6], ITA: [3, 6], GER: [3, 6], FRA: [3, 6] };
+
+export function europeanQualifiers(
+  world: SaveGameWorld,
+  tables?: Record<string, ID[]> // leagueId -> clubIds in table order
+): EuropeanQualifiers {
+  const championsLeague: ID[] = [];
+  const europaLeague: ID[] = [];
+  for (const league of Object.values(world.leagues)) {
+    if (league.tier !== 1) continue;
+    const ordered = tables?.[league.id]?.length
+      ? tables[league.id]!
+      : [...league.clubIds].sort((a, b) => clubStrength(world, b) - clubStrength(world, a));
+    championsLeague.push(...ordered.slice(0, UCL_SLOTS[league.countryCode] ?? 0));
+    const [from, to] = UEL_SLOTS[league.countryCode] ?? [0, 0];
+    europaLeague.push(...ordered.slice(from, to));
+  }
+  const taken = new Set([...championsLeague, ...europaLeague]);
+  const pool = FOREIGN_CLUBS.filter((c) => !["ESP", "ITA", "GER", "FRA"].includes(c.country))
+    .sort((a, b) => b.strength - a.strength).map((c) => c.id)
+    .filter((id) => !taken.has(id));
+  while (championsLeague.length < 16 && pool.length) championsLeague.push(pool.shift()!);
+  while (europaLeague.length < 16 && pool.length) europaLeague.push(pool.shift()!);
+  return { championsLeague: championsLeague.slice(0, 16), europaLeague: europaLeague.slice(0, 16) };
+}
+
+// Creates every competition for a season starting on `seasonStart` (the
+// first league Saturday): English FA/League Cups, one domestic cup per
+// other top flight, Champions League + Europa League. Replaces any
+// previous season's competitions.
 export function generateCompetitions(
   world: SaveGameWorld, seasonStart: string, qualifiers?: EuropeanQualifiers
 ): void {
-  ensureForeignClubs(world, seasonStart);
-  const leagueClubs = Object.values(world.leagues).flatMap((l) => l.clubIds);
-  const premierLeague = Object.values(world.leagues).find((l) => l.tier === 1);
-  const plByStrength = [...(premierLeague?.clubIds ?? [])]
-    .sort((a, b) => clubStrength(world, b) - clubStrength(world, a));
-  const uclEnglish = qualifiers?.championsLeague?.length ? qualifiers.championsLeague : plByStrength.slice(0, 4);
-  const uelEnglish = qualifiers?.europaLeague?.length ? qualifiers.europaLeague : plByStrength.slice(4, 8);
-  const foreignElite = FOREIGN_CLUBS.slice(0, 12).map((c) => c.id);
-  const foreignMid = FOREIGN_CLUBS.slice(12).map((c) => c.id);
+  const euro = qualifiers?.championsLeague?.length === 16 && qualifiers?.europaLeague?.length === 16
+    ? qualifiers
+    : europeanQualifiers(world);
+  // Only materialise generated pool clubs that actually qualified (old
+  // saves without the new leagues); real league clubs need no stand-ins.
+  ensureForeignClubs(world, seasonStart, [...euro.championsLeague, ...euro.europaLeague]);
 
   world.competitions = {};
-  for (const config of CONFIGS) {
+  for (const config of ALL_CONFIGS) {
+    const isEurope = config.kind === "champions-league" || config.kind === "europa-league";
+    const country = config.countryCode ?? "ENG";
+    const entrants = isEurope
+      ? (config.kind === "champions-league" ? euro.championsLeague : euro.europaLeague)
+      : Object.values(world.leagues)
+          .filter((l) => l.countryCode === country)
+          .flatMap((l) => l.clubIds);
+    if (!isEurope && entrants.length < 4) continue; // league not in this save
     const competition: Competition = {
-      id: `${config.kind}-${seasonStart.slice(0, 4)}`,
+      id: `${config.kind}${config.countryCode ? `-${config.countryCode.toLowerCase()}` : ""}-${seasonStart.slice(0, 4)}`,
       name: config.name, type: config.type, format: config.format,
-      participatingClubIds: [], currentRound: "", kind: config.kind,
-      seasonStart, rounds: [], status: "in-progress",
+      participatingClubIds: [...entrants], currentRound: "", kind: config.kind,
+      countryCode: config.countryCode, seasonStart, rounds: [], status: "in-progress",
       winnerClubId: null, runnerUpClubId: null, prizeMoneyWinner: config.prizeMoneyWinner,
     };
     world.competitions[competition.id] = competition;
 
-    if (config.kind === "fa-cup" || config.kind === "league-cup") {
-      competition.participatingClubIds = [...leagueClubs];
-      // Round 1: 12 ties among the 24 weakest entrants; 20 strongest bye.
-      const byStrength = [...leagueClubs].sort((a, b) => clubStrength(world, b) - clubStrength(world, a));
-      const roundOneEntrants = byStrength.slice(20);
-      drawKnockoutRound(world, competition, config, 0, roundOneEntrants);
-    } else {
-      const entrants = config.kind === "champions-league"
-        ? [...uclEnglish, ...foreignElite]
-        : [...uelEnglish, ...foreignMid];
-      competition.participatingClubIds = entrants;
+    if (isEurope) {
       generateLeaguePhase(world, competition, config, entrants);
-      const userIn = entrants.includes(world.userClubId);
-      if (userIn) {
+      if (entrants.includes(world.userClubId)) {
         inbox(world, `${config.name} league phase draw`,
           `You've qualified for the ${config.name}. Six league-phase matches are in the calendar; finish in the top 8 to reach the quarter-finals.`,
           "high");
       }
+    } else {
+      // Preliminary round among the weakest entrants; the strongest get
+      // byes so round 2 lands on a clean power-of-two bracket
+      // (44 -> 32 in England, 20/18 -> 16 elsewhere).
+      const bracket = 2 ** Math.floor(Math.log2(entrants.length));
+      const byes = 2 * bracket - entrants.length;
+      const byStrength = [...entrants].sort((a, b) => clubStrength(world, b) - clubStrength(world, a));
+      drawKnockoutRound(world, competition, config, 0, byStrength.slice(byes));
     }
   }
 }
@@ -419,7 +494,7 @@ export function progressCompetitions(world: SaveGameWorld): void {
 
   for (const competition of Object.values(world.competitions)) {
     if (competition.status === "completed" || !competition.kind || !competition.rounds) continue;
-    const config = CONFIGS.find((c) => c.kind === competition.kind)!;
+    const config = configFor(competition); if (!config) continue;
     const rounds = competition.rounds;
     const lastRound = rounds[rounds.length - 1];
     if (!lastRound) continue;
@@ -437,7 +512,7 @@ export function progressCompetitions(world: SaveGameWorld): void {
       const table = leaguePhaseTable(world, competition);
       const top8 = table.slice(0, 8).map((r) => r.clubId);
       const [roundName, offset] = config.knockoutRounds[0]!;
-      const date = addDays(competition.seasonStart!, offset);
+      const date = clashFreeDate(world, top8, addDays(competition.seasonStart!, offset));
       const fixtureIds: ID[] = [];
       for (let i = 0; i < 4; i++) {
         const fx = makeFixture(world, competition, roundName, top8[i]!, top8[7 - i]!, date);
@@ -461,7 +536,7 @@ export function progressCompetitions(world: SaveGameWorld): void {
     const winners = lastFixtures.map((f) => competitionWinnerOf(f)).filter((id): id is ID => !!id);
     const knockoutIndex = config.knockoutRounds.findIndex(([name]) => name === lastRound.name);
     let entrants = winners;
-    if ((config.kind === "fa-cup" || config.kind === "league-cup") && knockoutIndex === 0) {
+    if (!config.leaguePhaseDays && knockoutIndex === 0) {
       const playedRoundOne = new Set(lastFixtures.flatMap((f) => [f.homeClubId, f.awayClubId]));
       const byes = competition.participatingClubIds.filter((id) => !playedRoundOne.has(id));
       entrants = [...byes, ...winners];

@@ -285,6 +285,7 @@ export interface League {
   id: ID; name: string; countryCode: string; tier: number;
   clubIds: ID[]; format: LeagueFormat; reputation: number;
   promotionSlots: number; relegationSlots: number;
+  seasonStart?: string; // current season first matchday (standings scope)
   continentalQualification: { competitionId: ID; slots: number }[];
 }
 
@@ -354,7 +355,8 @@ export interface Competition {
   participatingClubIds: ID[];
   currentRound: string;
   // Cup/Europe state (absent on pre-competitions saves until migrated).
-  kind?: "fa-cup" | "league-cup" | "champions-league" | "europa-league";
+  kind?: "fa-cup" | "league-cup" | "domestic-cup" | "champions-league" | "europa-league";
+  countryCode?: string; // domestic cups: which country's clubs enter
   seasonStart?: string;
   rounds?: CompetitionRound[];
   status?: "in-progress" | "completed";

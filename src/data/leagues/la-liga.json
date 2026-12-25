@@ -1,0 +1,2056 @@
+{
+ "id": "la-liga",
+ "name": "La Liga",
+ "countryCode": "ESP",
+ "tier": 1,
+ "clubs": [
+  {
+   "id": "club-real-madrid",
+   "name": "Real Madrid",
+   "shortName": "Real Madrid",
+   "abbreviation": "RMA",
+   "founded": 1902,
+   "colors": {
+    "primary": "#FEBE10",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Santiago Bernabeu",
+    "capacity": 81044
+   },
+   "manager": {
+    "firstName": "Xabi",
+    "lastName": "Alonso",
+    "nationality": "ESP",
+    "reputation": 168,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Kylian",
+     "lastName": "Mbappe",
+     "nationality": "FRA",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 185,
+     "potentialAbility": 185
+    },
+    {
+     "firstName": "Jude",
+     "lastName": "Bellingham",
+     "nationality": "ENG",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 178,
+     "potentialAbility": 184
+    },
+    {
+     "firstName": "Vinicius",
+     "lastName": "Junior",
+     "nationality": "BRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 178,
+     "potentialAbility": 178
+    },
+    {
+     "firstName": "Federico",
+     "lastName": "Valverde",
+     "nationality": "URU",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 172,
+     "potentialAbility": 172
+    },
+    {
+     "firstName": "Thibaut",
+     "lastName": "Courtois",
+     "nationality": "BEL",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 172,
+     "potentialAbility": 172
+    },
+    {
+     "firstName": "Aurelien",
+     "lastName": "Tchouameni",
+     "nationality": "FRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 165,
+     "potentialAbility": 165
+    },
+    {
+     "firstName": "Rodrygo",
+     "lastName": "Goes",
+     "nationality": "BRA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 166,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Antonio",
+     "lastName": "Rudiger",
+     "nationality": "GER",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Trent",
+     "lastName": "Alexander-Arnold",
+     "nationality": "ENG",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 166,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Dean",
+     "lastName": "Huijsen",
+     "nationality": "ESP",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 164
+    }
+   ]
+  },
+  {
+   "id": "club-barcelona",
+   "name": "Barcelona",
+   "shortName": "Barcelona",
+   "abbreviation": "BAR",
+   "founded": 1899,
+   "colors": {
+    "primary": "#A50044",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Camp Nou",
+    "capacity": 99354
+   },
+   "manager": {
+    "firstName": "Hansi",
+    "lastName": "Flick",
+    "nationality": "GER",
+    "reputation": 167,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Lamine",
+     "lastName": "Yamal",
+     "nationality": "ESP",
+     "dateOfBirth": "2007-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 182,
+     "potentialAbility": 188
+    },
+    {
+     "firstName": "Raphinha",
+     "lastName": "Belloli",
+     "nationality": "BRA",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 174,
+     "potentialAbility": 174
+    },
+    {
+     "firstName": "Pedri",
+     "lastName": "Gonzalez",
+     "nationality": "ESP",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 172,
+     "potentialAbility": 172
+    },
+    {
+     "firstName": "Robert",
+     "lastName": "Lewandowski",
+     "nationality": "POL",
+     "dateOfBirth": "1988-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Frenkie de",
+     "lastName": "Jong",
+     "nationality": "NED",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 166,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Pau",
+     "lastName": "Cubarsi",
+     "nationality": "ESP",
+     "dateOfBirth": "2007-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Jules",
+     "lastName": "Kounde",
+     "nationality": "FRA",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Dani",
+     "lastName": "Olmo",
+     "nationality": "ESP",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Joan",
+     "lastName": "Garcia",
+     "nationality": "ESP",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 155,
+     "potentialAbility": 155
+    },
+    {
+     "firstName": "Alejandro",
+     "lastName": "Balde",
+     "nationality": "ESP",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 162
+    }
+   ]
+  },
+  {
+   "id": "club-atletico-madrid",
+   "name": "Atletico Madrid",
+   "shortName": "Atletico",
+   "abbreviation": "ATM",
+   "founded": 1903,
+   "colors": {
+    "primary": "#CB3524",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Metropolitano",
+    "capacity": 70460
+   },
+   "manager": {
+    "firstName": "Diego",
+    "lastName": "Simeone",
+    "nationality": "ARG",
+    "reputation": 160,
+    "tacticalTendencies": {
+     "preferredFormation": "4-4-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Julian",
+     "lastName": "Alvarez",
+     "nationality": "ARG",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 172,
+     "potentialAbility": 172
+    },
+    {
+     "firstName": "Jan",
+     "lastName": "Oblak",
+     "nationality": "SVN",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Antoine",
+     "lastName": "Griezmann",
+     "nationality": "FRA",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Marcos",
+     "lastName": "Llorente",
+     "nationality": "ESP",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 160
+    },
+    {
+     "firstName": "Jose",
+     "lastName": "Gimenez",
+     "nationality": "URU",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Alex",
+     "lastName": "Baena",
+     "nationality": "ESP",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Pablo",
+     "lastName": "Barrios",
+     "nationality": "ESP",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Giuliano",
+     "lastName": "Simeone",
+     "nationality": "ARG",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    }
+   ]
+  },
+  {
+   "id": "club-athletic-club",
+   "name": "Athletic Club",
+   "shortName": "Athletic",
+   "abbreviation": "ATH",
+   "founded": 1898,
+   "colors": {
+    "primary": "#EE2523",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "San Mames",
+    "capacity": 53289
+   },
+   "manager": {
+    "firstName": "Ernesto",
+    "lastName": "Valverde",
+    "nationality": "ESP",
+    "reputation": 152,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Nico",
+     "lastName": "Williams",
+     "nationality": "ESP",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 166,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Oihan",
+     "lastName": "Sancet",
+     "nationality": "ESP",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Unai",
+     "lastName": "Simon",
+     "nationality": "ESP",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Dani",
+     "lastName": "Vivian",
+     "nationality": "ESP",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Inaki",
+     "lastName": "Williams",
+     "nationality": "GHA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Mikel",
+     "lastName": "Jauregizar",
+     "nationality": "ESP",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 156
+    }
+   ]
+  },
+  {
+   "id": "club-villarreal",
+   "name": "Villarreal",
+   "shortName": "Villarreal",
+   "abbreviation": "VIL",
+   "founded": 1923,
+   "colors": {
+    "primary": "#FFE667",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "La Ceramica",
+    "capacity": 23500
+   },
+   "manager": {
+    "firstName": "Marcelino",
+    "lastName": "Garcia",
+    "nationality": "ESP",
+    "reputation": 150,
+    "tacticalTendencies": {
+     "preferredFormation": "4-4-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Ayoze",
+     "lastName": "Perez",
+     "nationality": "ESP",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Gerard",
+     "lastName": "Moreno",
+     "nationality": "ESP",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Dani",
+     "lastName": "Parejo",
+     "nationality": "ESP",
+     "dateOfBirth": "1989-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Yeremy",
+     "lastName": "Pino",
+     "nationality": "ESP",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Juan",
+     "lastName": "Foyth",
+     "nationality": "ARG",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Santi",
+     "lastName": "Comesana",
+     "nationality": "ESP",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-real-betis",
+   "name": "Real Betis",
+   "shortName": "Betis",
+   "abbreviation": "BET",
+   "founded": 1907,
+   "colors": {
+    "primary": "#00954C",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Benito Villamarin",
+    "capacity": 60721
+   },
+   "manager": {
+    "firstName": "Manuel",
+    "lastName": "Pellegrini",
+    "nationality": "CHI",
+    "reputation": 148,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Isco",
+     "lastName": "Alarcon",
+     "nationality": "ESP",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Antony",
+     "lastName": "Santos",
+     "nationality": "BRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Giovani Lo",
+     "lastName": "Celso",
+     "nationality": "ARG",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Marc",
+     "lastName": "Bartra",
+     "nationality": "ESP",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Cucho",
+     "lastName": "Hernandez",
+     "nationality": "COL",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Johnny",
+     "lastName": "Cardoso",
+     "nationality": "USA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-celta-vigo",
+   "name": "Celta Vigo",
+   "shortName": "Celta",
+   "abbreviation": "CEL",
+   "founded": 1923,
+   "colors": {
+    "primary": "#8AC3EE",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Balaidos",
+    "capacity": 29000
+   },
+   "manager": {
+    "firstName": "Claudio",
+    "lastName": "Giraldez",
+    "nationality": "ESP",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Iago",
+     "lastName": "Aspas",
+     "nationality": "ESP",
+     "dateOfBirth": "1987-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Borja",
+     "lastName": "Iglesias",
+     "nationality": "ESP",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Oscar",
+     "lastName": "Mingueza",
+     "nationality": "ESP",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Hugo",
+     "lastName": "Sotelo",
+     "nationality": "ESP",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Marcos",
+     "lastName": "Alonso",
+     "nationality": "ESP",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-rayo-vallecano",
+   "name": "Rayo Vallecano",
+   "shortName": "Rayo",
+   "abbreviation": "RAY",
+   "founded": 1924,
+   "colors": {
+    "primary": "#E53027",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Vallecas",
+    "capacity": 14708
+   },
+   "manager": {
+    "firstName": "Inigo",
+    "lastName": "Perez",
+    "nationality": "ESP",
+    "reputation": 142,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Isi",
+     "lastName": "Palazon",
+     "nationality": "ESP",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Alvaro",
+     "lastName": "Garcia",
+     "nationality": "ESP",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Florian",
+     "lastName": "Lejeune",
+     "nationality": "FRA",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Pathé",
+     "lastName": "Ciss",
+     "nationality": "SEN",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Sergio",
+     "lastName": "Camello",
+     "nationality": "ESP",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-osasuna",
+   "name": "Osasuna",
+   "shortName": "Osasuna",
+   "abbreviation": "OSA",
+   "founded": 1920,
+   "colors": {
+    "primary": "#D21034",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "El Sadar",
+    "capacity": 23576
+   },
+   "manager": {
+    "firstName": "Alessio",
+    "lastName": "Lisci",
+    "nationality": "ITA",
+    "reputation": 142,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Ante",
+     "lastName": "Budimir",
+     "nationality": "CRO",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Aimar",
+     "lastName": "Oroz",
+     "nationality": "ESP",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Jon",
+     "lastName": "Moncayola",
+     "nationality": "ESP",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Sergio",
+     "lastName": "Herrera",
+     "nationality": "ESP",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Enzo",
+     "lastName": "Boyomo",
+     "nationality": "CMR",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-mallorca",
+   "name": "Mallorca",
+   "shortName": "Mallorca",
+   "abbreviation": "MLL",
+   "founded": 1916,
+   "colors": {
+    "primary": "#E20612",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Son Moix",
+    "capacity": 23142
+   },
+   "manager": {
+    "firstName": "Jagoba",
+    "lastName": "Arrasate",
+    "nationality": "ESP",
+    "reputation": 142,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Vedat",
+     "lastName": "Muriqi",
+     "nationality": "KOS",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Sergi",
+     "lastName": "Darder",
+     "nationality": "ESP",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Samu",
+     "lastName": "Costa",
+     "nationality": "POR",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Martin",
+     "lastName": "Valjent",
+     "nationality": "SVK",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Takuma",
+     "lastName": "Asano",
+     "nationality": "JPN",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-real-sociedad",
+   "name": "Real Sociedad",
+   "shortName": "La Real",
+   "abbreviation": "RSO",
+   "founded": 1909,
+   "colors": {
+    "primary": "#0067B1",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Anoeta",
+    "capacity": 39500
+   },
+   "manager": {
+    "firstName": "Sergio",
+    "lastName": "Francisco",
+    "nationality": "ESP",
+    "reputation": 148,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Takefusa",
+     "lastName": "Kubo",
+     "nationality": "JPN",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Mikel",
+     "lastName": "Oyarzabal",
+     "nationality": "ESP",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Martin",
+     "lastName": "Zubimendi",
+     "nationality": "ESP",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Alex",
+     "lastName": "Remiro",
+     "nationality": "ESP",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Brais",
+     "lastName": "Mendez",
+     "nationality": "ESP",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Igor",
+     "lastName": "Zubeldia",
+     "nationality": "ESP",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-valencia",
+   "name": "Valencia",
+   "shortName": "Valencia",
+   "abbreviation": "VAL",
+   "founded": 1919,
+   "colors": {
+    "primary": "#F5A300",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Mestalla",
+    "capacity": 49430
+   },
+   "manager": {
+    "firstName": "Carlos",
+    "lastName": "Corberan",
+    "nationality": "ESP",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Javi",
+     "lastName": "Guerra",
+     "nationality": "ESP",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Hugo",
+     "lastName": "Duro",
+     "nationality": "ESP",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Jose",
+     "lastName": "Gaya",
+     "nationality": "ESP",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Pepelu",
+     "lastName": "Garcia",
+     "nationality": "ESP",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Diego",
+     "lastName": "Lopez",
+     "nationality": "ESP",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-getafe",
+   "name": "Getafe",
+   "shortName": "Getafe",
+   "abbreviation": "GET",
+   "founded": 1946,
+   "colors": {
+    "primary": "#005999",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Coliseum",
+    "capacity": 16500
+   },
+   "manager": {
+    "firstName": "Jose",
+    "lastName": "Bordalas",
+    "nationality": "ESP",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "5-3-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Borja",
+     "lastName": "Mayoral",
+     "nationality": "ESP",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Mauro",
+     "lastName": "Arambarri",
+     "nationality": "URU",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "David",
+     "lastName": "Soria",
+     "nationality": "ESP",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Djeme",
+     "lastName": "Dakonam",
+     "nationality": "TOG",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Christantus",
+     "lastName": "Uche",
+     "nationality": "NGA",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-espanyol",
+   "name": "Espanyol",
+   "shortName": "Espanyol",
+   "abbreviation": "ESP",
+   "founded": 1900,
+   "colors": {
+    "primary": "#007FC8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "RCDE Stadium",
+    "capacity": 40432
+   },
+   "manager": {
+    "firstName": "Manolo",
+    "lastName": "Gonzalez",
+    "nationality": "ESP",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Javi",
+     "lastName": "Puado",
+     "nationality": "ESP",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Roberto",
+     "lastName": "Fernandez",
+     "nationality": "ESP",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Leandro",
+     "lastName": "Cabrera",
+     "nationality": "URU",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Pol",
+     "lastName": "Lozano",
+     "nationality": "ESP",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Marko",
+     "lastName": "Dmitrovic",
+     "nationality": "SRB",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-alaves",
+   "name": "Alaves",
+   "shortName": "Alaves",
+   "abbreviation": "ALA",
+   "founded": 1921,
+   "colors": {
+    "primary": "#0761AF",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Mendizorroza",
+    "capacity": 19840
+   },
+   "manager": {
+    "firstName": "Eduardo",
+    "lastName": "Coudet",
+    "nationality": "ARG",
+    "reputation": 138,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Antonio",
+     "lastName": "Sivera",
+     "nationality": "ESP",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Carlos",
+     "lastName": "Vicente",
+     "nationality": "ESP",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Toni",
+     "lastName": "Martinez",
+     "nationality": "ESP",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Antonio",
+     "lastName": "Blanco",
+     "nationality": "ESP",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Nahuel",
+     "lastName": "Tenaglia",
+     "nationality": "ARG",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    }
+   ]
+  },
+  {
+   "id": "club-girona",
+   "name": "Girona",
+   "shortName": "Girona",
+   "abbreviation": "GIR",
+   "founded": 1930,
+   "colors": {
+    "primary": "#CD2534",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Montilivi",
+    "capacity": 14624
+   },
+   "manager": {
+    "firstName": "Michel",
+    "lastName": "Sanchez",
+    "nationality": "ESP",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Viktor",
+     "lastName": "Tsygankov",
+     "nationality": "UKR",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Yangel",
+     "lastName": "Herrera",
+     "nationality": "VEN",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Daley",
+     "lastName": "Blind",
+     "nationality": "NED",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Paulo",
+     "lastName": "Gazzaniga",
+     "nationality": "ARG",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Abel",
+     "lastName": "Ruiz",
+     "nationality": "ESP",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-sevilla",
+   "name": "Sevilla",
+   "shortName": "Sevilla",
+   "abbreviation": "SEV",
+   "founded": 1890,
+   "colors": {
+    "primary": "#F43333",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Ramon Sanchez Pizjuan",
+    "capacity": 43883
+   },
+   "manager": {
+    "firstName": "Matias",
+    "lastName": "Almeyda",
+    "nationality": "ARG",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Dodi",
+     "lastName": "Lukebakio",
+     "nationality": "BEL",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Lucien",
+     "lastName": "Agoume",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Orjan",
+     "lastName": "Nyland",
+     "nationality": "NOR",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Isaac",
+     "lastName": "Romero",
+     "nationality": "ESP",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Loic",
+     "lastName": "Bade",
+     "nationality": "FRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-real-oviedo",
+   "name": "Real Oviedo",
+   "shortName": "Oviedo",
+   "abbreviation": "OVI",
+   "founded": 1926,
+   "colors": {
+    "primary": "#0A4DA1",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Carlos Tartiere",
+    "capacity": 30500
+   },
+   "manager": {
+    "firstName": "Veljko",
+    "lastName": "Paunovic",
+    "nationality": "SRB",
+    "reputation": 132,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Santi",
+     "lastName": "Cazorla",
+     "nationality": "ESP",
+     "dateOfBirth": "1984-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Federico",
+     "lastName": "Vinas",
+     "nationality": "URU",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Aaron",
+     "lastName": "Escandell",
+     "nationality": "ESP",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "David",
+     "lastName": "Costas",
+     "nationality": "ESP",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 132,
+     "potentialAbility": 132
+    }
+   ]
+  },
+  {
+   "id": "club-levante",
+   "name": "Levante",
+   "shortName": "Levante",
+   "abbreviation": "LEV",
+   "founded": 1909,
+   "colors": {
+    "primary": "#005BAC",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Ciutat de Valencia",
+    "capacity": 26354
+   },
+   "manager": {
+    "firstName": "Julian",
+    "lastName": "Calero",
+    "nationality": "ESP",
+    "reputation": 132,
+    "tacticalTendencies": {
+     "preferredFormation": "4-4-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Carlos",
+     "lastName": "Alvarez",
+     "nationality": "ESP",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Roger",
+     "lastName": "Brugue",
+     "nationality": "ESP",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Jose",
+     "lastName": "Morales",
+     "nationality": "ESP",
+     "dateOfBirth": "1987-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 132,
+     "potentialAbility": 132
+    },
+    {
+     "firstName": "Pablo",
+     "lastName": "Martinez",
+     "nationality": "ESP",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 132,
+     "potentialAbility": 132
+    }
+   ]
+  },
+  {
+   "id": "club-elche",
+   "name": "Elche",
+   "shortName": "Elche",
+   "abbreviation": "ELC",
+   "founded": 1923,
+   "colors": {
+    "primary": "#007A33",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Martinez Valero",
+    "capacity": 31388
+   },
+   "manager": {
+    "firstName": "Eder",
+    "lastName": "Sarabia",
+    "nationality": "ESP",
+    "reputation": 132,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Mourad",
+     "lastName": "Daoudi",
+     "nationality": "MAR",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Aleix",
+     "lastName": "Febas",
+     "nationality": "ESP",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Matias",
+     "lastName": "Dituro",
+     "nationality": "ARG",
+     "dateOfBirth": "1987-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 132,
+     "potentialAbility": 132
+    },
+    {
+     "firstName": "David",
+     "lastName": "Affengruber",
+     "nationality": "AUT",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 132,
+     "potentialAbility": 132
+    }
+   ]
+  }
+ ]
+}

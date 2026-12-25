@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { RotateCw } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // IMPORTANT PLATFORM CONSTRAINT: screen.orientation.lock() is only granted
 // by mobile browsers when the page is running as an installed/standalone
@@ -39,6 +40,8 @@ function isStandalone(): boolean {
 }
 
 export function OrientationController() {
+  const pathname = usePathname();
+  const [dismissed, setDismissed] = useState(false);
   const [isPortraitPhone, setIsPortraitPhone] = useState(false);
   const [installed, setInstalled] = useState(false);
 
@@ -63,15 +66,24 @@ export function OrientationController() {
     };
   }, []);
 
-  if (!isPortraitPhone) return null;
+  // Portrait phones are fully usable for everyday screens (home, squad,
+  // tactics, competitions...). Only the live matchday view really wants
+  // landscape, and even there the user can continue in portrait.
+  if (!isPortraitPhone || dismissed || !pathname?.startsWith("/matchday")) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-navy-950 px-8 text-center">
       <RotateCw size={40} className="animate-spin text-accent-400" style={{ animationDuration: "2.2s" }} aria-hidden />
       <p className="font-display text-lg text-ink-100">Rotate your device</p>
       <p className="text-sm text-ink-500">
-        Touchline is designed for landscape — turn your phone sideways for the full tactics board and matchday view.
+        The live match view is best in landscape — turn your phone sideways for the full pitch, scorebug and touchline tweaks.
       </p>
+      <button
+        onClick={() => setDismissed(true)}
+        className="rounded-card border border-navy-600 bg-navy-800 px-4 py-2 text-sm font-semibold text-ink-100 active:scale-95"
+      >
+        Continue in portrait anyway
+      </button>
 
       {installed ? (
         // We're in standalone mode and the lock still didn't take (rare,

@@ -25,7 +25,8 @@ export function computeStandings(world: SaveGameWorld, leagueId: string): Standi
   }
 
   const completed = Object.values(world.fixtures)
-    .filter((f) => f.leagueId === leagueId && f.status === "completed" && f.result)
+    .filter((f) => f.leagueId === leagueId && f.status === "completed" && f.result &&
+      (!league.seasonStart || f.kickoff.slice(0, 10) >= league.seasonStart))
     .sort((a, b) => (a.kickoff < b.kickoff ? -1 : 1));
 
   for (const fixture of completed) {

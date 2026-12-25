@@ -9,7 +9,7 @@ import type { InboxItem, SaveGameWorld, RivalryRecord, Fixture } from "@/domain/
 import { nanoid } from "nanoid";
 import { computeStandings } from "@/engines/world/standings";
 import { generateRoundRobinFixtures, nextSaturday, WEATHER_POOL } from "@/engines/world/newSave";
-import { generateCompetitions } from "@/engines/world/competitions";
+import { generateCompetitions, europeanQualifiers } from "@/engines/world/competitions";
 
 // Builds the Monday-morning inbox digest: form, injuries, upcoming fixture,
 // board mood, and any pending decisions. This is intentionally a pure
@@ -77,34 +77,68 @@ export function runWeeklyBriefing(world: SaveGameWorld): void {
 // still open — see the README's "documented stub" list — but the core loop
 // (finish season -> see final table -> play a new season) now works.
 export function progressSeasonEnd(world: SaveGameWorld): void {
+  // Collect every league whose season just finished (all leagues span the
+  // same Aug-May window, so they normally finish in the same week).
+  const finished: { leagueId: string; standings: ReturnType<typeof computeStandings> }[] = [];
   for (const league of Object.values(world.leagues)) {
-    const leagueFixtures = Object.values(world.fixtures).filter((f) => f.leagueId === league.id);
-    if (leagueFixtures.length === 0) continue; // league has no fixtures at all yet — nothing to roll over
-    const stillToPlay = leagueFixtures.some((f) => f.status === "scheduled");
-    if (stillToPlay) continue; // season still in progress
+    const leagueFixtures = Object.values(world.fixtures).filter(
+      (f) => f.leagueId === league.id && (!league.seasonStart || f.kickoff.slice(0, 10) >= league.seasonStart)
+    );
+    if (leagueFixtures.length === 0) continue;
+    if (leagueFixtures.some((f) => f.status === "scheduled")) continue;
+    finished.push({ leagueId: league.id, standings: computeStandings(world, league.id) });
+  }
+  if (!finished.length) return;
 
-    const standings = computeStandings(world, league.id);
-    reportSeasonEnd(world, league.id, standings);
-    resetSeasonStats(world, league.clubIds);
-    const newSeasonStart = generateNextSeasonFixtures(world, league.id, league.clubIds, leagueFixtures);
-    if (league.tier === 1) {
-      // Fresh cups + Europe for the new season; European qualification
-      // follows the final table (top 4 Champions League, next 4 Europa).
-      generateCompetitions(world, newSeasonStart, {
-        championsLeague: standings.slice(0, 4).map((r) => r.clubId),
-        europaLeague: standings.slice(4, 8).map((r) => r.clubId),
-      });
-    }
+  const tables: Record<string, string[]> = {};
+  for (const { leagueId, standings } of finished) {
+    tables[leagueId] = standings.map((r) => r.clubId);
+    reportSeasonEnd(world, leagueId, standings);
+    resetSeasonStats(world, world.leagues[leagueId]!.clubIds);
   }
 
-  for (const club of Object.values(world.clubs)) {
-    // Contract expiries -> free agency; loan returns; renew-or-release
-    // decisions surfaced to inbox for AI clubs (auto-resolved) and to the
-    // user's club (requires a decision).
-    void club;
+  // Promotion/relegation where a second division exists (England):
+  // top 3 of tier 2 swap with bottom 3 of tier 1, before new fixtures.
+  const tier1 = finished.find((f) => world.leagues[f.leagueId]?.tier === 1 && world.leagues[f.leagueId]?.countryCode === "ENG");
+  const tier2 = finished.find((f) => world.leagues[f.leagueId]?.tier === 2 && world.leagues[f.leagueId]?.countryCode === "ENG");
+  if (tier1 && tier2) {
+    const relegated = tier1.standings.slice(-3).map((r) => r.clubId);
+    const promoted = tier2.standings.slice(0, 3).map((r) => r.clubId);
+    const l1 = world.leagues[tier1.leagueId]!;
+    const l2 = world.leagues[tier2.leagueId]!;
+    l1.clubIds = [...l1.clubIds.filter((id) => !relegated.includes(id)), ...promoted];
+    l2.clubIds = [...l2.clubIds.filter((id) => !promoted.includes(id)), ...relegated];
+    for (const id of promoted) world.clubs[id]!.leagueId = l1.id;
+    for (const id of relegated) world.clubs[id]!.leagueId = l2.id;
+    const names = (ids: string[]) => ids.map((id) => world.clubs[id]?.name).join(", ");
+    world.inboxItems[nanoid(10)] = {
+      id: nanoid(10), category: "world-news",
+      subject: "Promotion and relegation confirmed",
+      body: `Promoted to the ${l1.name}: ${names(promoted)}. Relegated to the ${l2.name}: ${names(relegated)}.`,
+      date: world.currentDate, read: false, archived: false,
+      priority: [...promoted, ...relegated].includes(world.userClubId) ? "urgent" : "normal",
+      actions: [{ id: "ack", label: "Acknowledge", kind: "acknowledge" }],
+    };
   }
-  // Youth intake for every club with youthFacilities above a threshold.
-  // Board mood reset based on season target vs. actual finish.
+
+  let newSeasonStart = "";
+  for (const { leagueId } of finished) {
+    const league = world.leagues[leagueId]!;
+    const leagueFixtures = Object.values(world.fixtures).filter((f) => f.leagueId === leagueId);
+    newSeasonStart = generateNextSeasonFixtures(world, leagueId, league.clubIds, leagueFixtures);
+    league.seasonStart = newSeasonStart;
+  }
+
+  // Fresh cups + Europe once every top flight has finished, with
+  // qualification from each league's final table.
+  const allTopFlightsDone = Object.values(world.leagues)
+    .filter((l) => l.tier === 1)
+    .every((l) => finished.some((f) => f.leagueId === l.id) ||
+      !Object.values(world.fixtures).some((f) => f.leagueId === l.id && f.status === "scheduled" &&
+        (!l.seasonStart || f.kickoff.slice(0, 10) >= l.seasonStart)));
+  if (allTopFlightsDone && newSeasonStart) {
+    generateCompetitions(world, newSeasonStart, europeanQualifiers(world, tables));
+  }
 }
 
 function reportSeasonEnd(world: SaveGameWorld, leagueId: string, standings: ReturnType<typeof computeStandings>): void {
@@ -162,10 +196,12 @@ function generateNextSeasonFixtures(
   world: SaveGameWorld, leagueId: string, clubIds: string[], previousFixtures: Fixture[]
 ): string {
   const lastKickoff = previousFixtures.reduce((max, f) => (f.kickoff > max ? f.kickoff : max), previousFixtures[0]!.kickoff);
-  // ~10 week close season (end of one campaign to the following August-ish
-  // kickoff), then snap to the next Saturday for a realistic opening day.
-  const closeSeasonEnd = addDays(lastKickoff.slice(0, 10), 70);
-  const newSeasonStart = nextSaturday(closeSeasonEnd);
+  // Every league restarts on the same August Saturday (the one on/after
+  // 8 Aug following the season's end) so tables, cups and Europe stay in
+  // sync regardless of each league's round spacing.
+  const endYear = Number(lastKickoff.slice(0, 4));
+  const augustYear = Number(lastKickoff.slice(5, 7)) >= 8 ? endYear + 1 : endYear;
+  const newSeasonStart = nextSaturday(`${augustYear}-08-07`);
 
   const refereeIds = Object.keys(world.referees);
   const rawFixtures = generateRoundRobinFixtures(clubIds, newSeasonStart);

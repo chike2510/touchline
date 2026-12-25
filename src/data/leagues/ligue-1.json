@@ -1,0 +1,1784 @@
+{
+ "id": "ligue-1",
+ "name": "Ligue 1",
+ "countryCode": "FRA",
+ "tier": 1,
+ "clubs": [
+  {
+   "id": "club-psg",
+   "name": "Paris Saint-Germain",
+   "shortName": "PSG",
+   "abbreviation": "PSG",
+   "founded": 1970,
+   "colors": {
+    "primary": "#004170",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Parc des Princes",
+    "capacity": 47929
+   },
+   "manager": {
+    "firstName": "Luis",
+    "lastName": "Enrique",
+    "nationality": "ESP",
+    "reputation": 166,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Ousmane",
+     "lastName": "Dembele",
+     "nationality": "FRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 176,
+     "potentialAbility": 176
+    },
+    {
+     "firstName": "Khvicha",
+     "lastName": "Kvaratskhelia",
+     "nationality": "GEO",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Vitinha",
+     "lastName": "Ferreira",
+     "nationality": "POR",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Achraf",
+     "lastName": "Hakimi",
+     "nationality": "MAR",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Marquinhos",
+     "lastName": "Correa",
+     "nationality": "BRA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Gianluigi",
+     "lastName": "Donnarumma",
+     "nationality": "ITA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Desire",
+     "lastName": "Doue",
+     "nationality": "FRA",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Joao",
+     "lastName": "Neves",
+     "nationality": "POR",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 168
+    }
+   ]
+  },
+  {
+   "id": "club-marseille",
+   "name": "Marseille",
+   "shortName": "Marseille",
+   "abbreviation": "OM",
+   "founded": 1899,
+   "colors": {
+    "primary": "#2FAEE0",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Velodrome",
+    "capacity": 67394
+   },
+   "manager": {
+    "firstName": "Roberto De",
+    "lastName": "Zerbi",
+    "nationality": "ITA",
+    "reputation": 152,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Mason",
+     "lastName": "Greenwood",
+     "nationality": "ENG",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 160
+    },
+    {
+     "firstName": "Adrien",
+     "lastName": "Rabiot",
+     "nationality": "FRA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Pierre-Emile",
+     "lastName": "Hojbjerg",
+     "nationality": "DEN",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Leonardo",
+     "lastName": "Balerdi",
+     "nationality": "ARG",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Geronimo",
+     "lastName": "Rulli",
+     "nationality": "ARG",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Amine",
+     "lastName": "Gouiri",
+     "nationality": "DZA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    }
+   ]
+  },
+  {
+   "id": "club-monaco",
+   "name": "Monaco",
+   "shortName": "Monaco",
+   "abbreviation": "ASM",
+   "founded": 1924,
+   "colors": {
+    "primary": "#E63312",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Louis II",
+    "capacity": 18523
+   },
+   "manager": {
+    "firstName": "Adi",
+    "lastName": "Hutter",
+    "nationality": "AUT",
+    "reputation": 150,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Mika",
+     "lastName": "Biereth",
+     "nationality": "DEN",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Maghnes",
+     "lastName": "Akliouche",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Denis",
+     "lastName": "Zakaria",
+     "nationality": "CHE",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Wilfried",
+     "lastName": "Singo",
+     "nationality": "CIV",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Philipp",
+     "lastName": "Kohn",
+     "nationality": "CHE",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Takumi",
+     "lastName": "Minamino",
+     "nationality": "JPN",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    }
+   ]
+  },
+  {
+   "id": "club-nice",
+   "name": "Nice",
+   "shortName": "Nice",
+   "abbreviation": "OGC",
+   "founded": 1904,
+   "colors": {
+    "primary": "#000000",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Allianz Riviera",
+    "capacity": 36178
+   },
+   "manager": {
+    "firstName": "Franck",
+    "lastName": "Haise",
+    "nationality": "FRA",
+    "reputation": 148,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Evann",
+     "lastName": "Guessand",
+     "nationality": "CIV",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Gaetan",
+     "lastName": "Laborde",
+     "nationality": "FRA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Marcin",
+     "lastName": "Bulka",
+     "nationality": "POL",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Dante",
+     "lastName": "Bonfim",
+     "nationality": "BRA",
+     "dateOfBirth": "1983-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Hicham",
+     "lastName": "Boudaoui",
+     "nationality": "DZA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-lille",
+   "name": "Lille",
+   "shortName": "Lille",
+   "abbreviation": "LOSC",
+   "founded": 1944,
+   "colors": {
+    "primary": "#E01E13",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Pierre-Mauroy",
+    "capacity": 50186
+   },
+   "manager": {
+    "firstName": "Bruno",
+    "lastName": "Genesio",
+    "nationality": "FRA",
+    "reputation": 150,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Jonathan",
+     "lastName": "David",
+     "nationality": "CAN",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Edon",
+     "lastName": "Zhegrova",
+     "nationality": "KOS",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Lucas",
+     "lastName": "Chevalier",
+     "nationality": "FRA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Benjamin",
+     "lastName": "Andre",
+     "nationality": "FRA",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Bafode",
+     "lastName": "Diakite",
+     "nationality": "FRA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Hakon",
+     "lastName": "Haraldsson",
+     "nationality": "ISL",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 154
+    }
+   ]
+  },
+  {
+   "id": "club-lyon",
+   "name": "Lyon",
+   "shortName": "Lyon",
+   "abbreviation": "OL",
+   "founded": 1950,
+   "colors": {
+    "primary": "#DA0012",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Groupama Stadium",
+    "capacity": 59186
+   },
+   "manager": {
+    "firstName": "Paulo",
+    "lastName": "Fonseca",
+    "nationality": "POR",
+    "reputation": 150,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Georges",
+     "lastName": "Mikautadze",
+     "nationality": "GEO",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Rayan",
+     "lastName": "Cherki",
+     "nationality": "FRA",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 164
+    },
+    {
+     "firstName": "Corentin",
+     "lastName": "Tolisso",
+     "nationality": "FRA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Lucas",
+     "lastName": "Perri",
+     "nationality": "BRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Clinton",
+     "lastName": "Mata",
+     "nationality": "AGO",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Malick",
+     "lastName": "Fofana",
+     "nationality": "BEL",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 156
+    }
+   ]
+  },
+  {
+   "id": "club-strasbourg",
+   "name": "Strasbourg",
+   "shortName": "Strasbourg",
+   "abbreviation": "RCSA",
+   "founded": 1906,
+   "colors": {
+    "primary": "#0099D8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade de la Meinau",
+    "capacity": 26109
+   },
+   "manager": {
+    "firstName": "Liam",
+    "lastName": "Rosenior",
+    "nationality": "ENG",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Emanuel",
+     "lastName": "Emegha",
+     "nationality": "NED",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Andrey",
+     "lastName": "Santos",
+     "nationality": "BRA",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Djordje",
+     "lastName": "Petrovic",
+     "nationality": "SRB",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Mamadou",
+     "lastName": "Sarr",
+     "nationality": "FRA",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Dilane",
+     "lastName": "Bakwa",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-lens",
+   "name": "Lens",
+   "shortName": "Lens",
+   "abbreviation": "RCL",
+   "founded": 1906,
+   "colors": {
+    "primary": "#FFF200",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Bollaert-Delelis",
+    "capacity": 38223
+   },
+   "manager": {
+    "firstName": "Pierre",
+    "lastName": "Sage",
+    "nationality": "FRA",
+    "reputation": 146,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Florian",
+     "lastName": "Sotoca",
+     "nationality": "FRA",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Andy",
+     "lastName": "Diouf",
+     "nationality": "FRA",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Robin",
+     "lastName": "Risser",
+     "nationality": "FRA",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Kevin",
+     "lastName": "Danso",
+     "nationality": "AUT",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Deiver",
+     "lastName": "Machado",
+     "nationality": "COL",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-brest",
+   "name": "Brest",
+   "shortName": "Brest",
+   "abbreviation": "SB29",
+   "founded": 1950,
+   "colors": {
+    "primary": "#E2001A",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Francis-Le Ble",
+    "capacity": 15297
+   },
+   "manager": {
+    "firstName": "Eric",
+    "lastName": "Roy",
+    "nationality": "FRA",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Ludovic",
+     "lastName": "Ajorque",
+     "nationality": "FRA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Pierre",
+     "lastName": "Lees-Melou",
+     "nationality": "FRA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Marco",
+     "lastName": "Bizot",
+     "nationality": "NED",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Brendan",
+     "lastName": "Chardonnet",
+     "nationality": "FRA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Romain Del",
+     "lastName": "Castillo",
+     "nationality": "FRA",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-toulouse",
+   "name": "Toulouse",
+   "shortName": "Toulouse",
+   "abbreviation": "TFC",
+   "founded": 1970,
+   "colors": {
+    "primary": "#6C2D8F",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stadium de Toulouse",
+    "capacity": 33150
+   },
+   "manager": {
+    "firstName": "Carles",
+    "lastName": "Martinez",
+    "nationality": "ESP",
+    "reputation": 142,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Zakaria",
+     "lastName": "Aboukhlal",
+     "nationality": "MAR",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Charlie",
+     "lastName": "Cresswell",
+     "nationality": "ENG",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Guillaume",
+     "lastName": "Restes",
+     "nationality": "FRA",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Cristian",
+     "lastName": "Casseres",
+     "nationality": "VEN",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Frank",
+     "lastName": "Magri",
+     "nationality": "CMR",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-auxerre",
+   "name": "Auxerre",
+   "shortName": "Auxerre",
+   "abbreviation": "AJA",
+   "founded": 1905,
+   "colors": {
+    "primary": "#0057A8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Abbe-Deschamps",
+    "capacity": 18541
+   },
+   "manager": {
+    "firstName": "Christophe",
+    "lastName": "Pelissier",
+    "nationality": "FRA",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Hamed",
+     "lastName": "Traore",
+     "nationality": "CIV",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Lassine",
+     "lastName": "Sinayoko",
+     "nationality": "MLI",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Donovan",
+     "lastName": "Leon",
+     "nationality": "FRA",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Jubal",
+     "lastName": "Rocha",
+     "nationality": "BRA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Ki-Jana",
+     "lastName": "Hoever",
+     "nationality": "NED",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-rennes",
+   "name": "Rennes",
+   "shortName": "Rennes",
+   "abbreviation": "SRFC",
+   "founded": 1901,
+   "colors": {
+    "primary": "#E2001A",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Roazhon Park",
+    "capacity": 29778
+   },
+   "manager": {
+    "firstName": "Habib",
+    "lastName": "Beye",
+    "nationality": "SEN",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Arnaud",
+     "lastName": "Kalimuendo",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Brice",
+     "lastName": "Samba",
+     "nationality": "FRA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Adrien",
+     "lastName": "Truffert",
+     "nationality": "FRA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Christopher",
+     "lastName": "Wooh",
+     "nationality": "CMR",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Ludovic",
+     "lastName": "Blas",
+     "nationality": "FRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-nantes",
+   "name": "Nantes",
+   "shortName": "Nantes",
+   "abbreviation": "FCN",
+   "founded": 1943,
+   "colors": {
+    "primary": "#F7D117",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade de la Beaujoire",
+    "capacity": 35322
+   },
+   "manager": {
+    "firstName": "Luis",
+    "lastName": "Castro",
+    "nationality": "POR",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Matthis",
+     "lastName": "Abline",
+     "nationality": "FRA",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Moses",
+     "lastName": "Simon",
+     "nationality": "NGA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Anthony",
+     "lastName": "Lopes",
+     "nationality": "POR",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Nicolas",
+     "lastName": "Pallois",
+     "nationality": "FRA",
+     "dateOfBirth": "1987-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Johann",
+     "lastName": "Lepenant",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-angers",
+   "name": "Angers",
+   "shortName": "Angers",
+   "abbreviation": "SCO",
+   "founded": 1919,
+   "colors": {
+    "primary": "#000000",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Raymond Kopa",
+    "capacity": 18752
+   },
+   "manager": {
+    "firstName": "Alexandre",
+    "lastName": "Dujeux",
+    "nationality": "FRA",
+    "reputation": 136,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Esteban",
+     "lastName": "Lepaul",
+     "nationality": "FRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Himad",
+     "lastName": "Abdelli",
+     "nationality": "DZA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Yahia",
+     "lastName": "Fofana",
+     "nationality": "CIV",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Jordan",
+     "lastName": "Lefort",
+     "nationality": "FRA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Haris",
+     "lastName": "Belkebla",
+     "nationality": "DZA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    }
+   ]
+  },
+  {
+   "id": "club-le-havre",
+   "name": "Le Havre",
+   "shortName": "Le Havre",
+   "abbreviation": "HAC",
+   "founded": 1872,
+   "colors": {
+    "primary": "#5BA4CF",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Oceane",
+    "capacity": 25178
+   },
+   "manager": {
+    "firstName": "Didier",
+    "lastName": "Digard",
+    "nationality": "FRA",
+    "reputation": 136,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Andre",
+     "lastName": "Ayew",
+     "nationality": "GHA",
+     "dateOfBirth": "1989-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Issa",
+     "lastName": "Soumare",
+     "nationality": "SEN",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Arthur",
+     "lastName": "Desmas",
+     "nationality": "FRA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Arouna",
+     "lastName": "Sangante",
+     "nationality": "SEN",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Abdoulaye",
+     "lastName": "Toure",
+     "nationality": "GUI",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    }
+   ]
+  },
+  {
+   "id": "club-paris-fc",
+   "name": "Paris FC",
+   "shortName": "Paris FC",
+   "abbreviation": "PFC",
+   "founded": 1969,
+   "colors": {
+    "primary": "#004B8D",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Jean-Bouin",
+    "capacity": 20000
+   },
+   "manager": {
+    "firstName": "Stephane",
+    "lastName": "Gilli",
+    "nationality": "FRA",
+    "reputation": 134,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Jean-Philippe",
+     "lastName": "Krasso",
+     "nationality": "CIV",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Maxime",
+     "lastName": "Lopez",
+     "nationality": "FRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Obed",
+     "lastName": "Nkambadio",
+     "nationality": "FRA",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Timothee",
+     "lastName": "Kolodziejczak",
+     "nationality": "FRA",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Alimami",
+     "lastName": "Gory",
+     "nationality": "FRA",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    }
+   ]
+  },
+  {
+   "id": "club-lorient",
+   "name": "Lorient",
+   "shortName": "Lorient",
+   "abbreviation": "FCL",
+   "founded": 1926,
+   "colors": {
+    "primary": "#F47920",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade du Moustoir",
+    "capacity": 18110
+   },
+   "manager": {
+    "firstName": "Olivier",
+    "lastName": "Pantaloni",
+    "nationality": "FRA",
+    "reputation": 134,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Eli Junior",
+     "lastName": "Kroupi",
+     "nationality": "FRA",
+     "dateOfBirth": "2006-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Laurent",
+     "lastName": "Abergel",
+     "nationality": "FRA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Yvon",
+     "lastName": "Mvogo",
+     "nationality": "CHE",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Montassar",
+     "lastName": "Talbi",
+     "nationality": "TUN",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Joel",
+     "lastName": "Mvuka",
+     "nationality": "NOR",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    }
+   ]
+  },
+  {
+   "id": "club-metz",
+   "name": "Metz",
+   "shortName": "Metz",
+   "abbreviation": "FCM",
+   "founded": 1932,
+   "colors": {
+    "primary": "#7A1226",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stade Saint-Symphorien",
+    "capacity": 28400
+   },
+   "manager": {
+    "firstName": "Stephane Le",
+    "lastName": "Mignan",
+    "nationality": "FRA",
+    "reputation": 132,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Gauthier",
+     "lastName": "Hein",
+     "nationality": "FRA",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Cheikh",
+     "lastName": "Sabaly",
+     "nationality": "SEN",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Alexandre",
+     "lastName": "Oukidja",
+     "nationality": "DZA",
+     "dateOfBirth": "1988-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Sadibou",
+     "lastName": "Sane",
+     "nationality": "SEN",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Benjamin",
+     "lastName": "Stambouli",
+     "nationality": "FRA",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    }
+   ]
+  }
+ ]
+}
