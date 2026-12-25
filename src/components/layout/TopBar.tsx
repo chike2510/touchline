@@ -10,6 +10,7 @@ export function TopBar() {
   const meta = useGameStore((s) => s.meta);
   const world = useGameStore((s) => s.world);
   const advanceOnePhase = useGameStore((s) => s.advanceOnePhase);
+  const simToNextMatch = useGameStore((s) => s.simToNextMatch);
   const simStatus = useGameStore((s) => s.simStatus);
 
   const club = world ? world.clubs[world.userClubId] : undefined;
@@ -53,6 +54,16 @@ export function TopBar() {
         </div>
       </div>
 
+      {!isLive && world && (
+        <button
+          onClick={async () => { const r = await simToNextMatch(); if (r === "matchday") router.push("/matchday"); }}
+          disabled={simStatus === "simming"}
+          className="flex items-center gap-1.5 rounded-card border border-navy-600 px-4 py-2 text-sm font-semibold text-ink-200 transition-transform duration-150 active:scale-95 disabled:opacity-40"
+          title="Fast-forward to the next matchday (stops if a decision needs you)"
+        >
+          Sim to match
+        </button>
+      )}
       <button
         onClick={handleContinue}
         disabled={!world || simStatus === "simming"}

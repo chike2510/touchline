@@ -8,7 +8,13 @@ export function ClubCrest({
   size?: number; className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const src = clubId ? `/logos/${clubId}.png` : undefined;
+  // League JSON ids don't all match logo filenames on disk.
+  const LOGO_ALIASES: Record<string, string> = {
+    "club-leeds-united": "club-leeds",
+    "club-nottm-forest": "club-nottingham-forest",
+    "club-coventry": "club-coventry-city",
+  };
+  const src = clubId ? `/logos/${LOGO_ALIASES[clubId] ?? clubId}.png` : undefined;
 
   if (!src || failed) {
     return (

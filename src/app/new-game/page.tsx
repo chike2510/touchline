@@ -52,7 +52,9 @@ export default function NewGamePage() {
     try {
       const world = createStarterWorld({
         managerFirstName, managerLastName, managerNationality,
-        userClubId: selectedClubId, startDate: new Date().toISOString().slice(0, 10),
+        userClubId: selectedClubId, // Season always starts in August — using today's real date meant a
+        // career created in December began mid-season with 0 games played.
+        startDate: (() => { const now = new Date(); const y = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1; return `${y}-08-08`; })(),
       });
       const clubName = world.clubs[selectedClubId]?.name ?? null;
       const meta = await createNewSave({

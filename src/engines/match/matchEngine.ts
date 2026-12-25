@@ -356,7 +356,7 @@ function resolveOpenPlayChance(
       secondaryPlayerId: assister ?? undefined, description: "GOAL!", xgValue: xg,
     });
   } else {
-    state.events.push({ minute: state.minute, type: "chance-created", clubId: attacking.clubId, description: "A chance goes begging.", xgValue: xg });
+    state.events.push({ minute: state.minute, type: "chance-created", clubId: attacking.clubId, playerId: scorer ?? undefined, description: "A chance goes begging.", xgValue: xg });
   }
   void defending;
 }

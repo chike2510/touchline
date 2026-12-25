@@ -217,7 +217,7 @@ export function createStarterWorld(params: NewSaveParams): SaveGameWorld {
         id: clubJson.id, name: clubJson.name, shortName: clubJson.shortName, abbreviation: clubJson.abbreviation,
         countryCode: leagueData.countryCode, leagueId: leagueData.id, founded: clubJson.founded,
         colors: clubJson.colors,
-        stadium: { name: clubJson.stadium.name, capacity: clubJson.stadium.capacity, avgAttendance: Math.round(clubJson.stadium.capacity * 0.75), pitchQuality: 70, atmosphere: 60 },
+        stadium: { name: clubJson.stadium.name, capacity: clubJson.stadium.capacity, avgAttendance: Math.round(clubJson.stadium.capacity * 0.92), pitchQuality: 70, atmosphere: 60 },
         facilities: { trainingFacilities: 10, youthFacilities: 8, medicalFacilities: 9, dataAnalysis: 7, youthRecruitment: 8, stadiumFacilities: 10 },
         finance: (() => {
           // Scale by clubStrength (roughly 70-190 across this dataset) so a
@@ -230,7 +230,7 @@ export function createStarterWorld(params: NewSaveParams): SaveGameWorld {
           const wageBudgetWeekly = Math.round(clamp(Math.pow(s, 2.5) * 1_500_000, 150_000, 4_500_000));
           const matchdayIncomeSeasonal = Math.round(clubJson.stadium.capacity * 0.75 * 45 * 23); // ~23 home games/season, ~£45/ticket avg
           return {
-            balance: Math.round(transferBudget * 0.6), transferBudget, wageBudgetWeekly, wageBudgetUsedWeekly: 0,
+            balance: Math.round(transferBudget * 0.6), transferBudget, wageBudgetWeekly, wageBudgetUsedWeekly: squad.reduce((a, p) => a + (p.contract?.wageWeekly ?? 0), 0),
             sponsorships: [{ name: "Shirt sponsor", type: "shirt" as const, incomeWeekly: Math.round(clamp(s * 300_000, 15_000, 900_000)), expiryDate: addYears(params.startDate, 3) }],
             broadcastIncomeSeasonal: Math.round(clamp(s * 45_000_000, 8_000_000, 120_000_000)),
             matchdayIncomeSeasonal, debt: 0, ownerInvestmentCap: null, lastTakeoverDate: null,

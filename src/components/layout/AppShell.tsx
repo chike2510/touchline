@@ -5,8 +5,12 @@ import { TopBar } from "./TopBar";
 import { OrientationController } from "./OrientationController";
 import { PlayerProfileModal } from "@/components/squad/PlayerProfileModal";
 import { useGameStore } from "@/state/gameStore";
+import { useAutoLoadSave } from "@/hooks/useSaveGame";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  // Auto-load on every route, not just `/` — refreshing/deep-linking /squad
+  // previously showed "No save loaded" even though the save was in IndexedDB.
+  useAutoLoadSave();
   const flushPendingSave = useGameStore((s) => s.flushPendingSave);
 
   // Mobile OSes background/kill tabs aggressively and without warning — the
