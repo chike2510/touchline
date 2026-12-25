@@ -55,7 +55,13 @@ export function computeStandings(world: SaveGameWorld, leagueId: string): Standi
     row.form = row.form.slice(0, 5);
   }
 
+  const anyPlayed = [...rows.values()].some((r) => r.played > 0);
+  const byName = (a: StandingsRow, b: StandingsRow) =>
+    (world.clubs[a.clubId]?.name ?? "").localeCompare(world.clubs[b.clubId]?.name ?? "");
+  // Before a ball is kicked there are no positions — list alphabetically
+  // (UIs show "—" for Pos) instead of inventing a 1st and a 20th.
+  if (!anyPlayed) return [...rows.values()].sort(byName);
   return [...rows.values()].sort(
-    (a, b) => b.points - a.points || b.goalDifference - a.goalDifference || b.goalsFor - a.goalsFor
+    (a, b) => b.points - a.points || b.goalDifference - a.goalDifference || b.goalsFor - a.goalsFor || byName(a, b)
   );
 }

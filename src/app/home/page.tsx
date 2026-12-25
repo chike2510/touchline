@@ -8,6 +8,7 @@ import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { computeStandings } from "@/engines/world/standings";
 import { computeSquadChemistry } from "@/engines/personality/personalityEngine";
 import { formatMoney } from "@/lib/format";
+import { seasonProfitToDate } from "@/engines/finance/economy";
 import type { Player } from "@/domain/types";
 
 function bucketLabel(score: number): { label: string; tone: "positive" | "neutral" | "warning" | "danger" } {
@@ -102,8 +103,16 @@ export default function HomePage() {
     return Object.values(world.mediaStories).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3);
   }, [world]);
 
-  const seasonProfit = club
-    ? club.finance.broadcastIncomeSeasonal + club.finance.matchdayIncomeSeasonal - club.finance.wageBudgetUsedWeekly * 52
+  const seasonStarted = standings.some((r) => r.played > 0);
+  const userRow = standings.find((r) => r.clubId === world?.userClubId);
+  const seasonProfit = club && world
+    ? seasonProfitToDate(
+        club,
+        userRow?.played ?? 0,
+        (league?.clubIds.length ?? 20) * 2 - 2,
+        Object.values(world.fixtures).filter((f) => f.homeClubId === club.id && f.status === "completed").length,
+        userRow?.played ?? 0
+      )
     : 0;
 
   const unreadInbox = world ? Object.values(world.inboxItems).filter((i) => !i.read && !i.archived) : [];
@@ -129,13 +138,13 @@ export default function HomePage() {
                   <div className="flex flex-1 flex-col items-center gap-1">
                     <ClubCrest clubId={club.id} abbreviation={club.abbreviation} color={club.colors.primary} size={44} />
                     <span className="text-xs text-ink-200">{club.shortName}</span>
-                    <span className="text-[10px] text-ink-500">{userRank > 0 ? `${userRank}${ordinal(userRank)}` : ""}</span>
+                    <span className="text-[10px] text-ink-500">{seasonStarted && userRank > 0 ? `${userRank}${ordinal(userRank)}` : "—"}</span>
                   </div>
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold text-ink-300">VS</div>
                   <div className="flex flex-1 flex-col items-center gap-1">
                     <ClubCrest clubId={opponent?.id} abbreviation={opponent?.abbreviation} color={opponent?.colors.primary} size={44} />
                     <span className="text-xs text-ink-200">{opponent?.shortName ?? "TBC"}</span>
-                    <span className="text-[10px] text-ink-500">{opponentRank > 0 ? `${opponentRank}${ordinal(opponentRank)}` : ""}</span>
+                    <span className="text-[10px] text-ink-500">{seasonStarted && opponentRank > 0 ? `${opponentRank}${ordinal(opponentRank)}` : "—"}</span>
                   </div>
                 </div>
                 <p className="text-center text-xs text-ink-300">{nextFixture.kickoff.slice(0, 10)}</p>
@@ -184,12 +193,12 @@ export default function HomePage() {
                 </tr>
               </thead>
               <tbody>
-                {standings.slice(0, 5).map((row, i) => {
+                {(seasonStarted ? standings.slice(0, 5) : standings.filter((r) => r.clubId === club.id).concat(standings.filter((r) => r.clubId !== club.id).slice(0, 4))).map((row, i) => {
                   const rowClub = world.clubs[row.clubId];
                   const isUser = row.clubId === club.id;
                   return (
                     <tr key={row.clubId} className={isUser ? "font-semibold text-accent-400" : "text-ink-300"}>
-                      <td className="py-1">{i + 1}</td>
+                      <td className="py-1">{seasonStarted ? i + 1 : "—"}</td>
                       <td className="py-1">
                         <span className="flex items-center gap-1.5">
                           <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={16} />
@@ -260,7 +269,7 @@ export default function HomePage() {
           <SectionCard title="Finances Overview" right={<FooterLink href="/finances" label="" />}>
             <div className="flex flex-col gap-1.5 text-sm">
               <Row label="Balance" value={formatMoney(club.finance.balance)} tone="positive" />
-              <Row label="Season Profit/(Loss)" value={formatMoney(seasonProfit)} tone={seasonProfit >= 0 ? "positive" : "danger"} />
+              <Row label="Season Profit/(Loss) to date" value={formatMoney(seasonProfit)} tone={seasonProfit >= 0 ? "positive" : "danger"} />
               <Row label="Wage Budget" value={`${formatMoney(club.finance.wageBudgetWeekly)} p/w`} tone="neutral" />
               <Row label="Wage Spending" value={`${formatMoney(club.finance.wageBudgetUsedWeekly)} p/w`} tone="neutral" />
               <Row label="Transfer Budget" value={formatMoney(club.finance.transferBudget)} tone="positive" />
@@ -270,7 +279,7 @@ export default function HomePage() {
 
           <SectionCard title="Competitions" right={<FooterLink href="/competitions" label="" />}>
             <div className="flex flex-col gap-1.5 text-sm">
-              <Row label={league?.name ?? "League"} value={userRank > 0 ? `${userRank}${ordinal(userRank)}` : "—"} tone="neutral" />
+              <Row label={league?.name ?? "League"} value={seasonStarted && userRank > 0 ? `${userRank}${ordinal(userRank)}` : "Season not started"} tone="neutral" />
             </div>
             <p className="mt-1 text-[11px] text-ink-500">Cup competitions aren&apos;t simulated yet.</p>
             <FooterLink href="/competitions" label="View Competitions" />
@@ -311,7 +320,7 @@ export default function HomePage() {
                   const isUser = row.clubId === club.id;
                   return (
                     <tr key={row.clubId} className={`border-b border-navy-700 last:border-0 ${isUser ? "bg-accent-500/10 text-ink-100" : "text-ink-300"}`}>
-                      <td className="py-1 font-data text-xs">{i + 1}</td>
+                      <td className="py-1 font-data text-xs">{seasonStarted ? i + 1 : "—"}</td>
                       <td className="py-1">
                         <div className="flex items-center gap-1.5">
                           <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={16} />

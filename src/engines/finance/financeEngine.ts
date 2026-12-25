@@ -18,7 +18,15 @@ export function tickFinanceDay(world: SaveGameWorld): void {
     // Sponsorship income trickles in daily (weekly total / 7) for smoother
     // balance curves rather than one big weekly spike.
     const dailySponsorship = club.finance.sponsorships.reduce((sum, s) => sum + s.incomeWeekly / 7, 0);
-    club.finance.balance += dailySponsorship;
+    // Broadcast and matchday income accrue across the ~40-week season
+    // (monthly broadcast instalments, per-home-game gate receipts) — they
+    // are never banked upfront. Non-wage operating costs (staff, academy,
+    // stadium, travel) run at roughly a third of revenue.
+    const seasonDays = 40 * 7;
+    const dailyBroadcast = club.finance.broadcastIncomeSeasonal / seasonDays;
+    const dailyMatchday = club.finance.matchdayIncomeSeasonal / seasonDays;
+    const dailyOperating = (dailySponsorship + dailyBroadcast + dailyMatchday) * 0.33;
+    club.finance.balance += dailySponsorship + dailyBroadcast + dailyMatchday - dailyOperating;
 
     if (dayOfWeek(world.currentDate) === DAY_OF_WEEK_PAYDAY) {
       const totalWages = club.squadIds.reduce((sum, id) => {

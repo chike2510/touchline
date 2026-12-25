@@ -12,6 +12,8 @@ import type {
 import { generateProceduralPlayer } from "@/engines/youth/generator";
 import { pickAutoLineup, autoAssignSetPieceTakers, buildTacticFromStyle } from "@/engines/tactics/aiTactics";
 import premierLeague from "@/data/leagues/premier-league.json";
+import { wageForAbility, managerWageForReputation, clubFinanceSeed } from "@/engines/finance/economy";
+import { generateCompetitions } from "./competitions";
 import eflChampionship from "@/data/leagues/efl-championship.json";
 
 // Partial mirrors of the full engine types — every field is optional except
@@ -184,7 +186,7 @@ export function createStarterWorld(params: NewSaveParams): SaveGameWorld {
       for (const p of squad) {
         p.clubId = clubJson.id;
         p.contract = {
-          playerId: p.id, clubId: clubJson.id, wageWeekly: Math.round(500 + clubStrength * 40),
+          playerId: p.id, clubId: clubJson.id, wageWeekly: wageForAbility(p.currentAbility, leagueData.tier),
           startDate: params.startDate, expiryDate: addYears(params.startDate, 2 + Math.floor(Math.random() * 3)),
         };
         players[p.id] = p;
@@ -209,7 +211,7 @@ export function createStarterWorld(params: NewSaveParams): SaveGameWorld {
           transferAggression: clubJson.manager.tacticalTendencies.transferAggression ?? Math.random() * 60,
           adaptability: clubJson.manager.tacticalTendencies.adaptability ?? 30 + Math.random() * 50,
         },
-        contract: { wageWeekly: 8000, expiryDate: addYears(params.startDate, 3) },
+        contract: { wageWeekly: managerWageForReputation(clubJson.manager.reputation ?? 100, leagueData.tier), expiryDate: addYears(params.startDate, 3) },
         history: [],
       };
 
@@ -220,20 +222,14 @@ export function createStarterWorld(params: NewSaveParams): SaveGameWorld {
         stadium: { name: clubJson.stadium.name, capacity: clubJson.stadium.capacity, avgAttendance: Math.round(clubJson.stadium.capacity * 0.92), pitchQuality: 70, atmosphere: 60 },
         facilities: { trainingFacilities: 10, youthFacilities: 8, medicalFacilities: 9, dataAnalysis: 7, youthRecruitment: 8, stadiumFacilities: 10 },
         finance: (() => {
-          // Scale by clubStrength (roughly 70-190 across this dataset) so a
-          // big club has a real transfer kitty and a promoted side has a
-          // small-but-workable one — a flat number for every club regardless
-          // of size meant even Manchester City couldn't afford much, and no
-          // AI club could ever afford to buy a player off the user.
-          const s = clubStrength / 100;
-          const transferBudget = Math.round(clamp(Math.pow(s, 3) * 60_000_000, 4_000_000, 400_000_000));
-          const wageBudgetWeekly = Math.round(clamp(Math.pow(s, 2.5) * 1_500_000, 150_000, 4_500_000));
-          const matchdayIncomeSeasonal = Math.round(clubJson.stadium.capacity * 0.75 * 45 * 23); // ~23 home games/season, ~£45/ticket avg
+          const seed = clubFinanceSeed(squad, clubJson.stadium.capacity, leagueData.tier, params.startDate);
           return {
-            balance: Math.round(transferBudget * 0.6), transferBudget, wageBudgetWeekly, wageBudgetUsedWeekly: squad.reduce((a, p) => a + (p.contract?.wageWeekly ?? 0), 0),
-            sponsorships: [{ name: "Shirt sponsor", type: "shirt" as const, incomeWeekly: Math.round(clamp(s * 300_000, 15_000, 900_000)), expiryDate: addYears(params.startDate, 3) }],
-            broadcastIncomeSeasonal: Math.round(clamp(s * 45_000_000, 8_000_000, 120_000_000)),
-            matchdayIncomeSeasonal, debt: 0, ownerInvestmentCap: null, lastTakeoverDate: null,
+            balance: seed.balance, transferBudget: seed.transferBudget,
+            wageBudgetWeekly: seed.wageBudgetWeekly, wageBudgetUsedWeekly: seed.wageBudgetUsedWeekly,
+            sponsorships: seed.sponsorships,
+            broadcastIncomeSeasonal: seed.broadcastIncomeSeasonal,
+            matchdayIncomeSeasonal: seed.matchdayIncomeSeasonal,
+            debt: 0, ownerInvestmentCap: null, lastTakeoverDate: null,
           };
         })(),
         squadIds: squad.map((p) => p.id),
@@ -282,7 +278,7 @@ export function createStarterWorld(params: NewSaveParams): SaveGameWorld {
       preferredFormation: "4-3-3", mentality: "balanced", pressingIntensity: 50, buildUpSpeed: 50,
       defensiveLine: 50, width: 50, favoursYouth: 50, transferAggression: 50, adaptability: 50,
     },
-    contract: { wageWeekly: 6000, expiryDate: addYears(params.startDate, 2) },
+    contract: { wageWeekly: 50000, expiryDate: addYears(params.startDate, 2) },
     history: [],
   };
   clubs[params.userClubId]!.managerId = userManagerId;
@@ -314,11 +310,8 @@ export function createStarterWorld(params: NewSaveParams): SaveGameWorld {
     activeTactic: defaultUserTactic,
     savedTactics: [defaultUserTactic],
   };
+  generateCompetitions(world, nextSaturday(params.startDate));
   return world;
-}
-
-function clamp(n: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, n));
 }
 
 function addYears(iso: string, years: number): string {

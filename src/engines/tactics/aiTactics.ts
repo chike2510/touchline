@@ -81,24 +81,32 @@ export function pickAutoLineup(squadIds: string[], players: Record<string, Playe
     .sort((a, b) => b.currentAbility - a.currentAbility);
 
   const used = new Set<string>();
-  const startingXI: string[] = [];
+  const picked: (string | null)[] = slots.map(() => null);
 
-  for (const slot of slots) {
-    const candidates = pool.filter((p) => !used.has(p.id));
-    const scored = candidates
-      .map((p) => ({
-        p,
-        score:
-          p.positions[0] === slot ? 100 : p.positions.includes(slot) ? 80 : (p.positionFamiliarity[slot] ?? 0) * 2,
-      }))
-      .sort((a, b) => b.score - a.score || b.p.currentAbility - a.p.currentAbility);
-    const best = scored[0]?.p ?? candidates[0];
-    if (best) {
-      used.add(best.id);
-      startingXI.push(best.id);
-    }
+  // Three passes so a formation change doesn't steal strikers to fill
+  // wing-back slots (4-3-3 -> 3-5-2 previously put Gyokeres at RWB and
+  // Zubimendi up front): natural positions first, then secondary
+  // positions, then best familiarity for whatever is left.
+  const passes: ((p: Player, slot: PositionCode) => number | null)[] = [
+    (p, slot) => (p.positions[0] === slot ? p.currentAbility : null),
+    (p, slot) => (p.positions.includes(slot) ? p.currentAbility : null),
+    (p, slot) => (p.positionFamiliarity[slot] ?? 0) * 3 + p.currentAbility * 0.1,
+  ];
+  for (const scoreFn of passes) {
+    slots.forEach((slot, i) => {
+      if (picked[i]) return;
+      let best: Player | null = null;
+      let bestScore = -Infinity;
+      for (const p of pool) {
+        if (used.has(p.id)) continue;
+        const score = scoreFn(p, slot);
+        if (score !== null && score > bestScore) { bestScore = score; best = p; }
+      }
+      if (best) { picked[i] = best.id; used.add(best.id); }
+    });
   }
 
+  const startingXI = picked.filter((id): id is string => !!id);
   const bench = squadIds.filter((id) => !used.has(id)).slice(0, 9);
   return { startingXI, bench };
 }
@@ -219,6 +227,15 @@ export function reshapeTactic(tactic: TacticSetup, inFormation: string, starting
   const outFormation = defaultOutOfPossessionFormation(inFormation);
   const { inPossessionSlots, outOfPossessionSlots } = buildDualShapes(startingXI, inFormation, outFormation);
   const playerRoles = buildDefaultRoles(startingXI, inFormation);
+  // Keep a player's existing role/duty when it's still valid in his new
+  // slot (FM behaviour) instead of resetting everyone to defaults.
+  for (const id of startingXI) {
+    const existing = tactic.playerRoles[id];
+    const slot = inPossessionSlots[id];
+    if (existing && slot && ROLE_CATALOG[existing.roleCode].slots.includes(slot)) {
+      playerRoles[id] = existing;
+    }
+  }
   return {
     ...tactic,
     inPossession: { ...tactic.inPossession, formation: inFormation, slotAssignments: inPossessionSlots },

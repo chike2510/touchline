@@ -314,6 +314,10 @@ export interface MatchResult {
   possessionHome: number; // %
   attendance: number;
   stats: MatchTeamStats;
+  // Knockout ties level after 90 minutes are settled on penalties.
+  winnerClubId?: ID;
+  decidedBy?: "extra-time" | "penalties";
+  penaltyScore?: { home: number; away: number };
 }
 
 export interface MatchTeamStats {
@@ -337,11 +341,26 @@ export interface Referee {
 
 // ---- Competitions -------------------------------------------------------------
 
+export interface CompetitionRound {
+  name: string;
+  date: string; // ISO date the round is played
+  fixtureIds: ID[];
+  drawnAt?: string; // ISO date the draw was made
+}
+
 export interface Competition {
   id: ID; name: string; type: "league" | "domestic-cup" | "continental-cup" | "super-cup";
   format: "knockout" | "group-knockout" | "league-table";
   participatingClubIds: ID[];
   currentRound: string;
+  // Cup/Europe state (absent on pre-competitions saves until migrated).
+  kind?: "fa-cup" | "league-cup" | "champions-league" | "europa-league";
+  seasonStart?: string;
+  rounds?: CompetitionRound[];
+  status?: "in-progress" | "completed";
+  winnerClubId?: ID | null;
+  runnerUpClubId?: ID | null;
+  prizeMoneyWinner?: number;
 }
 
 // ---- Achievements / Rivalries -------------------------------------------------

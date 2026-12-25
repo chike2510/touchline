@@ -18,6 +18,7 @@ import { buildMatchResultFromState, applyMatchStateToPlayers } from "@/engines/m
 import { applyMatchResultToFanSentiment } from "@/engines/fanSentiment/fanSentimentEngine";
 import { generatePostMatchStory } from "@/engines/media/mediaEngine";
 import { bumpRivalry } from "@/engines/world/worldEngine";
+import { progressCompetitions } from "@/engines/world/competitions";
 import type { MatchContext, TeamMatchSetup } from "@/engines/match/matchTypes";
 import type { Fixture, MatchResult, MediaStory, PositionCode, TacticSetup } from "@/domain/types";
 import { computeTacticalEffectiveness, TEAM_TALKS, SHOUTS, teamTalkDelta, type TeamTalkId, type ShoutId } from "@/engines/tactics/effectiveness";
@@ -161,17 +162,26 @@ export default function MatchdayPage() {
     if (state?.status === "finished") setIsPlaying(false);
   }, [state]);
 
-  const goalEventCount = state?.events.filter((e) => e.type === "goal").length ?? 0;
+  // GOAL overlay is bound to one specific goal event (scorer + score at
+  // that moment) and pins the commentary ticker to that goal's line while
+  // it shows — previously a free-floating 1.8s banner could overlap a
+  // later "keeper equal to it" commentary line at 4x speed.
+  const goalEvents = state?.events.filter((e) => e.type === "goal") ?? [];
   const lastGoalCountRef = useRef(0);
-  const [isGoalMoment, setIsGoalMoment] = useState(false);
+  const [goalMoment, setGoalMoment] = useState<{ minute: number; scorer: string; score: string } | null>(null);
   useEffect(() => {
-    if (goalEventCount > lastGoalCountRef.current) {
-      lastGoalCountRef.current = goalEventCount;
-      setIsGoalMoment(true);
-      const t = setTimeout(() => setIsGoalMoment(false), 1800);
+    if (goalEvents.length > lastGoalCountRef.current) {
+      lastGoalCountRef.current = goalEvents.length;
+      const ev = goalEvents[goalEvents.length - 1]!;
+      const scorer = ev.playerId ? world?.players[ev.playerId]?.lastName ?? "Goal" : "Goal";
+      const hg = state?.events.filter((e) => e.type === "goal" && e.clubId === fixture?.homeClubId).length ?? 0;
+      const ag = goalEvents.length - hg;
+      setGoalMoment({ minute: ev.minute, scorer, score: `${hg}–${ag}` });
+      const t = setTimeout(() => setGoalMoment(null), 2200);
       return () => clearTimeout(t);
     }
-  }, [goalEventCount]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goalEvents.length]);
 
   // Committed exactly once, the instant the match finishes — before the
   // post-match sequence is shown, so the Media Reactions / Recovery steps
@@ -195,6 +205,15 @@ export default function MatchdayPage() {
       if (result.homeGoals !== result.awayGoals && Math.abs(result.homeGoals - result.awayGoals) >= 3) {
         bumpRivalry(w, fixture.homeClubId, fixture.awayClubId, 4, "Heavy defeat sparks bad blood");
       }
+      // Cup tie? Settle a penalty shootout if level, make the next draw,
+      // crown a winner — and reflect the shootout in the shown result.
+      progressCompetitions(w);
+      const settled = w.fixtures[fixture.id]?.result;
+      if (settled?.decidedBy === "penalties") {
+        result.winnerClubId = settled.winnerClubId;
+        result.decidedBy = settled.decidedBy;
+        result.penaltyScore = settled.penaltyScore;
+      }
     });
     setPostMatch({ result, mediaStory: story });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,9 +226,17 @@ export default function MatchdayPage() {
   // commentary ticker, which is what "Replay" means in a stats-driven engine.
   const [replayPulse, setReplayPulse] = useState(0);
   function triggerReplay() {
-    setIsGoalMoment(true);
+    // Replay only re-shows the GOAL banner if the most recent notable
+    // event actually was a goal — never over a save/miss.
+    const lastGoal = [...(stateRef.current?.events ?? [])].reverse().find((e) => e.type === "goal");
+    const lastNotable = [...(stateRef.current?.events ?? [])].reverse()
+      .find((e) => ["goal", "chance-created", "chance-missed", "penalty-missed"].includes(e.type));
+    if (lastGoal && lastNotable?.type === "goal") {
+      const scorer = lastGoal.playerId ? world?.players[lastGoal.playerId]?.lastName ?? "Goal" : "Goal";
+      setGoalMoment({ minute: lastGoal.minute, scorer, score: `${stateRef.current?.homeGoals ?? 0}–${stateRef.current?.awayGoals ?? 0}` });
+      setTimeout(() => setGoalMoment(null), 1600);
+    }
     setReplayPulse((p) => p + 1);
-    setTimeout(() => setIsGoalMoment(false), 1400);
   }
 
   const [activePanel, setActivePanel] = useState<"subs" | "tactics" | "stats" | null>(null);
@@ -315,20 +342,24 @@ export default function MatchdayPage() {
     );
   }
 
-  const latestCommentary = buildCommentaryFeed(state.events, world.players, {
+  const commentaryFeed = buildCommentaryFeed(state.events, world.players, {
     home: homeClub, away: awayClub, homeClubId: fixture.homeClubId,
-  })[0];
+  });
+  const latestCommentary = goalMoment
+    ? commentaryFeed.find((c) => c.type === "goal" && c.minute === goalMoment.minute) ?? commentaryFeed[0]
+    : commentaryFeed[0];
   void replayPulse;
 
   const totalPoss = state.possessionHomeTicks + state.possessionAwayTicks;
   const possessionHome = totalPoss > 0 ? Math.round((state.possessionHomeTicks / totalPoss) * 100) : 50;
 
   return (
-    <div className="relative flex flex-col gap-2 py-2">
-      {isGoalMoment && (
+    <div className="fixed inset-0 z-30 flex flex-col gap-1.5 bg-navy-950 p-2">
+      {goalMoment && (
         <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center">
-          <div className="animate-bounce rounded-card bg-gradient-to-r from-accent-500 to-pulse-500 px-8 py-4 text-2xl font-display font-bold text-navy-950 shadow-glow">
-            GOAL!
+          <div className="animate-bounce rounded-card bg-gradient-to-r from-accent-500 to-pulse-500 px-8 py-4 text-center shadow-glow">
+            <div className="text-2xl font-display font-bold text-navy-950">GOAL!</div>
+            <div className="text-sm font-bold text-navy-950">{goalMoment.scorer} {goalMoment.minute}&apos; · {goalMoment.score}</div>
           </div>
         </div>
       )}
@@ -350,14 +381,20 @@ export default function MatchdayPage() {
         weather={fixture.weather}
       />
 
-      <PitchViz
-        minute={state.minute}
-        possessionHome={possessionHome}
-        lastEvent={state.events[state.events.length - 1]}
-        homeSetup={state.home}
-        awaySetup={state.away}
-        players={world.players}
-      />
+      <div className="min-h-0 flex-1">
+        <PitchViz
+          minute={state.minute}
+          possessionHome={possessionHome}
+          lastEvent={state.events[state.events.length - 1]}
+          homeSetup={state.home}
+          awaySetup={state.away}
+          players={world.players}
+          homeColor={homeClub?.colors.primary}
+          awayColor={awayClub?.colors.primary}
+          homeName={homeClub?.shortName}
+          awayName={awayClub?.shortName}
+        />
+      </div>
 
       {latestCommentary && (
         <div className="glass-panel flex items-center gap-2 rounded-card px-3 py-2 text-sm">
@@ -422,7 +459,7 @@ export default function MatchdayPage() {
       {/* Floating corner icon toolbar — tap to open the corresponding panel
           as a bottom sheet, instead of three cards always stacked below the
           pitch. */}
-      <div className="fixed bottom-20 right-4 z-30 flex flex-col gap-2 md:bottom-6">
+      <div className="fixed bottom-36 right-3 z-30 flex flex-col gap-2">
         <ToolbarIcon
           icon={<Users size={18} />}
           label="Subs"
@@ -596,9 +633,9 @@ function LiveTweaks({ tactic, cooldownUntil, minute, onTactic, onShout }: {
   const cycle = <T,>(arr: readonly T[], cur: T, dir: 1 | -1): T => arr[Math.max(0, Math.min(arr.length - 1, arr.indexOf(cur) + dir))]!;
   const btn = "rounded-card bg-navy-800 px-2.5 py-1.5 text-xs font-semibold text-ink-200 active:scale-95 disabled:opacity-40";
   return (
-    <div className="glass-panel flex flex-col gap-2 rounded-card p-3">
-      <p className="text-[11px] uppercase tracking-wide text-ink-500">Touchline tweaks — live, no menu</p>
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="glass-panel flex flex-nowrap items-center gap-x-2 gap-y-1.5 overflow-x-auto whitespace-nowrap rounded-card px-3 py-2 lg:flex-wrap lg:gap-x-3">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Tweaks</p>
+      <div className="flex flex-nowrap items-center gap-1.5">
         <span className="text-xs text-ink-400">Mentality</span>
         <button className={btn} disabled={mi <= 0} onClick={() => onTactic({ ...tactic, mentality: mentalities[mi - 1]! })}>−</button>
         <span className="min-w-24 text-center text-xs font-bold capitalize text-ink-100">{tactic.mentality.replace(/-/g, " ")}</span>
@@ -612,14 +649,14 @@ function LiveTweaks({ tactic, cooldownUntil, minute, onTactic, onShout }: {
         <span className="min-w-20 text-center text-xs font-bold capitalize text-ink-100">{tactic.outOfPossession.instructions.closingDown.replace(/-/g, " ")}</span>
         <button className={btn} onClick={() => onTactic({ ...tactic, outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: cycle(presses, tactic.outOfPossession.instructions.closingDown, 1) } } })}>+</button>
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-nowrap gap-1.5">
         {SHOUTS.map((sh) => (
           <button key={sh.id} title={sh.blurb} disabled={cooldownUntil > minute} onClick={() => onShout(sh.id)}
             className="rounded-card bg-gradient-to-r from-pulse-500 to-accent-500 px-3 py-1.5 text-xs font-bold text-white active:scale-95 disabled:opacity-40">
             {sh.label}{cooldownUntil > minute ? ` (${cooldownUntil - minute}')` : ""}
           </button>
         ))}
-        <span className="self-center text-[11px] text-ink-500">Shouts lift morale for ~10 minutes, then cool down.</span>
+        
       </div>
     </div>
   );
@@ -630,7 +667,7 @@ function TacticQuickChange({ tactic, onChange }: { tactic: TacticSetup; onChange
   return (
     <div className="rounded-card border border-navy-600 bg-navy-900 p-3">
       <p className="mb-2 text-sm font-medium text-ink-100">Live mentality change</p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-nowrap gap-1.5">
         {mentalities.map((m) => (
           <button
             key={m}

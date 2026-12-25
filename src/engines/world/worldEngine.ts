@@ -9,6 +9,7 @@ import type { InboxItem, SaveGameWorld, RivalryRecord, Fixture } from "@/domain/
 import { nanoid } from "nanoid";
 import { computeStandings } from "@/engines/world/standings";
 import { generateRoundRobinFixtures, nextSaturday, WEATHER_POOL } from "@/engines/world/newSave";
+import { generateCompetitions } from "@/engines/world/competitions";
 
 // Builds the Monday-morning inbox digest: form, injuries, upcoming fixture,
 // board mood, and any pending decisions. This is intentionally a pure
@@ -85,7 +86,15 @@ export function progressSeasonEnd(world: SaveGameWorld): void {
     const standings = computeStandings(world, league.id);
     reportSeasonEnd(world, league.id, standings);
     resetSeasonStats(world, league.clubIds);
-    generateNextSeasonFixtures(world, league.id, league.clubIds, leagueFixtures);
+    const newSeasonStart = generateNextSeasonFixtures(world, league.id, league.clubIds, leagueFixtures);
+    if (league.tier === 1) {
+      // Fresh cups + Europe for the new season; European qualification
+      // follows the final table (top 4 Champions League, next 4 Europa).
+      generateCompetitions(world, newSeasonStart, {
+        championsLeague: standings.slice(0, 4).map((r) => r.clubId),
+        europaLeague: standings.slice(4, 8).map((r) => r.clubId),
+      });
+    }
   }
 
   for (const club of Object.values(world.clubs)) {
@@ -151,7 +160,7 @@ function resetSeasonStats(world: SaveGameWorld, clubIds: string[]): void {
 
 function generateNextSeasonFixtures(
   world: SaveGameWorld, leagueId: string, clubIds: string[], previousFixtures: Fixture[]
-): void {
+): string {
   const lastKickoff = previousFixtures.reduce((max, f) => (f.kickoff > max ? f.kickoff : max), previousFixtures[0]!.kickoff);
   // ~10 week close season (end of one campaign to the following August-ish
   // kickoff), then snap to the next Saturday for a realistic opening day.
@@ -170,6 +179,7 @@ function generateNextSeasonFixtures(
       status: "scheduled", result: null,
     };
   });
+  return newSeasonStart;
 }
 
 function addDays(iso: string, days: number): string {

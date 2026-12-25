@@ -201,12 +201,20 @@ export default function TacticsPage() {
   }
 
   function handleInPossessionFormationChange(formation: string) {
-    const reshaped = reshapeTactic(tactic!, formation, startingXI);
+    // Re-pick the XI for the NEW shape (best fit per slot) instead of
+    // index-mapping the old XI into it — 4-3-3 -> 3-5-2 previously left
+    // the left-back as a centre-back and a winger as a wing-back by
+    // accident of ordering. reshapeTactic already applies the -30
+    // familiarity hit; don't apply it twice.
+    const { startingXI: freshXI } = pickAutoLineup(club!.squadIds, world!.players, formation);
+    const reshaped = reshapeTactic(tactic!, formation, freshXI);
     updateTactic({
       inPossession: reshaped.inPossession,
       outOfPossession: reshaped.outOfPossession,
       playerRoles: reshaped.playerRoles,
-    }, -30);
+      familiarity: reshaped.familiarity,
+    }, 0);
+    setSelectedSlot(null);
     setChangingFormation(false);
   }
 
