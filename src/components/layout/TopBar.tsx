@@ -16,7 +16,8 @@ export function TopBar() {
   const club = world ? world.clubs[world.userClubId] : undefined;
   const manager = world ? world.managers[world.userManagerId] : undefined;
   const today = world ? world.calendar[world.currentDate] : undefined;
-  const isLive = today?.phase === "matchday-live";
+  const todayFixture = today?.fixtureId ? world?.fixtures[today.fixtureId] : undefined;
+  const isLive = today?.phase === "matchday-live" && todayFixture?.status !== "completed";
   const unread = world ? Object.values(world.inboxItems).filter((m) => !m.read && !m.archived).length : 0;
 
   const dateLabel = world

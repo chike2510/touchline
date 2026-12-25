@@ -13,6 +13,7 @@ export interface TeamMatchSetup {
   bench: ID[]; // up to 9 substitutes
   substitutesUsed: number;
   maxSubstitutions: number; // typically 5
+  preMatchMoraleBoost?: number; // team-talk effect, decays during the match
 }
 
 export interface MatchContext {
@@ -38,7 +39,7 @@ export interface PlayerMatchState {
 export type MatchEventType =
   | "kickoff" | "goal" | "own-goal" | "yellow-card" | "red-card" | "second-yellow"
   | "substitution" | "injury" | "chance-created" | "chance-missed" | "half-time" | "full-time"
-  | "tactic-change" | "corner" | "free-kick" | "penalty-awarded" | "penalty-scored" | "penalty-missed";
+  | "tactic-change" | "shout" | "corner" | "free-kick" | "penalty-awarded" | "penalty-scored" | "penalty-missed";
 
 export interface MatchEvent {
   minute: number;
@@ -70,6 +71,9 @@ export interface MatchState {
   playerStates: Record<ID, PlayerMatchState>;
   status: "not-started" | "first-half" | "half-time" | "second-half" | "extra-time" | "finished";
   rngSeed: number;
+  moraleBoostByClub: Record<ID, number>; // team talk + shouts, decays per minute
+  concentrateUntilByClub: Record<ID, number>; // minute until which opponent chances are suppressed
+  shoutCooldownUntilByClub: Record<ID, number>;
 }
 
 // Messages exchanged with the Web Worker (see workers/matchSim.worker.ts).
@@ -78,6 +82,7 @@ export type MatchSimRequest =
   | { kind: "simulate-to-minute"; targetMinute: number }
   | { kind: "apply-substitution"; clubId: ID; playerOffId: ID; playerOnId: ID; positionCode: PositionCode }
   | { kind: "apply-tactic-change"; clubId: ID; tactic: TacticSetup }
+  | { kind: "apply-shout"; clubId: ID; shoutId: "encourage" | "demand-more" | "concentrate" }
   | { kind: "get-state" };
 
 export type MatchSimResponse =

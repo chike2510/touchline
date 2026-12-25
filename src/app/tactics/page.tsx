@@ -16,6 +16,10 @@ import { TACTICAL_STYLES, STYLE_ORDER } from "@/engines/tactics/styles";
 import type {
   ID, Player, PositionCode, RoleCode, RoleDuty, SetPieceRoutine, TacticSetup,
 } from "@/domain/types";
+import {
+  computeTacticalEffectiveness, describeModifiers, instructionModifiers,
+  roleSuitability, suitabilityLabel,
+} from "@/engines/tactics/effectiveness";
 
 const FORMATIONS = Object.keys(FORMATION_SLOTS);
 const MENTALITIES: TacticSetup["mentality"][] = ["very-defensive", "defensive", "balanced", "attacking", "very-attacking"];
@@ -129,6 +133,11 @@ export default function TacticsPage() {
     [tactic, outSlots]
   );
 
+  const suitability = inAssignments.map((id, i) => {
+    if (!id || !world || !tactic) return undefined;
+    const pl = world.players[id];
+    return pl ? roleSuitability(pl, inSlots[i]!, tactic.playerRoles[id]?.roleCode) : undefined;
+  });
   const assignedIds = new Set(inAssignments.filter((a): a is string => !!a));
   const bench = (club?.squadIds ?? []).filter((id) => !assignedIds.has(id));
   const startingXI = inAssignments.filter((a): a is string => !!a);
@@ -216,6 +225,11 @@ export default function TacticsPage() {
     setTopTab("Overview");
   }
 
+  const effectiveness = computeTacticalEffectiveness(tactic, world.players, {
+    dataAnalysis: club.facilities.dataAnalysis,
+    scoutingReports: Object.keys(world.scoutingReports).length,
+  });
+  const modifiers = instructionModifiers(tactic);
   const style = TACTICAL_STYLES[tactic.tacticalStyleId];
   const selectedPlayerId = selectedSlot !== null ? inAssignments[selectedSlot] : null;
   const selectedRole = selectedPlayerId ? tactic.playerRoles[selectedPlayerId] : null;
@@ -223,6 +237,18 @@ export default function TacticsPage() {
 
   return (
     <div className="flex flex-col gap-3 py-3">
+      <div className="glass-panel flex flex-wrap items-center gap-3 rounded-card px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-xl leading-tight text-ink-100">Tactics</h1>
+          <p className="truncate text-xs text-ink-500">{style.label} · {tactic.inPossession.formation} → {tactic.outOfPossession.formation} · {tactic.mentality.replace(/-/g, " ")}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-[10px] uppercase tracking-wide text-ink-500">Tactical Effectiveness</p>
+          <p className="font-data text-2xl font-bold leading-none text-positive-500">{effectiveness.overall}</p>
+        </div>
+        <button onClick={() => setChangingFormation(true)} className="rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-sm font-semibold text-white shadow-glow active:scale-95">Formation</button>
+        <button onClick={() => setCreatingTactic(true)} className="rounded-card border border-navy-600 px-4 py-2 text-sm font-semibold text-ink-200 active:scale-95">New tactic</button>
+      </div>
       <div className="flex gap-1 overflow-x-auto border-b border-navy-700">
         {TOP_TABS.map((t) => (
           <button
@@ -261,6 +287,17 @@ export default function TacticsPage() {
               </div>
             </div>
 
+            <div className="glass-panel rounded-card p-3">
+              <p className="mb-2 text-[11px] uppercase tracking-wide text-ink-500">Tactical Effectiveness</p>
+              <Pillar label="Player ability" value={effectiveness.ability} hint="Role suitability of the XI" />
+              <Pillar label="Next-match info" value={effectiveness.nextMatchInfo} hint="Data analysis + scouting" />
+              <Pillar label="Buy-in" value={effectiveness.buyIn} hint="Morale + personality" />
+              <Pillar label="Understanding" value={effectiveness.understanding} hint={`Familiarity, discounted by complexity ${effectiveness.complexity}/100`} />
+              <p className="mt-2 text-[11px] leading-snug text-ink-500">
+                Complexity {effectiveness.complexity}/100 — more extreme instructions take longer to bed in.
+                Engine effect now: {describeModifiers(modifiers)}.
+              </p>
+            </div>
             <BulletCard title="In Possession" bullets={describeInPossession(tactic)} />
             <BulletCard title="In Transition" bullets={describeTransition(tactic)} />
             <BulletCard title="Out Of Possession" bullets={describeOutOfPossession(tactic)} />
@@ -300,7 +337,7 @@ export default function TacticsPage() {
                   <FormationPitch
                     coords={inCoords} slotPositions={inSlots} assignments={inAssignments}
                     players={world.players} onSlotClick={(i) => setSelectedSlot(i)} selectedSlot={selectedSlot}
-                    roleLabels={roleLabels}
+                    roleLabels={roleLabels} suitability={suitability}
                   />
                 ) : (
                   <FormationPitch
@@ -310,8 +347,11 @@ export default function TacticsPage() {
                 )}
               </div>
 
-              <div className="mt-2 inline-flex items-center gap-1.5 rounded-card bg-navy-800 px-2.5 py-1 text-xs text-ink-300">
-                <span className="h-2 w-2 rounded-full bg-accent-400" /> Team Fluidity: {fluidityLabel(tactic)}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-card bg-navy-800 px-2.5 py-1 text-xs text-ink-300">
+                  <span className="h-2 w-2 rounded-full bg-accent-400" /> {pitchPhase === "in" ? "In possession" : "Out of possession"} · Fluidity: {fluidityLabel(tactic)}
+                </span>
+                <span className="text-[11px] text-ink-500">Ring = role suitability (green natural · amber capable · red stretched). Tap a player to change player/role/duty.</span>
               </div>
 
               {selectedSlot !== null && pitchPhase === "in" && (
@@ -322,11 +362,18 @@ export default function TacticsPage() {
                     onPick={(id) => handleAssign(selectedSlot, id)} onClose={() => setSelectedSlot(null)}
                   />
                   {selectedPlayerId && selectedRole && (
-                    <RoleDutyPicker
-                      slot={inSlots[selectedSlot]!} roleCode={selectedRole.roleCode} duty={selectedRole.duty}
-                      onRoleChange={(r) => handleRoleChange(selectedPlayerId, r)}
-                      onDutyChange={(d) => handleDutyChange(selectedPlayerId, d)}
-                    />
+                    <>
+                      <p className="mt-2 text-xs text-ink-300">
+                        {world.players[selectedPlayerId]?.lastName} suitability:{" "}
+                        <span className="font-data font-bold text-positive-500">{Math.round(suitability[selectedSlot] ?? 0)}/100</span>{" "}
+                        ({suitabilityLabel(suitability[selectedSlot] ?? 0).label}) — duty and role feed the match engine directly.
+                      </p>
+                      <RoleDutyPicker
+                        slot={inSlots[selectedSlot]!} roleCode={selectedRole.roleCode} duty={selectedRole.duty}
+                        onRoleChange={(r) => handleRoleChange(selectedPlayerId, r)}
+                        onDutyChange={(d) => handleDutyChange(selectedPlayerId, d)}
+                      />
+                    </>
                   )}
                 </>
               )}
@@ -376,6 +423,21 @@ export default function TacticsPage() {
                 <LeveledSlider label="Tempo" value={tactic.inPossession.instructions.tempo}
                   levels={["slow", "normal", "fast"] as const}
                   onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: v } } })} />
+                <LeveledSlider label="Creative Freedom" value={tactic.inPossession.instructions.creativeFreedom}
+                  levels={["disciplined", "balanced", "expressive"] as const}
+                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, creativeFreedom: v } } })} />
+                <LeveledSlider label="Play Through" value={tactic.inPossession.instructions.playThroughBias}
+                  levels={["left", "balanced", "centre", "right"] as const}
+                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, playThroughBias: v } } })} />
+                <ToggleRow label="Play Out Of Defence" value={tactic.inPossession.instructions.buildUpFromBack}
+                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, buildUpFromBack: v } } })} />
+                <LeveledSlider label="Passing Focus" value={tactic.attack.passingFocus}
+                  levels={["left", "both-flanks", "mixed", "centre", "right"] as const}
+                  labels={{ "both-flanks": "Both flanks" }}
+                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, passingFocus: v } })} />
+                <LeveledSlider label="GK Distribution" value={tactic.attack.goalkeeperDistribution}
+                  levels={["short", "mixed", "long"] as const}
+                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, goalkeeperDistribution: v } })} />
                 <ToggleRow label="Time Wasting" value={tactic.outOfPossession.instructions.timeWasting}
                   onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, timeWasting: v } } })} />
               </div>
@@ -404,9 +466,20 @@ export default function TacticsPage() {
                   levels={["cautious", "normal", "committed"] as const}
                   labels={{ cautious: "Stay on feet", normal: "Normal", committed: "Get stuck in" }}
                   onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, tackling: v } } })} />
-                <ToggleRow label="Prevent Short GK Distribution" value={tactic.attack.goalkeeperDistribution !== "short"}
-                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, goalkeeperDistribution: v ? "mixed" : "short" } })} />
+                <PairToggle label="Marking" value={tactic.outOfPossession.instructions.marking}
+                  a="zonal" b="man" aLabel="Zonal" bLabel="Man marking"
+                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, marking: v } } })} />
+                <ToggleRow label="Offside Trap" value={tactic.outOfPossession.instructions.offsideTrap}
+                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, offsideTrap: v } } })} />
+                <LeveledSlider label="Counter Attack" value={tactic.transition.counterAttackSpeed}
+                  levels={["hold-shape", "counter", "fast-break"] as const}
+                  labels={{ "hold-shape": "Hold shape", "fast-break": "Fast break" }}
+                  onChange={(v) => updateTactic({ transition: { ...tactic.transition, counterAttackSpeed: v } })} />
+                <LeveledSlider label="Out-of-Possession Shape" value={tactic.outOfPossession.formation}
+                  levels={FORMATIONS as unknown as readonly string[]}
+                  onChange={(v) => handleOutOfPossessionFormationChange(v)} />
               </div>
+              <p className="mt-2 text-[11px] leading-snug text-ink-500">Every instruction above changes the match engine — pressing/tempo raise fatigue and fouls, a high line suppresses chances but concedes better ones, shoot-on-sight trades quality for volume.</p>
             </div>
           </div>
         </div>
@@ -516,6 +589,21 @@ export default function TacticsPage() {
 }
 
 // ---- Small display helpers -----------------------------------------------------
+
+function Pillar({ label, value, hint }: { label: string; value: number; hint: string }) {
+  return (
+    <div className="mb-2">
+      <div className="flex items-baseline justify-between">
+        <span className="text-xs font-medium text-ink-200">{label}</span>
+        <span className="font-data text-sm font-bold text-ink-100">{value}</span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-navy-700">
+        <div className={`h-full rounded-full transition-all duration-300 ${value >= 70 ? "bg-positive-500" : value >= 50 ? "bg-warning-500" : "bg-danger-500"}`} style={{ width: `${value}%` }} />
+      </div>
+      <p className="text-[10px] text-ink-500">{hint}</p>
+    </div>
+  );
+}
 
 function BulletCard({ title, bullets }: { title: string; bullets: string[] }) {
   return (

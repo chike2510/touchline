@@ -20,6 +20,7 @@ import { generatePostMatchStory } from "@/engines/media/mediaEngine";
 import { bumpRivalry } from "@/engines/world/worldEngine";
 import type { MatchContext, TeamMatchSetup } from "@/engines/match/matchTypes";
 import type { Fixture, MatchResult, MediaStory, PositionCode, TacticSetup } from "@/domain/types";
+import { computeTacticalEffectiveness, TEAM_TALKS, SHOUTS, teamTalkDelta, type TeamTalkId, type ShoutId } from "@/engines/tactics/effectiveness";
 
 // Strictly the fixture the calendar linked to *today* — set once, at the
 // moment ensureCalendarDay first created this date's entry. Using this
@@ -69,6 +70,8 @@ export default function MatchdayPage() {
   const mutateWorld = useGameStore((s) => s.mutateWorld);
   const advanceOnePhase = useGameStore((s) => s.advanceOnePhase);
   const [postMatch, setPostMatch] = useState<{ result: MatchResult; mediaStory: MediaStory | null } | null>(null);
+  const [talkDone, setTalkDone] = useState(false);
+  const [talkBoost, setTalkBoost] = useState(0);
 
   const todayFixture = world ? findTodayFixture(world) : null;
   const phase = world?.calendar[world.currentDate]?.phase;
@@ -88,6 +91,7 @@ export default function MatchdayPage() {
 
     const home: TeamMatchSetup = {
       clubId: homeClub.id,
+      preMatchMoraleBoost: homeClub.id === userClubId ? talkBoost : 0,
       tactic: homeTactic,
       startingXI: Object.keys(homeTactic.playerRoles),
       bench: homeClub.squadIds.filter((id) => !homeTactic.playerRoles[id]).slice(0, 9),
@@ -96,6 +100,7 @@ export default function MatchdayPage() {
     };
     const away: TeamMatchSetup = {
       clubId: awayClub.id,
+      preMatchMoraleBoost: awayClub.id === userClubId ? talkBoost : 0,
       tactic: awayTactic,
       startingXI: Object.keys(awayTactic.playerRoles),
       bench: awayClub.squadIds.filter((id) => !awayTactic.playerRoles[id]).slice(0, 9),
@@ -117,9 +122,9 @@ export default function MatchdayPage() {
 
     return { home, away, context, seed: hashSeed(fixture.id) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [world, fixture, isLive]);
+  }, [world, fixture, isLive, talkBoost]);
 
-  const { state, playToMinute, substitute, changeTactic } = useLiveMatch(matchSetups);
+  const { state, playToMinute, substitute, changeTactic, shout } = useLiveMatch(talkDone ? matchSetups : null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<1 | 2 | 4>(2);
   const [pausedForHalfTime, setPausedForHalfTime] = useState(false);
@@ -249,6 +254,7 @@ export default function MatchdayPage() {
           </p>
         </Card>
 
+        <BriefingCard world={world} fixture={fixture} />
         <Card>
           <CardHeader title="Your active tactic" subtitle={`${world.activeTactic.inPossession.formation} in possession → ${world.activeTactic.outOfPossession.formation} out of possession`} />
           <div className="flex flex-col gap-1.5 text-sm text-ink-300">
@@ -273,6 +279,20 @@ export default function MatchdayPage() {
   }
 
   // ---- Live match --------------------------------------------------------------
+  if (!talkDone) {
+    return (
+      <div className="flex flex-col gap-3 py-3">
+        <BriefingCard world={world} fixture={fixture} onTalk={(talk) => {
+          if (talk) {
+            const xi = Object.keys(world.activeTactic.playerRoles);
+            const deltas = xi.map((id) => world.players[id]).filter(Boolean).map((p) => teamTalkDelta(talk, p!));
+            setTalkBoost(deltas.length ? deltas.reduce((a, b) => a + b, 0) / deltas.length : 0);
+          }
+          setTalkDone(true);
+        }} />
+      </div>
+    );
+  }
   if (!state) {
     return <p className="px-4 py-6 text-sm text-ink-500">Loading match engine…</p>;
   }
@@ -386,6 +406,15 @@ export default function MatchdayPage() {
         </div>
       )}
 
+      {!finished && (
+        <LiveTweaks
+          tactic={userSetup.tactic}
+          cooldownUntil={state.shoutCooldownUntilByClub[userSetup.clubId] ?? 0}
+          minute={state.minute}
+          onTactic={(next) => changeTactic(userSetup.clubId, next)}
+          onShout={(id) => shout(userSetup.clubId, id)}
+        />
+      )}
       {finished && (
         <p className="text-center text-sm text-ink-500">Building the full-time report…</p>
       )}
@@ -467,6 +496,74 @@ export default function MatchdayPage() {
   );
 }
 
+function clubForm(world: NonNullable<ReturnType<typeof useGameStore.getState>["world"]>, clubId: string): string {
+  const done = Object.values(world.fixtures)
+    .filter((f) => f.status === "completed" && f.result && (f.homeClubId === clubId || f.awayClubId === clubId))
+    .sort((a, b) => (a.kickoff < b.kickoff ? 1 : -1)).slice(0, 5);
+  if (!done.length) return "No matches yet";
+  return done.map((f) => {
+    const gf = f.homeClubId === clubId ? f.result!.homeGoals : f.result!.awayGoals;
+    const ga = f.homeClubId === clubId ? f.result!.awayGoals : f.result!.homeGoals;
+    return gf > ga ? "W" : gf < ga ? "L" : "D";
+  }).join(" ");
+}
+
+function BriefingCard({ world, fixture, onTalk }: {
+  world: NonNullable<ReturnType<typeof useGameStore.getState>["world"]>;
+  fixture: Fixture;
+  onTalk?: (talk: TeamTalkId | null) => void;
+}) {
+  const userClub = world.clubs[world.userClubId]!;
+  const oppId = fixture.homeClubId === world.userClubId ? fixture.awayClubId : fixture.homeClubId;
+  const opp = world.clubs[oppId]!;
+  const unavailable = userClub.squadIds.map((id) => world.players[id]).filter((p) => p && (p.injuryStatus || p.suspension));
+  const oppUnavailable = opp.squadIds.map((id) => world.players[id]).filter((p) => p && (p.injuryStatus || p.suspension));
+  const eff = computeTacticalEffectiveness(world.activeTactic, world.players, {
+    dataAnalysis: userClub.facilities.dataAnalysis,
+    scoutingReports: Object.keys(world.scoutingReports).length,
+  });
+  const oppManager = opp.managerId ? world.managers[opp.managerId] : undefined;
+  const [picked, setPicked] = useState<TeamTalkId | null>(null);
+  return (
+    <div className="glass-panel flex flex-col gap-3 rounded-card p-4">
+      <div>
+        <p className="text-[11px] uppercase tracking-wide text-ink-500">Pre-match briefing</p>
+        <h2 className="font-display text-lg text-ink-100">{userClub.name} vs {opp.name}</h2>
+        <p className="text-xs text-ink-500">{fixture.kickoff.slice(0, 10)} · {fixture.weather} · {fixture.homeClubId === world.userClubId ? "Home" : "Away"}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">Your form</p><p className="font-data font-bold text-ink-100">{clubForm(world, userClub.id)}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">{opp.shortName} form</p><p className="font-data font-bold text-ink-100">{clubForm(world, opp.id)}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">Opponent style</p><p className="capitalize text-ink-100">{opp.culture.playingPhilosophy.replace("-", " ")}{oppManager ? ` · ${oppManager.tacticalTendencies.preferredFormation} · ${oppManager.tacticalTendencies.mentality.replace(/-/g, " ")}` : ""}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5"><p className="text-[10px] uppercase text-ink-500">Tactical Effectiveness</p><p className="font-data font-bold text-positive-500">{eff.overall} <span className="text-[10px] font-normal text-ink-500">ability {eff.ability} · info {eff.nextMatchInfo} · buy-in {eff.buyIn} · understanding {eff.understanding}</span></p></div>
+      </div>
+      <p className="text-xs text-ink-400">
+        Unavailable: {unavailable.length ? unavailable.map((p) => `${p!.lastName} (${p!.injuryStatus?.description ?? "suspended"})`).join(", ") : "none"}.
+        {" "}{opp.shortName} missing: {oppUnavailable.length ? oppUnavailable.map((p) => p!.lastName).join(", ") : "none"}.
+      </p>
+      {onTalk && (
+        <div>
+          <p className="mb-1.5 text-xs font-medium text-ink-200">Team talk</p>
+          <div className="flex flex-col gap-1.5">
+            {TEAM_TALKS.map((t) => (
+              <button key={t.id} onClick={() => setPicked(t.id)}
+                className={`rounded-card px-3 py-2 text-left ${picked === t.id ? "bg-accent-500/20 ring-1 ring-accent-400" : "bg-navy-800 hover:bg-navy-700"}`}>
+                <span className="block text-sm font-medium text-ink-100">“{t.label}”</span>
+                <span className="block text-[11px] text-ink-500">{t.blurb}</span>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => onTalk(picked)} disabled={!picked}
+            className="mt-3 w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-sm font-bold text-white shadow-glow disabled:opacity-40 active:scale-95">
+            {picked ? "Give talk & kick off" : "Pick a team talk"}
+          </button>
+          <button onClick={() => onTalk(null)} className="mt-1.5 w-full py-1 text-xs text-ink-500">Skip team talk</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ToolbarIcon({
   icon, label, badge, active, onClick,
 }: { icon: React.ReactNode; label: string; badge?: string; active: boolean; onClick: () => void }) {
@@ -485,6 +582,46 @@ function ToolbarIcon({
         </span>
       )}
     </button>
+  );
+}
+
+function LiveTweaks({ tactic, cooldownUntil, minute, onTactic, onShout }: {
+  tactic: TacticSetup; cooldownUntil: number; minute: number;
+  onTactic: (next: TacticSetup) => void; onShout: (id: ShoutId) => void;
+}) {
+  const mentalities: TacticSetup["mentality"][] = ["very-defensive", "defensive", "balanced", "attacking", "very-attacking"];
+  const mi = mentalities.indexOf(tactic.mentality);
+  const tempos = ["slow", "normal", "fast"] as const;
+  const presses = ["sit-back", "own-half", "all-over"] as const;
+  const cycle = <T,>(arr: readonly T[], cur: T, dir: 1 | -1): T => arr[Math.max(0, Math.min(arr.length - 1, arr.indexOf(cur) + dir))]!;
+  const btn = "rounded-card bg-navy-800 px-2.5 py-1.5 text-xs font-semibold text-ink-200 active:scale-95 disabled:opacity-40";
+  return (
+    <div className="glass-panel flex flex-col gap-2 rounded-card p-3">
+      <p className="text-[11px] uppercase tracking-wide text-ink-500">Touchline tweaks — live, no menu</p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs text-ink-400">Mentality</span>
+        <button className={btn} disabled={mi <= 0} onClick={() => onTactic({ ...tactic, mentality: mentalities[mi - 1]! })}>−</button>
+        <span className="min-w-24 text-center text-xs font-bold capitalize text-ink-100">{tactic.mentality.replace(/-/g, " ")}</span>
+        <button className={btn} disabled={mi >= mentalities.length - 1} onClick={() => onTactic({ ...tactic, mentality: mentalities[mi + 1]! })}>+</button>
+        <span className="ml-2 text-xs text-ink-400">Tempo</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: cycle(tempos, tactic.inPossession.instructions.tempo, -1) } } })}>−</button>
+        <span className="min-w-14 text-center text-xs font-bold capitalize text-ink-100">{tactic.inPossession.instructions.tempo}</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: cycle(tempos, tactic.inPossession.instructions.tempo, 1) } } })}>+</button>
+        <span className="ml-2 text-xs text-ink-400">Pressing</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: cycle(presses, tactic.outOfPossession.instructions.closingDown, -1) } } })}>−</button>
+        <span className="min-w-20 text-center text-xs font-bold capitalize text-ink-100">{tactic.outOfPossession.instructions.closingDown.replace(/-/g, " ")}</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: cycle(presses, tactic.outOfPossession.instructions.closingDown, 1) } } })}>+</button>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {SHOUTS.map((sh) => (
+          <button key={sh.id} title={sh.blurb} disabled={cooldownUntil > minute} onClick={() => onShout(sh.id)}
+            className="rounded-card bg-gradient-to-r from-pulse-500 to-accent-500 px-3 py-1.5 text-xs font-bold text-white active:scale-95 disabled:opacity-40">
+            {sh.label}{cooldownUntil > minute ? ` (${cooldownUntil - minute}')` : ""}
+          </button>
+        ))}
+        <span className="self-center text-[11px] text-ink-500">Shouts lift morale for ~10 minutes, then cool down.</span>
+      </div>
+    </div>
   );
 }
 
