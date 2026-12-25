@@ -35,7 +35,7 @@ export default function StaffPage() {
   const staff = club.staffIds.map((id) => world.staff[id]).filter((s): s is NonNullable<typeof s> => !!s);
 
   return (
-    <div className="flex flex-col gap-3 py-3">
+    <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
       <h1 className="font-display text-2xl text-ink-100">Staff</h1>
 
       <SectionCard title="Backroom Staff" subtitle={`${staff.length} on staff`}>

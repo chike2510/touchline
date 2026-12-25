@@ -93,3 +93,22 @@ body::before {
     transform: none;
   }
 }
+
+/* Cup draw reveal — ties slide in one by one like a hosted draw. */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Phone landscape (844x390 etc.): height is the scarce resource. Compact
+   headings, cards and table rows so key actions stay on the first screen
+   instead of below a desktop-sized header stack. */
+@media (orientation: landscape) and (max-height: 500px) {
+  main h1 { font-size: 20px !important; line-height: 1.2 !important; }
+  main h2 { font-size: 16px !important; }
+  .tl-card { padding: 12px !important; }
+  main table { font-size: 12px; }
+  main th, main td { padding: 5px 8px !important; }
+  /* Pitch wrapper on tactics: never taller than the visible area. */
+  .tl-pitch-wrap { width: min(100%, calc((100dvh - 208px) * 1.333)); }
+}

@@ -35,15 +35,23 @@ export function PostMatchSequence({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-navy-950">
-      <div className="flex items-center gap-1 px-4 pt-4">
+    <div className="glass-panel flex flex-col rounded-card">
+      <div className="flex items-center gap-1 px-4 pt-4 land:pt-2">
         {STEPS.map((s, i) => (
           <div key={s.id} className={`h-1 flex-1 rounded-full ${i <= stepIndex ? "bg-accent-500" : "bg-navy-700"}`} />
         ))}
       </div>
-      <p className="px-4 pt-2 text-xs uppercase tracking-wide text-ink-500">{STEPS[stepIndex]!.label}</p>
+      <div className="flex items-center justify-between px-4 pt-2">
+        <p className="text-xs uppercase tracking-wide text-ink-500">{STEPS[stepIndex]!.label}</p>
+        <button onClick={onFinish} className="text-xs font-semibold text-accent-400">Skip report →</button>
+      </div>
+      <div className="flex flex-wrap gap-1 px-4 pt-2">
+        {STEPS.map((s, i) => (
+          <button key={s.id} onClick={() => setStepIndex(i)} className={`rounded-card px-2 py-1 text-[11px] ${i === stepIndex ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-400"}`}>{s.label}</button>
+        ))}
+      </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-3">
+      <div className="flex-1 overflow-y-auto px-4 py-3 land:py-2">
         {step === "report" && <MatchReportStep result={result} mediaStory={mediaStory} homeClub={homeClub} awayClub={awayClub} />}
         {step === "ratings" && <PlayerRatingsStep result={result} players={players} state={state} homeClub={homeClub} awayClub={awayClub} />}
         {step === "stats" && <MatchStatsStep result={result} homeClub={homeClub} awayClub={awayClub} />}
@@ -52,10 +60,10 @@ export function PostMatchSequence({
         {step === "recovery" && <RecoverySummaryStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} />}
       </div>
 
-      <div className="border-t border-navy-700 p-4">
+      <div className="border-t border-navy-700 p-4 land:p-2">
         <button
           onClick={next}
-          className="w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-center font-semibold text-navy-950 shadow-glow active:scale-95"
+          className="w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-center font-semibold text-navy-950 shadow-glow active:scale-95 land:py-2"
         >
           {isLast ? "Continue to next day" : "Continue"}
         </button>

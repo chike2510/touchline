@@ -22,17 +22,25 @@ function hashStringToInt(s: string): number {
 
 const FIRST_NAMES_BY_NATION: Record<string, string[]> = {
   ENG: ["James", "Harry", "Jack", "Oliver", "Charlie", "George", "Thomas", "Daniel"],
-  ESP: ["Alejandro", "Pablo", "Javier", "Diego", "Adrian", "Mario", "Sergio"],
+  ESP: ["Alejandro", "Pablo", "Javier", "Diego", "Adrian", "Mario", "Sergio", "Alvaro", "Hugo", "Ivan", "Ruben", "Oscar", "Raul", "Victor"],
   BRA: ["Gabriel", "Lucas", "Matheus", "Joao", "Pedro", "Rafael", "Vitor"],
-  FRA: ["Lucas", "Hugo", "Nathan", "Enzo", "Mathis", "Leo", "Ethan"],
+  FRA: ["Lucas", "Hugo", "Nathan", "Enzo", "Mathis", "Leo", "Ethan", "Louis", "Jules", "Raphael", "Theo", "Antoine"],
+  ITA: ["Luca","Marco","Matteo","Alessandro","Davide","Simone","Federico","Andrea","Lorenzo","Gabriele","Riccardo","Stefano"],
+  GER: ["Lukas","Jonas","Finn","Paul","Leon","Maximilian","Tim","Felix","Niklas","Jan","Moritz","Ben"],
+  POR: ["Tiago","Diogo","Ruben","Andre","Goncalo","Bernardo"],
+  NED: ["Sem","Daan","Bram","Thijs","Jesse","Luuk"],
   NGA: ["Chidi", "Emeka", "Kelechi", "Uche", "Tunde", "Segun", "Ifeanyi"],
   DEFAULT: ["Alex", "Sam", "Chris", "Jordan", "Kai", "Leo", "Noah"],
 };
 const LAST_NAMES_BY_NATION: Record<string, string[]> = {
   ENG: ["Smith", "Jones", "Taylor", "Brown", "Wilson", "Evans", "Walker"],
-  ESP: ["Garcia", "Martinez", "Lopez", "Sanchez", "Perez", "Gomez"],
+  ESP: ["Garcia", "Martinez", "Lopez", "Sanchez", "Perez", "Gomez", "Fernandez", "Rodriguez", "Gonzalez", "Munoz", "Navarro", "Torres", "Vazquez", "Ramos"],
   BRA: ["Silva", "Santos", "Oliveira", "Souza", "Costa", "Pereira"],
-  FRA: ["Bernard", "Dubois", "Moreau", "Laurent", "Simon", "Michel"],
+  FRA: ["Bernard", "Dubois", "Moreau", "Laurent", "Simon", "Michel", "Lefebvre", "Leroy", "Roux", "David", "Bertrand", "Morel"],
+  ITA: ["Rossi","Russo","Ferrari","Greco","Marino","Moretti","Conti","Bruno","Rizzo","Gallo","Leone","Mancini"],
+  GER: ["Muller","Schmidt","Schneider","Fischer","Weber","Meyer","Wagner","Becker","Hoffmann","Schulz","Koch","Richter"],
+  POR: ["Silva","Santos","Ferreira","Pereira","Oliveira","Costa"],
+  NED: ["De Jong","Jansen","De Vries","Bakker","Visser","Smit"],
   NGA: ["Okafor", "Eze", "Adeyemi", "Balogun", "Nwosu", "Okoro"],
   DEFAULT: ["Anderson", "Clark", "Davis", "Lewis", "Young", "King"],
 };

@@ -23,6 +23,7 @@ import type { MatchEvent, MatchState, PlayerMatchState, TeamMatchSetup } from ".
 import { getWeatherModifiers } from "./weather";
 import { resolveCorner, resolveFreeKick, resolvePenalty, refereeAwardsPenalty } from "./setPieces";
 import { positionFitMultiplier } from "@/engines/tactics/tacticsEngine";
+import { instructionModifiers, roleSuitability, SHOUTS, type ShoutId } from "@/engines/tactics/effectiveness";
 
 function mulberry32(seed: number) {
   return function () {
@@ -70,10 +71,13 @@ export function computeTeamStrength(
     const sum = pool.reduce((acc, p) => {
       const slot = slotMap[p.id];
       const fit = slot ? positionFitMultiplier(p, slot) : 1;
+      const role = setup.tactic.playerRoles[p.id];
+      const suitability = slot ? 0.8 + roleSuitability(p, slot, role?.roleCode) / 250 : 1; // 0.8-1.2
+      const dutyBoost = role?.duty === "attack" ? 1.06 : role?.duty === "defend" ? 0.97 : 1;
       const fatigueMultiplier = clamp(1 - p.fatigue / 160, 0.55, 1);
       const moraleMultiplier = clamp(0.75 + p.morale / 200, 0.75, 1.15);
       const formMultiplier = clamp(1 + p.form / 25, 0.8, 1.2);
-      return acc + selector(p) * fit * fatigueMultiplier * moraleMultiplier * formMultiplier;
+      return acc + selector(p) * fit * suitability * dutyBoost * fatigueMultiplier * moraleMultiplier * formMultiplier;
     }, 0);
     return sum / pool.length;
   };
@@ -131,6 +135,8 @@ export function initMatchState(
     cornersHome: 0, cornersAway: 0, foulsHome: 0, foulsAway: 0,
     events: [{ minute: 0, type: "kickoff", description: "Kick-off!" }],
     playerStates, status: "not-started", rngSeed: seed,
+    moraleBoostByClub: { [home.clubId]: home.preMatchMoraleBoost ?? 0, [away.clubId]: away.preMatchMoraleBoost ?? 0 },
+    concentrateUntilByClub: {}, shoutCooldownUntilByClub: {},
   };
 }
 
@@ -158,8 +164,12 @@ export function simulateOneMinute(
 
   // 1. Possession for this minute.
   const homeAdv = state.context.isNeutralVenue ? 0 : state.context.homeAdvantageStrength * 8;
-  const possessionScoreHome = homeStrength.possessionSkill + homeAdv;
-  const possessionScoreAway = awayStrength.possessionSkill;
+  const homeMods = instructionModifiers(state.home.tactic);
+  const awayMods = instructionModifiers(state.away.tactic);
+  const boostHome = (state.moraleBoostByClub[state.home.clubId] ?? 0) / 100;
+  const boostAway = (state.moraleBoostByClub[state.away.clubId] ?? 0) / 100;
+  const possessionScoreHome = (homeStrength.possessionSkill + homeAdv) * homeMods.possession * (1 + boostHome);
+  const possessionScoreAway = awayStrength.possessionSkill * awayMods.possession * (1 + boostAway);
   const homePossessionChance = possessionScoreHome / (possessionScoreHome + possessionScoreAway);
   const homeHasBall = rand() < homePossessionChance * weatherMods.passingAccuracy + (1 - weatherMods.passingAccuracy) * 0.5;
 
@@ -168,8 +178,10 @@ export function simulateOneMinute(
   // Passing volume/accuracy this minute — a rough proxy (not a real pass
   // map), scaled by the possessing team's passing skill and tempo.
   const possessingStrength = homeHasBall ? homeStrength : awayStrength;
-  const passAttemptsThisMinute = 6 + Math.round(rand() * 4);
-  const passSuccessRate = clamp(0.68 + (possessingStrength.possessionSkill - 12) / 60, 0.55, 0.95) * weatherMods.passingAccuracy;
+  const possessingMods = homeHasBall ? homeMods : awayMods;
+  const defendingMods = homeHasBall ? awayMods : homeMods;
+  const passAttemptsThisMinute = Math.max(2, Math.round((6 + Math.round(rand() * 4)) * possessingMods.passVolume));
+  const passSuccessRate = clamp(0.68 + (possessingStrength.possessionSkill - 12) / 60 + possessingMods.passAccuracy, 0.45, 0.97) * weatherMods.passingAccuracy;
   let passesCompletedThisMinute = 0;
   for (let i = 0; i < passAttemptsThisMinute; i++) if (rand() < passSuccessRate) passesCompletedThisMinute += 1;
   if (homeHasBall) {
@@ -192,7 +204,10 @@ export function simulateOneMinute(
   };
   const attackBoost = mentalityAttackBoost[attackingSetup.tactic.mentality] ?? 1;
 
-  const chanceRate = 0.20 * attackBoost * (1 + (attackingStrength.attack - defendingStrength.defense) / 40) * (1 + attackHomeAdv / 100);
+  const concentrateFactor = (state.concentrateUntilByClub[defendingSetup.clubId] ?? 0) >= state.minute ? 0.8 : 1;
+  const attackBoostMorale = 1 + (homeHasBall ? boostHome : boostAway);
+  const chanceRate = 0.20 * attackBoost * possessingMods.chanceRate * defendingMods.suppressOpponent * concentrateFactor * attackBoostMorale
+    * (1 + (attackingStrength.attack - defendingStrength.defense) / 40) * (1 + attackHomeAdv / 100);
   const chanceCreated = rand() < clamp(chanceRate, 0.005, 0.35);
 
   // Expected Threat — a smaller, continuous measure of buildup danger,
@@ -202,7 +217,7 @@ export function simulateOneMinute(
   if (homeHasBall) state.homeXt += xtTick; else state.awayXt += xtTick;
 
   if (chanceCreated) {
-    resolveOpenPlayChance(state, rand, attackingSetup, defendingSetup, attackingStrength, defendingStrength, weatherMods, homeHasBall, players);
+    resolveOpenPlayChance(state, rand, attackingSetup, defendingSetup, attackingStrength, defendingStrength, weatherMods, homeHasBall, players, possessingMods.chanceQuality * defendingMods.opponentQuality, possessingMods.setPieceRate);
   }
 
   // Momentum — decays toward 0 every minute, nudged by who's on top this
@@ -222,13 +237,29 @@ export function simulateOneMinute(
       if (!ps || !ps.onPitch || !player) continue;
       ps.minutesPlayed += 1;
       const staminaFactor = clamp((20 - player.attributes.physical.stamina) / 20, 0.2, 1.2);
-      ps.fatigue = clamp(ps.fatigue + 0.9 * staminaFactor * weatherMods.staminaDrainRate, 0, 100);
+      const teamMods = setup.clubId === state.home.clubId ? homeMods : awayMods;
+      ps.fatigue = clamp(ps.fatigue + 0.9 * staminaFactor * weatherMods.staminaDrainRate * teamMods.fatigueRate, 0, 100);
+      // Per-minute ratings drift: involvement + team performance, so ratings
+      // spread naturally instead of sitting flat at 6.0 until a goal.
+      const teamHasBall = (setup.clubId === state.home.clubId) === homeHasBall;
+      const slot = setup.tactic.inPossession.slotAssignments[id] ?? player.positions[0]!;
+      const suitability = roleSuitability(player, slot, setup.tactic.playerRoles[id]?.roleCode);
+      let drift = (suitability - 55) / 4000; // good role fit slowly rises
+      drift += teamHasBall ? 0.006 : -0.004;
+      if (chanceCreated && teamHasBall) drift += 0.012;
+      if (chanceCreated && !teamHasBall && ["CB","LB","RB","LWB","RWB","CDM","GK"].includes(slot)) drift -= 0.015;
+      drift += (rand() - 0.5) * 0.02; // individual moments
+      drift -= Math.max(0, ps.fatigue - 70) / 4000; // tired legs show
+      ps.rating = clamp(ps.rating + drift, 3.5, 10);
 
       const injuryChance = 0.00025 * weatherMods.injuryRiskMultiplier * (1 + player.attributes.physical.injuryProneness / 20);
       if (rand() < injuryChance) {
         state.events.push({ minute: state.minute, type: "injury", clubId: setup.clubId, playerId: id, description: "Picks up a knock." });
       }
     }
+  }
+  for (const clubId of Object.keys(state.moraleBoostByClub)) {
+    state.moraleBoostByClub[clubId] = (state.moraleBoostByClub[clubId] ?? 0) * 0.97;
   }
 }
 
@@ -279,9 +310,10 @@ function resolveOpenPlayChance(
   state: MatchState, rand: () => number,
   attacking: TeamMatchSetup, defending: TeamMatchSetup,
   attackingStrength: TeamStrengthProfile, defendingStrength: TeamStrengthProfile,
-  weatherMods: ReturnType<typeof getWeatherModifiers>, isHomeAttacking: boolean, players: Record<ID, Player>
+  weatherMods: ReturnType<typeof getWeatherModifiers>, isHomeAttacking: boolean, players: Record<ID, Player>,
+  qualityMultiplier = 1, setPieceRate = 1
 ): void {
-  const setPieceRoll = rand();
+  const setPieceRoll = rand() / Math.max(0.4, setPieceRate);
   const routine = attacking.tactic.setPieces;
   const scorersPool = attacking.startingXI;
   const fallbackScorer = pickScorer(scorersPool, players, rand);
@@ -304,7 +336,7 @@ function resolveOpenPlayChance(
     state.events.push({ minute: state.minute, type: "free-kick", clubId: attacking.clubId, description: "Free kick in a dangerous area." });
   } else {
     isOpenPlay = true;
-    const baseXg = 0.22 * (1 + (attackingStrength.attack - defendingStrength.defense) / 30);
+    const baseXg = 0.22 * qualityMultiplier * (1 + (attackingStrength.attack - defendingStrength.defense) / 30);
     xg = clamp(baseXg, 0.03, 0.6) * weatherMods.shotAccuracy;
     const gkSave = 1 - clamp(defendingStrength.goalkeeping / 20, 0.3, 0.95) * 0.35;
     scored = rand() < xg * gkSave;
@@ -333,7 +365,13 @@ function resolveOpenPlayChance(
     if (shooterState) {
       shooterState.shots += 1;
       if (onTarget) shooterState.shotsOnTarget += 1;
+      shooterState.rating = clamp(shooterState.rating + (onTarget ? 0.08 : -0.05), 3.5, 10);
     }
+  }
+  if (onTarget && !scored) {
+    const gkId = defending.startingXI.find((id) => players[id]?.positions[0] === "GK");
+    const gkState = gkId ? state.playerStates[gkId] : undefined;
+    if (gkState) gkState.rating = clamp(gkState.rating + 0.12, 3.5, 10); // save made
   }
 
   if (scored) {
@@ -356,7 +394,7 @@ function resolveOpenPlayChance(
       secondaryPlayerId: assister ?? undefined, description: "GOAL!", xgValue: xg,
     });
   } else {
-    state.events.push({ minute: state.minute, type: "chance-created", clubId: attacking.clubId, description: "A chance goes begging.", xgValue: xg });
+    state.events.push({ minute: state.minute, type: "chance-created", clubId: attacking.clubId, playerId: scorer ?? undefined, description: "A chance goes begging.", xgValue: xg });
   }
   void defending;
 }
@@ -367,12 +405,12 @@ function rollForCards(state: MatchState, rand: () => number, defendingSetup: Tea
 
   // Most fouls never produce a card — roll for the foul itself first (at a
   // noticeably higher rate), then decide whether it's bad enough to book.
-  const foulBaseRate = 0.05 * (20 - defendingStrength.discipline) / 20;
+  const foulBaseRate = 0.05 * (20 - defendingStrength.discipline) / 20 * instructionModifiers(defendingSetup.tactic).foulRate;
   if (rand() < foulBaseRate) {
     if (isHomeDefending) state.foulsHome += 1; else state.foulsAway += 1;
   }
 
-  const cardBaseRate = 0.006 * (referee.strictness / 50) * (20 - defendingStrength.discipline) / 20;
+  const cardBaseRate = 0.006 * (referee.strictness / 50) * (20 - defendingStrength.discipline) / 20 * instructionModifiers(defendingSetup.tactic).foulRate;
   if (rand() < cardBaseRate) {
     const candidates = defendingSetup.startingXI.filter((id) => (state.playerStates[id]?.redCards ?? 0) === 0);
     if (candidates.length === 0) return;
@@ -466,4 +504,19 @@ export function penaltyShootout(
   }
   void refereeAwardsPenalty;
   return { homeScore, awayScore };
+}
+
+export function applyShout(state: MatchState, clubId: ID, shoutId: ShoutId): boolean {
+  if ((state.shoutCooldownUntilByClub[clubId] ?? 0) > state.minute) return false;
+  const shout = SHOUTS.find((s) => s.id === shoutId);
+  if (!shout) return false;
+  const isHome = state.home.clubId === clubId;
+  const goalDiff = isHome ? state.homeGoals - state.awayGoals : state.awayGoals - state.homeGoals;
+  let boost = shout.boost;
+  if (shoutId === "demand-more" && goalDiff <= -2) boost = -3; // backfires
+  state.moraleBoostByClub[clubId] = clamp((state.moraleBoostByClub[clubId] ?? 0) + boost, -10, 15);
+  if (shoutId === "concentrate") state.concentrateUntilByClub[clubId] = state.minute + 10;
+  state.shoutCooldownUntilByClub[clubId] = state.minute + 10;
+  state.events.push({ minute: state.minute, type: "shout", clubId, description: `Touchline shout: ${shout.label}.` });
+  return true;
 }

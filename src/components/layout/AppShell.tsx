@@ -5,8 +5,12 @@ import { TopBar } from "./TopBar";
 import { OrientationController } from "./OrientationController";
 import { PlayerProfileModal } from "@/components/squad/PlayerProfileModal";
 import { useGameStore } from "@/state/gameStore";
+import { useAutoLoadSave } from "@/hooks/useSaveGame";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  // Auto-load on every route, not just `/` — refreshing/deep-linking /squad
+  // previously showed "No save loaded" even though the save was in IndexedDB.
+  useAutoLoadSave();
   const flushPendingSave = useGameStore((s) => s.flushPendingSave);
 
   // Mobile OSes background/kill tabs aggressively and without warning — the
@@ -27,13 +31,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [flushPendingSave]);
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex h-dvh overflow-hidden">
       <OrientationController />
       <PlayerProfileModal />
       <Sidebar />
-      <div className="flex min-h-dvh flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopBar />
-        <main className="flex-1 overflow-y-auto px-4 pb-4 pt-2 md:px-6">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4 pt-2 md:px-6 land:px-3 land:pb-2 land:pt-1.5">
           <div className="mx-auto max-w-[1600px]">{children}</div>
         </main>
       </div>

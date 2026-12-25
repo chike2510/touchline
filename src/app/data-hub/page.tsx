@@ -36,7 +36,7 @@ export default function DataHubPage() {
   if (!world || !club || !league) return <p className="px-4 py-6 text-sm text-ink-500">No save loaded.</p>;
 
   return (
-    <div className="flex flex-col gap-3 py-3">
+    <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
       <h1 className="font-display text-2xl text-ink-100">Data Hub</h1>
       <p className="text-xs text-ink-500">Statistical leaders across {league.name}, {leaguePlayers.length} players tracked.</p>
 

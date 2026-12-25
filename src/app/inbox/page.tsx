@@ -48,7 +48,7 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-8rem)] flex-col gap-3 py-3 md:h-[calc(100dvh-5rem)]">
+    <div className="flex h-[calc(100dvh-8rem)] flex-col gap-3 py-3 md:h-[calc(100dvh-5rem)] land:!h-[calc(100dvh-4.25rem)] land:gap-2 land:py-1">
       <div className="flex shrink-0 items-center justify-between">
         <h1 className="font-display text-2xl text-ink-100">Inbox</h1>
         {items.length > 0 && (

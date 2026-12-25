@@ -15,7 +15,7 @@ export default function FinancesPage() {
   const wagePct = f.wageBudgetWeekly > 0 ? Math.round((f.wageBudgetUsedWeekly / f.wageBudgetWeekly) * 100) : 0;
 
   return (
-    <div className="flex flex-col gap-4 py-3">
+    <div className="flex flex-col gap-4 py-3 land:gap-2 land:py-1">
       <h1 className="font-display text-2xl text-ink-100">Finances</h1>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

@@ -91,7 +91,7 @@ export default function ScoutingPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 py-3 lg:grid-cols-[280px_1fr_260px]">
+    <div className="grid grid-cols-1 gap-3 py-3 lg:grid-cols-[280px_1fr_260px] land:grid-cols-[205px_minmax(0,1fr)_195px] land:gap-2 land:py-1">
       {/* Left: search + list */}
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-2xl text-ink-100">Scouting</h1>
@@ -156,7 +156,7 @@ export default function ScoutingPage() {
           </div>
 
           {subTab === "Overview" && (
-            <div className="glass-panel grid grid-cols-2 gap-3 rounded-card p-4 text-sm sm:grid-cols-3">
+            <div className="tl-card glass-panel grid grid-cols-2 gap-3 rounded-card p-4 text-sm sm:grid-cols-3 land:grid-cols-2 land:gap-2">
               <Row label="Nationality" value={selected.nationality} />
               <Row label="Age" value={String(Math.floor((Date.now() - new Date(selected.dateOfBirth).getTime()) / (365.25 * 24 * 3600 * 1000)))} />
               <Row label="Foot" value={selected.foot} />
@@ -167,7 +167,7 @@ export default function ScoutingPage() {
           )}
 
           {subTab === "Attributes" && (
-            <div className="glass-panel grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-card p-4 text-sm sm:grid-cols-3">
+            <div className="tl-card glass-panel grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-card p-4 text-sm sm:grid-cols-3 land:grid-cols-2">
               {Object.entries(selected.attributes.technical).map(([k, v]) => <Row key={k} label={k} value={String(v)} />)}
             </div>
           )}

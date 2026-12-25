@@ -18,8 +18,10 @@ import { buildMatchResultFromState, applyMatchStateToPlayers } from "@/engines/m
 import { applyMatchResultToFanSentiment } from "@/engines/fanSentiment/fanSentimentEngine";
 import { generatePostMatchStory } from "@/engines/media/mediaEngine";
 import { bumpRivalry } from "@/engines/world/worldEngine";
+import { progressCompetitions } from "@/engines/world/competitions";
 import type { MatchContext, TeamMatchSetup } from "@/engines/match/matchTypes";
 import type { Fixture, MatchResult, MediaStory, PositionCode, TacticSetup } from "@/domain/types";
+import { computeTacticalEffectiveness, TEAM_TALKS, SHOUTS, teamTalkDelta, type TeamTalkId, type ShoutId } from "@/engines/tactics/effectiveness";
 
 // Strictly the fixture the calendar linked to *today* — set once, at the
 // moment ensureCalendarDay first created this date's entry. Using this
@@ -69,6 +71,8 @@ export default function MatchdayPage() {
   const mutateWorld = useGameStore((s) => s.mutateWorld);
   const advanceOnePhase = useGameStore((s) => s.advanceOnePhase);
   const [postMatch, setPostMatch] = useState<{ result: MatchResult; mediaStory: MediaStory | null } | null>(null);
+  const [talkDone, setTalkDone] = useState(false);
+  const [talkBoost, setTalkBoost] = useState(0);
 
   const todayFixture = world ? findTodayFixture(world) : null;
   const phase = world?.calendar[world.currentDate]?.phase;
@@ -88,6 +92,7 @@ export default function MatchdayPage() {
 
     const home: TeamMatchSetup = {
       clubId: homeClub.id,
+      preMatchMoraleBoost: homeClub.id === userClubId ? talkBoost : 0,
       tactic: homeTactic,
       startingXI: Object.keys(homeTactic.playerRoles),
       bench: homeClub.squadIds.filter((id) => !homeTactic.playerRoles[id]).slice(0, 9),
@@ -96,6 +101,7 @@ export default function MatchdayPage() {
     };
     const away: TeamMatchSetup = {
       clubId: awayClub.id,
+      preMatchMoraleBoost: awayClub.id === userClubId ? talkBoost : 0,
       tactic: awayTactic,
       startingXI: Object.keys(awayTactic.playerRoles),
       bench: awayClub.squadIds.filter((id) => !awayTactic.playerRoles[id]).slice(0, 9),
@@ -117,9 +123,9 @@ export default function MatchdayPage() {
 
     return { home, away, context, seed: hashSeed(fixture.id) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [world, fixture, isLive]);
+  }, [world, fixture, isLive, talkBoost]);
 
-  const { state, playToMinute, substitute, changeTactic } = useLiveMatch(matchSetups);
+  const { state, playToMinute, substitute, changeTactic, shout } = useLiveMatch(talkDone ? matchSetups : null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<1 | 2 | 4>(2);
   const [pausedForHalfTime, setPausedForHalfTime] = useState(false);
@@ -156,17 +162,26 @@ export default function MatchdayPage() {
     if (state?.status === "finished") setIsPlaying(false);
   }, [state]);
 
-  const goalEventCount = state?.events.filter((e) => e.type === "goal").length ?? 0;
+  // GOAL overlay is bound to one specific goal event (scorer + score at
+  // that moment) and pins the commentary ticker to that goal's line while
+  // it shows — previously a free-floating 1.8s banner could overlap a
+  // later "keeper equal to it" commentary line at 4x speed.
+  const goalEvents = state?.events.filter((e) => e.type === "goal") ?? [];
   const lastGoalCountRef = useRef(0);
-  const [isGoalMoment, setIsGoalMoment] = useState(false);
+  const [goalMoment, setGoalMoment] = useState<{ minute: number; scorer: string; score: string } | null>(null);
   useEffect(() => {
-    if (goalEventCount > lastGoalCountRef.current) {
-      lastGoalCountRef.current = goalEventCount;
-      setIsGoalMoment(true);
-      const t = setTimeout(() => setIsGoalMoment(false), 1800);
+    if (goalEvents.length > lastGoalCountRef.current) {
+      lastGoalCountRef.current = goalEvents.length;
+      const ev = goalEvents[goalEvents.length - 1]!;
+      const scorer = ev.playerId ? world?.players[ev.playerId]?.lastName ?? "Goal" : "Goal";
+      const hg = state?.events.filter((e) => e.type === "goal" && e.clubId === fixture?.homeClubId).length ?? 0;
+      const ag = goalEvents.length - hg;
+      setGoalMoment({ minute: ev.minute, scorer, score: `${hg}–${ag}` });
+      const t = setTimeout(() => setGoalMoment(null), 2200);
       return () => clearTimeout(t);
     }
-  }, [goalEventCount]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goalEvents.length]);
 
   // Committed exactly once, the instant the match finishes — before the
   // post-match sequence is shown, so the Media Reactions / Recovery steps
@@ -190,6 +205,15 @@ export default function MatchdayPage() {
       if (result.homeGoals !== result.awayGoals && Math.abs(result.homeGoals - result.awayGoals) >= 3) {
         bumpRivalry(w, fixture.homeClubId, fixture.awayClubId, 4, "Heavy defeat sparks bad blood");
       }
+      // Cup tie? Settle a penalty shootout if level, make the next draw,
+      // crown a winner — and reflect the shootout in the shown result.
+      progressCompetitions(w);
+      const settled = w.fixtures[fixture.id]?.result;
+      if (settled?.decidedBy === "penalties") {
+        result.winnerClubId = settled.winnerClubId;
+        result.decidedBy = settled.decidedBy;
+        result.penaltyScore = settled.penaltyScore;
+      }
     });
     setPostMatch({ result, mediaStory: story });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -202,9 +226,17 @@ export default function MatchdayPage() {
   // commentary ticker, which is what "Replay" means in a stats-driven engine.
   const [replayPulse, setReplayPulse] = useState(0);
   function triggerReplay() {
-    setIsGoalMoment(true);
+    // Replay only re-shows the GOAL banner if the most recent notable
+    // event actually was a goal — never over a save/miss.
+    const lastGoal = [...(stateRef.current?.events ?? [])].reverse().find((e) => e.type === "goal");
+    const lastNotable = [...(stateRef.current?.events ?? [])].reverse()
+      .find((e) => ["goal", "chance-created", "chance-missed", "penalty-missed"].includes(e.type));
+    if (lastGoal && lastNotable?.type === "goal") {
+      const scorer = lastGoal.playerId ? world?.players[lastGoal.playerId]?.lastName ?? "Goal" : "Goal";
+      setGoalMoment({ minute: lastGoal.minute, scorer, score: `${stateRef.current?.homeGoals ?? 0}–${stateRef.current?.awayGoals ?? 0}` });
+      setTimeout(() => setGoalMoment(null), 1600);
+    }
     setReplayPulse((p) => p + 1);
-    setTimeout(() => setIsGoalMoment(false), 1400);
   }
 
   const [activePanel, setActivePanel] = useState<"subs" | "tactics" | "stats" | null>(null);
@@ -229,7 +261,7 @@ export default function MatchdayPage() {
   // ---- Build-up screen (before kickoff) --------------------------------------
   if (!isLive) {
     return (
-      <div className="flex flex-col gap-3 py-3">
+      <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
         <h1 className="font-display text-2xl text-ink-100">Matchday build-up</h1>
         <Card>
           <CardHeader
@@ -249,6 +281,7 @@ export default function MatchdayPage() {
           </p>
         </Card>
 
+        <BriefingCard world={world} fixture={fixture} />
         <Card>
           <CardHeader title="Your active tactic" subtitle={`${world.activeTactic.inPossession.formation} in possession → ${world.activeTactic.outOfPossession.formation} out of possession`} />
           <div className="flex flex-col gap-1.5 text-sm text-ink-300">
@@ -273,6 +306,20 @@ export default function MatchdayPage() {
   }
 
   // ---- Live match --------------------------------------------------------------
+  if (!talkDone) {
+    return (
+      <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
+        <BriefingCard world={world} fixture={fixture} onTalk={(talk) => {
+          if (talk) {
+            const xi = Object.keys(world.activeTactic.playerRoles);
+            const deltas = xi.map((id) => world.players[id]).filter(Boolean).map((p) => teamTalkDelta(talk, p!));
+            setTalkBoost(deltas.length ? deltas.reduce((a, b) => a + b, 0) / deltas.length : 0);
+          }
+          setTalkDone(true);
+        }} />
+      </div>
+    );
+  }
   if (!state) {
     return <p className="px-4 py-6 text-sm text-ink-500">Loading match engine…</p>;
   }
@@ -295,25 +342,29 @@ export default function MatchdayPage() {
     );
   }
 
-  const latestCommentary = buildCommentaryFeed(state.events, world.players, {
+  const commentaryFeed = buildCommentaryFeed(state.events, world.players, {
     home: homeClub, away: awayClub, homeClubId: fixture.homeClubId,
-  })[0];
+  });
+  const latestCommentary = goalMoment
+    ? commentaryFeed.find((c) => c.type === "goal" && c.minute === goalMoment.minute) ?? commentaryFeed[0]
+    : commentaryFeed[0];
   void replayPulse;
 
   const totalPoss = state.possessionHomeTicks + state.possessionAwayTicks;
   const possessionHome = totalPoss > 0 ? Math.round((state.possessionHomeTicks / totalPoss) * 100) : 50;
 
   return (
-    <div className="relative flex flex-col gap-2 py-2">
-      {isGoalMoment && (
+    <div className="fixed inset-0 z-30 flex flex-col gap-1.5 bg-navy-950 p-2 land:grid land:grid-cols-[minmax(0,1fr)_292px] land:grid-rows-[auto_minmax(0,1fr)_auto_auto]">
+      {goalMoment && (
         <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center">
-          <div className="animate-bounce rounded-card bg-gradient-to-r from-accent-500 to-pulse-500 px-8 py-4 text-2xl font-display font-bold text-navy-950 shadow-glow">
-            GOAL!
+          <div className="animate-bounce rounded-card bg-gradient-to-r from-accent-500 to-pulse-500 px-8 py-4 text-center shadow-glow">
+            <div className="text-2xl font-display font-bold text-navy-950">GOAL!</div>
+            <div className="text-sm font-bold text-navy-950">{goalMoment.scorer} {goalMoment.minute}&apos; · {goalMoment.score}</div>
           </div>
         </div>
       )}
 
-      <MatchTopBar
+      <div className="land:col-span-2"><MatchTopBar
         competitionName={competitionName}
         homeName={homeClub?.shortName ?? "Home"}
         awayName={awayClub?.shortName ?? "Away"}
@@ -328,26 +379,32 @@ export default function MatchdayPage() {
         stadiumName={homeClub?.stadium.name ?? "Stadium"}
         attendance={Math.round((homeClub?.stadium.avgAttendance ?? 20000) * 0.9)}
         weather={fixture.weather}
-      />
+      /></div>
 
-      <PitchViz
-        minute={state.minute}
-        possessionHome={possessionHome}
-        lastEvent={state.events[state.events.length - 1]}
-        homeSetup={state.home}
-        awaySetup={state.away}
-        players={world.players}
-      />
+      <div className="min-h-0 flex-1 land:row-span-3">
+        <PitchViz
+          minute={state.minute}
+          possessionHome={possessionHome}
+          lastEvent={state.events[state.events.length - 1]}
+          homeSetup={state.home}
+          awaySetup={state.away}
+          players={world.players}
+          homeColor={homeClub?.colors.primary}
+          awayColor={awayClub?.colors.primary}
+          homeName={homeClub?.shortName}
+          awayName={awayClub?.shortName}
+        />
+      </div>
 
       {latestCommentary && (
-        <div className="glass-panel flex items-center gap-2 rounded-card px-3 py-2 text-sm">
+        <div className="glass-panel flex min-w-0 items-center gap-2 rounded-card px-3 py-2 text-sm land:self-start land:py-1.5 land:text-xs">
           <span className="font-data text-xs text-ink-500">{latestCommentary.minute}&apos;</span>
           <span className="truncate text-ink-200">{latestCommentary.text}</span>
         </div>
       )}
 
       {!finished && (
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {pausedForHalfTime ? (
             <button
               onClick={() => { setPausedForHalfTime(false); setIsPlaying(true); }}
@@ -386,6 +443,15 @@ export default function MatchdayPage() {
         </div>
       )}
 
+      {!finished && (
+        <LiveTweaks
+          tactic={userSetup.tactic}
+          cooldownUntil={state.shoutCooldownUntilByClub[userSetup.clubId] ?? 0}
+          minute={state.minute}
+          onTactic={(next) => changeTactic(userSetup.clubId, next)}
+          onShout={(id) => shout(userSetup.clubId, id)}
+        />
+      )}
       {finished && (
         <p className="text-center text-sm text-ink-500">Building the full-time report…</p>
       )}
@@ -393,7 +459,7 @@ export default function MatchdayPage() {
       {/* Floating corner icon toolbar — tap to open the corresponding panel
           as a bottom sheet, instead of three cards always stacked below the
           pitch. */}
-      <div className="fixed bottom-20 right-4 z-30 flex flex-col gap-2 md:bottom-6">
+      <div className="fixed bottom-36 right-3 z-30 flex flex-col gap-2 land:bottom-2 land:right-[302px] land:gap-1.5">
         <ToolbarIcon
           icon={<Users size={18} />}
           label="Subs"
@@ -421,7 +487,7 @@ export default function MatchdayPage() {
           onClick={() => setActivePanel(null)}
         >
           <div
-            className="glass-panel max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-t-card rounded-b-none p-4"
+            className="tl-card glass-panel max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-t-card rounded-b-none p-4 land:max-h-[92dvh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between">
@@ -467,13 +533,81 @@ export default function MatchdayPage() {
   );
 }
 
+function clubForm(world: NonNullable<ReturnType<typeof useGameStore.getState>["world"]>, clubId: string): string {
+  const done = Object.values(world.fixtures)
+    .filter((f) => f.status === "completed" && f.result && (f.homeClubId === clubId || f.awayClubId === clubId))
+    .sort((a, b) => (a.kickoff < b.kickoff ? 1 : -1)).slice(0, 5);
+  if (!done.length) return "No matches yet";
+  return done.map((f) => {
+    const gf = f.homeClubId === clubId ? f.result!.homeGoals : f.result!.awayGoals;
+    const ga = f.homeClubId === clubId ? f.result!.awayGoals : f.result!.homeGoals;
+    return gf > ga ? "W" : gf < ga ? "L" : "D";
+  }).join(" ");
+}
+
+function BriefingCard({ world, fixture, onTalk }: {
+  world: NonNullable<ReturnType<typeof useGameStore.getState>["world"]>;
+  fixture: Fixture;
+  onTalk?: (talk: TeamTalkId | null) => void;
+}) {
+  const userClub = world.clubs[world.userClubId]!;
+  const oppId = fixture.homeClubId === world.userClubId ? fixture.awayClubId : fixture.homeClubId;
+  const opp = world.clubs[oppId]!;
+  const unavailable = userClub.squadIds.map((id) => world.players[id]).filter((p) => p && (p.injuryStatus || p.suspension));
+  const oppUnavailable = opp.squadIds.map((id) => world.players[id]).filter((p) => p && (p.injuryStatus || p.suspension));
+  const eff = computeTacticalEffectiveness(world.activeTactic, world.players, {
+    dataAnalysis: userClub.facilities.dataAnalysis,
+    scoutingReports: Object.keys(world.scoutingReports).length,
+  });
+  const oppManager = opp.managerId ? world.managers[opp.managerId] : undefined;
+  const [picked, setPicked] = useState<TeamTalkId | null>(null);
+  return (
+    <div className="tl-card glass-panel flex flex-col gap-3 rounded-card p-4 land:gap-2">
+      <div>
+        <p className="text-[11px] uppercase tracking-wide text-ink-500">Pre-match briefing</p>
+        <h2 className="font-display text-lg text-ink-100">{userClub.name} vs {opp.name}</h2>
+        <p className="text-xs text-ink-500">{fixture.kickoff.slice(0, 10)} · {fixture.weather} · {fixture.homeClubId === world.userClubId ? "Home" : "Away"}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 text-sm land:grid-cols-4 land:text-xs">
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">Your form</p><p className="font-data font-bold text-ink-100">{clubForm(world, userClub.id)}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">{opp.shortName} form</p><p className="font-data font-bold text-ink-100">{clubForm(world, opp.id)}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">Opponent style</p><p className="capitalize text-ink-100">{opp.culture.playingPhilosophy.replace("-", " ")}{oppManager ? ` · ${oppManager.tacticalTendencies.preferredFormation} · ${oppManager.tacticalTendencies.mentality.replace(/-/g, " ")}` : ""}</p></div>
+        <div className="rounded-card bg-navy-800 p-2.5 land:p-2"><p className="text-[10px] uppercase text-ink-500">Tactical Effectiveness</p><p className="font-data font-bold text-positive-500">{eff.overall} <span className="text-[10px] font-normal text-ink-500">ability {eff.ability} · info {eff.nextMatchInfo} · buy-in {eff.buyIn} · understanding {eff.understanding}</span></p></div>
+      </div>
+      <p className="text-xs text-ink-400">
+        Unavailable: {unavailable.length ? unavailable.map((p) => `${p!.lastName} (${p!.injuryStatus?.description ?? "suspended"})`).join(", ") : "none"}.
+        {" "}{opp.shortName} missing: {oppUnavailable.length ? oppUnavailable.map((p) => p!.lastName).join(", ") : "none"}.
+      </p>
+      {onTalk && (
+        <div>
+          <p className="mb-1.5 text-xs font-medium text-ink-200">Team talk</p>
+          <div className="flex flex-col gap-1.5 land:grid land:grid-cols-5">
+            {TEAM_TALKS.map((t) => (
+              <button key={t.id} title={t.blurb} onClick={() => setPicked(t.id)}
+                className={`rounded-card px-3 py-2 text-left land:px-2 land:py-1.5 ${picked === t.id ? "bg-accent-500/20 ring-1 ring-accent-400" : "bg-navy-800 hover:bg-navy-700"}`}>
+                <span className="block text-sm font-medium text-ink-100 land:text-[13px] land:leading-tight">“{t.label}”</span>
+                <span className="block text-[11px] text-ink-500 land:hidden">{t.blurb}</span>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => onTalk(picked)} disabled={!picked}
+            className="mt-3 w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-sm font-bold text-white shadow-glow disabled:opacity-40 active:scale-95 land:mt-2 land:py-2">
+            {picked ? "Give talk & kick off" : "Pick a team talk"}
+          </button>
+          <button onClick={() => onTalk(null)} className="mt-1.5 w-full py-1 text-xs text-ink-500">Skip team talk</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ToolbarIcon({
   icon, label, badge, active, onClick,
 }: { icon: React.ReactNode; label: string; badge?: string; active: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className={`glass-panel relative flex h-12 w-12 flex-col items-center justify-center gap-0 rounded-full transition-transform duration-150 active:scale-90 ${
+      className={`glass-panel relative flex h-12 w-12 land:h-10 land:w-10 flex-col items-center justify-center gap-0 rounded-full transition-transform duration-150 active:scale-90 ${
         active ? "ring-2 ring-accent-400" : ""
       }`}
       aria-label={label}
@@ -488,12 +622,52 @@ function ToolbarIcon({
   );
 }
 
+function LiveTweaks({ tactic, cooldownUntil, minute, onTactic, onShout }: {
+  tactic: TacticSetup; cooldownUntil: number; minute: number;
+  onTactic: (next: TacticSetup) => void; onShout: (id: ShoutId) => void;
+}) {
+  const mentalities: TacticSetup["mentality"][] = ["very-defensive", "defensive", "balanced", "attacking", "very-attacking"];
+  const mi = mentalities.indexOf(tactic.mentality);
+  const tempos = ["slow", "normal", "fast"] as const;
+  const presses = ["sit-back", "own-half", "all-over"] as const;
+  const cycle = <T,>(arr: readonly T[], cur: T, dir: 1 | -1): T => arr[Math.max(0, Math.min(arr.length - 1, arr.indexOf(cur) + dir))]!;
+  const btn = "rounded-card bg-navy-800 px-2.5 py-1.5 text-xs font-semibold text-ink-200 active:scale-95 disabled:opacity-40";
+  return (
+    <div className="glass-panel flex min-w-0 flex-nowrap items-center gap-x-2 gap-y-1.5 overflow-x-auto whitespace-nowrap rounded-card px-3 py-2 lg:flex-wrap lg:gap-x-3 land:flex-wrap land:whitespace-normal land:px-2 land:py-1.5">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Tweaks</p>
+      <div className="flex flex-nowrap items-center gap-1.5">
+        <span className="text-xs text-ink-400">Mentality</span>
+        <button className={btn} disabled={mi <= 0} onClick={() => onTactic({ ...tactic, mentality: mentalities[mi - 1]! })}>−</button>
+        <span className="min-w-24 land:min-w-16 text-center text-xs font-bold capitalize text-ink-100">{tactic.mentality.replace(/-/g, " ")}</span>
+        <button className={btn} disabled={mi >= mentalities.length - 1} onClick={() => onTactic({ ...tactic, mentality: mentalities[mi + 1]! })}>+</button>
+        <span className="ml-2 text-xs text-ink-400">Tempo</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: cycle(tempos, tactic.inPossession.instructions.tempo, -1) } } })}>−</button>
+        <span className="min-w-14 land:min-w-10 text-center text-xs font-bold capitalize text-ink-100">{tactic.inPossession.instructions.tempo}</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: cycle(tempos, tactic.inPossession.instructions.tempo, 1) } } })}>+</button>
+        <span className="ml-2 text-xs text-ink-400">Pressing</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: cycle(presses, tactic.outOfPossession.instructions.closingDown, -1) } } })}>−</button>
+        <span className="min-w-20 land:min-w-14 text-center text-xs font-bold capitalize text-ink-100">{tactic.outOfPossession.instructions.closingDown.replace(/-/g, " ")}</span>
+        <button className={btn} onClick={() => onTactic({ ...tactic, outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: cycle(presses, tactic.outOfPossession.instructions.closingDown, 1) } } })}>+</button>
+      </div>
+      <div className="flex flex-nowrap gap-1.5">
+        {SHOUTS.map((sh) => (
+          <button key={sh.id} title={sh.blurb} disabled={cooldownUntil > minute} onClick={() => onShout(sh.id)}
+            className="rounded-card bg-gradient-to-r from-pulse-500 to-accent-500 px-3 py-1.5 text-xs font-bold text-white active:scale-95 disabled:opacity-40">
+            {sh.label}{cooldownUntil > minute ? ` (${cooldownUntil - minute}')` : ""}
+          </button>
+        ))}
+        
+      </div>
+    </div>
+  );
+}
+
 function TacticQuickChange({ tactic, onChange }: { tactic: TacticSetup; onChange: (next: TacticSetup) => void }) {
   const mentalities: TacticSetup["mentality"][] = ["very-defensive", "defensive", "balanced", "attacking", "very-attacking"];
   return (
     <div className="rounded-card border border-navy-600 bg-navy-900 p-3">
       <p className="mb-2 text-sm font-medium text-ink-100">Live mentality change</p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-nowrap gap-1.5">
         {mentalities.map((m) => (
           <button
             key={m}
