@@ -103,7 +103,6 @@ export default function HomePage() {
     return Object.values(world.mediaStories).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3);
   }, [world]);
 
-  const seasonStarted = standings.some((r) => r.played > 0);
   const userRow = standings.find((r) => r.clubId === world?.userClubId);
   const seasonProfit = club && world
     ? seasonProfitToDate(
@@ -124,6 +123,13 @@ export default function HomePage() {
   const opponentForm = standings.find((r) => r.clubId === opponentId)?.form ?? [];
   const opponent = opponentId ? world.clubs[opponentId] : undefined;
   const opponentRank = standings.findIndex((r) => r.clubId === opponentId) + 1;
+  // Mini table: top five in table order, plus the user's club at its real
+  // position (separated) when it sits outside the top five — never pinned
+  // first. Pre-season this is the alphabetical top five + e.g. 13th Man Utd.
+  const miniTableRows = standings.slice(0, 5).map((row, i) => ({ row, position: i + 1, separated: false }));
+  if (userRank > 5) {
+    miniTableRows.push({ row: standings[userRank - 1]!, position: userRank, separated: true });
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-4 py-3 pb-16 land:gap-3 land:py-1 land:pb-2">
@@ -138,13 +144,13 @@ export default function HomePage() {
                   <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
                     <ClubCrest clubId={club.id} abbreviation={club.abbreviation} color={club.colors.primary} size={44} />
                     <span className="max-w-full truncate text-center text-xs text-ink-200">{club.shortName}</span>
-                    <span className="text-[10px] text-ink-500">{seasonStarted && userRank > 0 ? `${userRank}${ordinal(userRank)}` : "—"}</span>
+                    <span className="text-[10px] text-ink-500">{userRank > 0 ? `${userRank}${ordinal(userRank)}` : "—"}</span>
                   </div>
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold text-ink-300">VS</div>
                   <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
                     <ClubCrest clubId={opponent?.id} abbreviation={opponent?.abbreviation} color={opponent?.colors.primary} size={44} />
                     <span className="max-w-full truncate text-center text-xs text-ink-200">{opponent?.shortName ?? "TBC"}</span>
-                    <span className="text-[10px] text-ink-500">{seasonStarted && opponentRank > 0 ? `${opponentRank}${ordinal(opponentRank)}` : "—"}</span>
+                    <span className="text-[10px] text-ink-500">{opponentRank > 0 ? `${opponentRank}${ordinal(opponentRank)}` : "—"}</span>
                   </div>
                 </div>
                 <p className="text-center text-xs text-ink-300">{nextFixture.kickoff.slice(0, 10)}</p>
@@ -200,12 +206,12 @@ export default function HomePage() {
                 </tr>
               </thead>
               <tbody>
-                {(seasonStarted ? standings.slice(0, 5) : standings.filter((r) => r.clubId === club.id).concat(standings.filter((r) => r.clubId !== club.id).slice(0, 4))).map((row, i) => {
+                {miniTableRows.map(({ row, position, separated }) => {
                   const rowClub = world.clubs[row.clubId];
                   const isUser = row.clubId === club.id;
                   return (
-                    <tr key={row.clubId} className={isUser ? "font-semibold text-accent-400" : "text-ink-300"}>
-                      <td className="whitespace-nowrap py-1 font-data">{seasonStarted ? i + 1 : "—"}</td>
+                    <tr key={row.clubId} className={`${isUser ? "font-semibold text-accent-400" : "text-ink-300"}${separated ? " border-t border-navy-600" : ""}`}>
+                      <td className="whitespace-nowrap py-1 font-data">{position}</td>
                       <td className="min-w-0 py-1">
                         <span className="flex min-w-0 items-center gap-1.5">
                           <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={14} />
@@ -286,7 +292,7 @@ export default function HomePage() {
 
           <SectionCard title="Competitions" right={<FooterLink href="/competitions" label="" />}>
             <div className="flex flex-col gap-1.5 text-sm">
-              <Row label={league?.name ?? "League"} value={seasonStarted && userRank > 0 ? `${userRank}${ordinal(userRank)}` : "Season not started"} tone="neutral" />
+              <Row label={league?.name ?? "League"} value={userRank > 0 ? `${userRank}${ordinal(userRank)}` : "—"} tone="neutral" />
             </div>
             <p className="mt-1 text-[11px] text-ink-500">Cup competitions aren&apos;t simulated yet.</p>
             <FooterLink href="/competitions" label="View Competitions" />
@@ -313,6 +319,16 @@ export default function HomePage() {
               <button onClick={() => setShowFullTable(false)} className="text-sm text-ink-500">Close</button>
             </div>
             <table className="tl-home-table w-full table-fixed text-sm">
+              <colgroup>
+                <col className="w-8" />
+                <col />
+                <col className="w-8" />
+                <col className="w-8" />
+                <col className="w-8" />
+                <col className="w-8" />
+                <col className="w-10" />
+                <col className="w-10" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-navy-600 text-left text-xs text-ink-500">
                   <th className="py-1.5">#</th><th className="py-1.5">Club</th>
@@ -327,7 +343,7 @@ export default function HomePage() {
                   const isUser = row.clubId === club.id;
                   return (
                     <tr key={row.clubId} className={`border-b border-navy-700 last:border-0 ${isUser ? "bg-accent-500/10 text-ink-100" : "text-ink-300"}`}>
-                      <td className="py-1 font-data text-xs">{seasonStarted ? i + 1 : "—"}</td>
+                      <td className="py-1 font-data text-xs">{i + 1}</td>
                       <td className="py-1">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={16} />

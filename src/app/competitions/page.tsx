@@ -64,8 +64,8 @@ export default function CompetitionsPage() {
         ))}
       </div>
       <SectionCard title={league.name} subtitle={league.id === club.leagueId
-        ? (seasonStarted ? `Currently ${userRank}${ordinal(userRank)} of ${standings.length}` : "Season not started — no positions yet")
-        : seasonStarted ? `${standings.length} clubs` : "Season not started — no positions yet"}>
+        ? (seasonStarted ? `Currently ${userRank}${ordinal(userRank)} of ${standings.length}` : `${userRank}${ordinal(userRank)} of ${standings.length} — alphabetical until the season starts`)
+        : `${standings.length} clubs${seasonStarted ? "" : " — alphabetical until the season starts"}`}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-navy-600 text-left text-xs text-ink-500">
@@ -81,7 +81,7 @@ export default function CompetitionsPage() {
               const isUser = row.clubId === club.id;
               return (
                 <tr key={row.clubId} className={`border-b border-navy-700 last:border-0 ${isUser ? "bg-accent-500/10 text-ink-100" : "text-ink-300"}`}>
-                  <td className="py-1 font-data text-xs">{seasonStarted ? i + 1 : "—"}</td>
+                  <td className="py-1 font-data text-xs">{i + 1}</td>
                   <td className="py-1">
                     <div className="flex items-center gap-1.5">
                       <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={16} />
@@ -190,7 +190,7 @@ function CompetitionDetail({ competition }: { competition: Competition }) {
                   const isUser = row.clubId === world.userClubId;
                   return (
                     <tr key={row.clubId} className={`border-b border-navy-700 last:border-0 ${isUser ? "bg-accent-500/10 text-ink-100" : "text-ink-300"} ${tableStarted && i < 8 ? "" : tableStarted ? "opacity-60" : ""}`}>
-                      <td className="py-1 font-data text-xs">{tableStarted ? i + 1 : "—"}</td>
+                      <td className="py-1 font-data text-xs">{i + 1}</td>
                       <td className="py-1">
                         <div className="flex items-center gap-1.5">
                           <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={16} />

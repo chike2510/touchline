@@ -12,6 +12,15 @@ export interface StandingsRow {
   form: ("W" | "D" | "L")[]; // most recent first, capped at 5
 }
 
+/**
+ * Alphabetical sort key for a club: strip leading initialisms so
+ * "AFC Bournemouth" sorts under B and "AC Milan" under M, the way FM's
+ * pre-season table reads, instead of everything piling up under A/F.
+ */
+export function clubSortName(name: string): string {
+  return name.replace(/^(AFC|AC|FC|SC|RB|VfB|VfL)\s+/i, "");
+}
+
 export function computeStandings(world: SaveGameWorld, leagueId: string): StandingsRow[] {
   const league = world.leagues[leagueId];
   if (!league) return [];
@@ -56,12 +65,12 @@ export function computeStandings(world: SaveGameWorld, leagueId: string): Standi
     row.form = row.form.slice(0, 5);
   }
 
-  const anyPlayed = [...rows.values()].some((r) => r.played > 0);
   const byName = (a: StandingsRow, b: StandingsRow) =>
-    (world.clubs[a.clubId]?.name ?? "").localeCompare(world.clubs[b.clubId]?.name ?? "");
-  // Before a ball is kicked there are no positions — list alphabetically
-  // (UIs show "—" for Pos) instead of inventing a 1st and a 20th.
-  if (!anyPlayed) return [...rows.values()].sort(byName);
+    clubSortName(world.clubs[a.clubId]?.name ?? "").localeCompare(clubSortName(world.clubs[b.clubId]?.name ?? ""));
+  // One comparator for every state of the season: points, goal difference,
+  // goals scored, then alphabetical. Before a ball is kicked everyone is
+  // level on 0, so this yields the alphabetical 1–20 table with real
+  // position numbers, FM-style — no special pre-season ordering.
   return [...rows.values()].sort(
     (a, b) => b.points - a.points || b.goalDifference - a.goalDifference || b.goalsFor - a.goalsFor || byName(a, b)
   );

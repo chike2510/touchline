@@ -25,6 +25,7 @@ import type {
 import { generateProceduralPlayer } from "@/engines/youth/generator";
 import { clubFinanceSeed, topXiAverageAbility, wageForAbility } from "@/engines/finance/economy";
 import { simulateFixtureInstantly } from "./simulateFixture";
+import { clubSortName } from "./standings";
 const WEATHER_POOL = ["clear", "overcast", "rain", "windy", "cold"] as const;
 
 type Kind = NonNullable<Competition["kind"]>;
@@ -435,11 +436,11 @@ export function leaguePhaseTable(world: SaveGameWorld, competition: Competition)
     else { home.drawn++; away.drawn++; home.points++; away.points++; }
   }
   for (const row of rows.values()) row.goalDifference = row.goalsFor - row.goalsAgainst;
-  const anyPlayed = [...rows.values()].some((r) => r.played > 0);
+  // Same tiebreakers as the league table; alphabetical last, so the
+  // pre-season league-phase table is alphabetical with real positions.
   return [...rows.values()].sort((a, b) =>
-    anyPlayed
-      ? b.points - a.points || b.goalDifference - a.goalDifference || b.goalsFor - a.goalsFor
-      : (world.clubs[a.clubId]?.name ?? "").localeCompare(world.clubs[b.clubId]?.name ?? "")
+    b.points - a.points || b.goalDifference - a.goalDifference || b.goalsFor - a.goalsFor ||
+    clubSortName(world.clubs[a.clubId]?.name ?? "").localeCompare(clubSortName(world.clubs[b.clubId]?.name ?? ""))
   );
 }
 
