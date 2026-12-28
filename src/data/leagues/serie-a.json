@@ -1,0 +1,2044 @@
+{
+ "id": "serie-a",
+ "name": "Serie A",
+ "countryCode": "ITA",
+ "tier": 1,
+ "clubs": [
+  {
+   "id": "club-napoli",
+   "name": "Napoli",
+   "shortName": "Napoli",
+   "abbreviation": "NAP",
+   "founded": 1926,
+   "colors": {
+    "primary": "#12A0D7",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stadio Maradona",
+    "capacity": 54726
+   },
+   "manager": {
+    "firstName": "Antonio",
+    "lastName": "Conte",
+    "nationality": "ITA",
+    "reputation": 158,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Scott",
+     "lastName": "McTominay",
+     "nationality": "GBR",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "David",
+     "lastName": "Neres",
+     "nationality": "BRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Romelu",
+     "lastName": "Lukaku",
+     "nationality": "BEL",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Stanislav",
+     "lastName": "Lobotka",
+     "nationality": "SVK",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Alessandro",
+     "lastName": "Buongiorno",
+     "nationality": "ITA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Alex",
+     "lastName": "Meret",
+     "nationality": "ITA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Matteo",
+     "lastName": "Politano",
+     "nationality": "ITA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Amir",
+     "lastName": "Rrahmani",
+     "nationality": "KOS",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    }
+   ]
+  },
+  {
+   "id": "club-inter",
+   "name": "Inter",
+   "shortName": "Inter",
+   "abbreviation": "INT",
+   "founded": 1908,
+   "colors": {
+    "primary": "#0068A8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "San Siro",
+    "capacity": 75923
+   },
+   "manager": {
+    "firstName": "Cristian",
+    "lastName": "Chivu",
+    "nationality": "ROU",
+    "reputation": 162,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Lautaro",
+     "lastName": "Martinez",
+     "nationality": "ARG",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 174,
+     "potentialAbility": 174
+    },
+    {
+     "firstName": "Nicolo",
+     "lastName": "Barella",
+     "nationality": "ITA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Alessandro",
+     "lastName": "Bastoni",
+     "nationality": "ITA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 164,
+     "potentialAbility": 164
+    },
+    {
+     "firstName": "Hakan",
+     "lastName": "Calhanoglu",
+     "nationality": "TUR",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Marcus",
+     "lastName": "Thuram",
+     "nationality": "FRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Yann",
+     "lastName": "Sommer",
+     "nationality": "CHE",
+     "dateOfBirth": "1988-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Denzel",
+     "lastName": "Dumfries",
+     "nationality": "NED",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Federico",
+     "lastName": "Dimarco",
+     "nationality": "ITA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    }
+   ]
+  },
+  {
+   "id": "club-atalanta",
+   "name": "Atalanta",
+   "shortName": "Atalanta",
+   "abbreviation": "ATA",
+   "founded": 1907,
+   "colors": {
+    "primary": "#1E71B8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Gewiss Stadium",
+    "capacity": 24950
+   },
+   "manager": {
+    "firstName": "Ivan",
+    "lastName": "Juric",
+    "nationality": "CRO",
+    "reputation": 154,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Ademola",
+     "lastName": "Lookman",
+     "nationality": "NGA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Charles De",
+     "lastName": "Ketelaere",
+     "nationality": "BEL",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Ederson",
+     "lastName": "Silva",
+     "nationality": "BRA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Gianluca",
+     "lastName": "Scamacca",
+     "nationality": "ITA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Berat",
+     "lastName": "Djimsiti",
+     "nationality": "ALB",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Marco",
+     "lastName": "Carnesecchi",
+     "nationality": "ITA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    }
+   ]
+  },
+  {
+   "id": "club-juventus",
+   "name": "Juventus",
+   "shortName": "Juventus",
+   "abbreviation": "JUV",
+   "founded": 1897,
+   "colors": {
+    "primary": "#B8B8B8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Allianz Stadium",
+    "capacity": 41507
+   },
+   "manager": {
+    "firstName": "Igor",
+    "lastName": "Tudor",
+    "nationality": "CRO",
+    "reputation": 156,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Kenan",
+     "lastName": "Yildiz",
+     "nationality": "TUR",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Dusan",
+     "lastName": "Vlahovic",
+     "nationality": "SRB",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Khephren",
+     "lastName": "Thuram",
+     "nationality": "FRA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Gleison",
+     "lastName": "Bremer",
+     "nationality": "BRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Francisco",
+     "lastName": "Conceicao",
+     "nationality": "POR",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Michele Di",
+     "lastName": "Gregorio",
+     "nationality": "ITA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Andrea",
+     "lastName": "Cambiaso",
+     "nationality": "ITA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    }
+   ]
+  },
+  {
+   "id": "club-roma",
+   "name": "Roma",
+   "shortName": "Roma",
+   "abbreviation": "ROM",
+   "founded": 1927,
+   "colors": {
+    "primary": "#8E1F2F",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stadio Olimpico",
+    "capacity": 70634
+   },
+   "manager": {
+    "firstName": "Gian Piero",
+    "lastName": "Gasperini",
+    "nationality": "ITA",
+    "reputation": 154,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Paulo",
+     "lastName": "Dybala",
+     "nationality": "ARG",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 160
+    },
+    {
+     "firstName": "Artem",
+     "lastName": "Dovbyk",
+     "nationality": "UKR",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Manu",
+     "lastName": "Kone",
+     "nationality": "FRA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Evan",
+     "lastName": "Ndicka",
+     "nationality": "CIV",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Mile",
+     "lastName": "Svilar",
+     "nationality": "BEL",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Matias",
+     "lastName": "Soule",
+     "nationality": "ARG",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 158
+    }
+   ]
+  },
+  {
+   "id": "club-bologna",
+   "name": "Bologna",
+   "shortName": "Bologna",
+   "abbreviation": "BOL",
+   "founded": 1909,
+   "colors": {
+    "primary": "#A21C26",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Renato Dall'Ara",
+    "capacity": 36462
+   },
+   "manager": {
+    "firstName": "Vincenzo",
+    "lastName": "Italiano",
+    "nationality": "ITA",
+    "reputation": 150,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Riccardo",
+     "lastName": "Orsolini",
+     "nationality": "ITA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Santiago",
+     "lastName": "Castro",
+     "nationality": "ARG",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Lewis",
+     "lastName": "Ferguson",
+     "nationality": "GBR",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Jhon",
+     "lastName": "Lucumi",
+     "nationality": "COL",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Lukasz",
+     "lastName": "Skorupski",
+     "nationality": "POL",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Dan",
+     "lastName": "Ndoye",
+     "nationality": "CHE",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    }
+   ]
+  },
+  {
+   "id": "club-ac-milan",
+   "name": "AC Milan",
+   "shortName": "Milan",
+   "abbreviation": "MIL",
+   "founded": 1899,
+   "colors": {
+    "primary": "#FB090B",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "San Siro",
+    "capacity": 75817
+   },
+   "manager": {
+    "firstName": "Massimiliano",
+    "lastName": "Allegri",
+    "nationality": "ITA",
+    "reputation": 156,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Rafael",
+     "lastName": "Leao",
+     "nationality": "POR",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 166,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Christian",
+     "lastName": "Pulisic",
+     "nationality": "USA",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Tijjani",
+     "lastName": "Reijnders",
+     "nationality": "NED",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 160
+    },
+    {
+     "firstName": "Mike",
+     "lastName": "Maignan",
+     "nationality": "FRA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 160
+    },
+    {
+     "firstName": "Theo",
+     "lastName": "Hernandez",
+     "nationality": "FRA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Fikayo",
+     "lastName": "Tomori",
+     "nationality": "ENG",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Santiago",
+     "lastName": "Gimenez",
+     "nationality": "MEX",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    }
+   ]
+  },
+  {
+   "id": "club-lazio",
+   "name": "Lazio",
+   "shortName": "Lazio",
+   "abbreviation": "LAZ",
+   "founded": 1900,
+   "colors": {
+    "primary": "#87D8F7",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stadio Olimpico",
+    "capacity": 70634
+   },
+   "manager": {
+    "firstName": "Maurizio",
+    "lastName": "Sarri",
+    "nationality": "ITA",
+    "reputation": 150,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Mattia",
+     "lastName": "Zaccagni",
+     "nationality": "ITA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Valentin",
+     "lastName": "Castellanos",
+     "nationality": "ARG",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Nicolo",
+     "lastName": "Rovella",
+     "nationality": "ITA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Alessio",
+     "lastName": "Romagnoli",
+     "nationality": "ITA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Ivan",
+     "lastName": "Provedel",
+     "nationality": "ITA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Gustav",
+     "lastName": "Isaksen",
+     "nationality": "DEN",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    }
+   ]
+  },
+  {
+   "id": "club-fiorentina",
+   "name": "Fiorentina",
+   "shortName": "Fiorentina",
+   "abbreviation": "FIO",
+   "founded": 1926,
+   "colors": {
+    "primary": "#582C83",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Artemio Franchi",
+    "capacity": 43147
+   },
+   "manager": {
+    "firstName": "Stefano",
+    "lastName": "Pioli",
+    "nationality": "ITA",
+    "reputation": 148,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Moise",
+     "lastName": "Kean",
+     "nationality": "ITA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Albert",
+     "lastName": "Gudmundsson",
+     "nationality": "ISL",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "David De",
+     "lastName": "Gea",
+     "nationality": "ESP",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Robin",
+     "lastName": "Gosens",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Luca",
+     "lastName": "Ranieri",
+     "nationality": "ITA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Rolando",
+     "lastName": "Mandragora",
+     "nationality": "ITA",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-como",
+   "name": "Como",
+   "shortName": "Como",
+   "abbreviation": "COM",
+   "founded": 1907,
+   "colors": {
+    "primary": "#0057A8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Giuseppe Sinigaglia",
+    "capacity": 13602
+   },
+   "manager": {
+    "firstName": "Cesc",
+    "lastName": "Fabregas",
+    "nationality": "ESP",
+    "reputation": 146,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Nico",
+     "lastName": "Paz",
+     "nationality": "ARG",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Assane",
+     "lastName": "Diao",
+     "nationality": "SEN",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Jean",
+     "lastName": "Butez",
+     "nationality": "FRA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Marc-Oliver",
+     "lastName": "Kempf",
+     "nationality": "GER",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Alvaro",
+     "lastName": "Morata",
+     "nationality": "ESP",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-torino",
+   "name": "Torino",
+   "shortName": "Torino",
+   "abbreviation": "TOR",
+   "founded": 1906,
+   "colors": {
+    "primary": "#8A1538",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Olimpico Grande Torino",
+    "capacity": 28177
+   },
+   "manager": {
+    "firstName": "Marco",
+    "lastName": "Baroni",
+    "nationality": "ITA",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Che",
+     "lastName": "Adams",
+     "nationality": "GBR",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Samuele",
+     "lastName": "Ricci",
+     "nationality": "ITA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Nikola",
+     "lastName": "Vlasic",
+     "nationality": "CRO",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Saul",
+     "lastName": "Coco",
+     "nationality": "GNQ",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Vanja",
+     "lastName": "Milinkovic-Savic",
+     "nationality": "SRB",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-udinese",
+   "name": "Udinese",
+   "shortName": "Udinese",
+   "abbreviation": "UDI",
+   "founded": 1896,
+   "colors": {
+    "primary": "#B8B8B8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Bluenergy Stadium",
+    "capacity": 25144
+   },
+   "manager": {
+    "firstName": "Kosta",
+    "lastName": "Runjaic",
+    "nationality": "GER",
+    "reputation": 142,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Lorenzo",
+     "lastName": "Lucca",
+     "nationality": "ITA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Florian",
+     "lastName": "Thauvin",
+     "nationality": "FRA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Oumar",
+     "lastName": "Solet",
+     "nationality": "FRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Maduka",
+     "lastName": "Okoye",
+     "nationality": "NGA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Jesper",
+     "lastName": "Karlstrom",
+     "nationality": "SWE",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-genoa",
+   "name": "Genoa",
+   "shortName": "Genoa",
+   "abbreviation": "GEN",
+   "founded": 1893,
+   "colors": {
+    "primary": "#C8102E",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Luigi Ferraris",
+    "capacity": 33205
+   },
+   "manager": {
+    "firstName": "Patrick",
+    "lastName": "Vieira",
+    "nationality": "FRA",
+    "reputation": 142,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Ruslan",
+     "lastName": "Malinovskyi",
+     "nationality": "UKR",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Vitinha",
+     "lastName": "Ferreira",
+     "nationality": "POR",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Morten",
+     "lastName": "Frendrup",
+     "nationality": "DEN",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Johan",
+     "lastName": "Vasquez",
+     "nationality": "MEX",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Nicola",
+     "lastName": "Leali",
+     "nationality": "ITA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    }
+   ]
+  },
+  {
+   "id": "club-hellas-verona",
+   "name": "Hellas Verona",
+   "shortName": "Verona",
+   "abbreviation": "VER",
+   "founded": 1903,
+   "colors": {
+    "primary": "#002D62",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Marcantonio Bentegodi",
+    "capacity": 39211
+   },
+   "manager": {
+    "firstName": "Paolo",
+    "lastName": "Zanetti",
+    "nationality": "ITA",
+    "reputation": 138,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Tomas",
+     "lastName": "Suslov",
+     "nationality": "SVK",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Daniel",
+     "lastName": "Mosquera",
+     "nationality": "COL",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Lorenzo",
+     "lastName": "Montipo",
+     "nationality": "ITA",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Diego",
+     "lastName": "Coppola",
+     "nationality": "ITA",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Ondrej",
+     "lastName": "Duda",
+     "nationality": "SVK",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-cagliari",
+   "name": "Cagliari",
+   "shortName": "Cagliari",
+   "abbreviation": "CAG",
+   "founded": 1920,
+   "colors": {
+    "primary": "#A50034",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Unipol Domus",
+    "capacity": 16416
+   },
+   "manager": {
+    "firstName": "Fabio",
+    "lastName": "Pisacane",
+    "nationality": "ITA",
+    "reputation": 138,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Roberto",
+     "lastName": "Piccoli",
+     "nationality": "ITA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Michel",
+     "lastName": "Adopo",
+     "nationality": "FRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Alen",
+     "lastName": "Sherri",
+     "nationality": "ALB",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Yerry",
+     "lastName": "Mina",
+     "nationality": "COL",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Nadir",
+     "lastName": "Zortea",
+     "nationality": "ITA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-parma",
+   "name": "Parma",
+   "shortName": "Parma",
+   "abbreviation": "PAR",
+   "founded": 1913,
+   "colors": {
+    "primary": "#FFD200",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Ennio Tardini",
+    "capacity": 22352
+   },
+   "manager": {
+    "firstName": "Carlos",
+    "lastName": "Cuesta",
+    "nationality": "ESP",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Ange-Yoan",
+     "lastName": "Bonny",
+     "nationality": "FRA",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Adrian",
+     "lastName": "Bernabe",
+     "nationality": "ESP",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Zion",
+     "lastName": "Suzuki",
+     "nationality": "JPN",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Giovanni",
+     "lastName": "Leoni",
+     "nationality": "ITA",
+     "dateOfBirth": "2006-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Dennis",
+     "lastName": "Man",
+     "nationality": "ROU",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    }
+   ]
+  },
+  {
+   "id": "club-lecce",
+   "name": "Lecce",
+   "shortName": "Lecce",
+   "abbreviation": "LEC",
+   "founded": 1908,
+   "colors": {
+    "primary": "#E30613",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Via del Mare",
+    "capacity": 31533
+   },
+   "manager": {
+    "firstName": "Eusebio Di",
+    "lastName": "Francesco",
+    "nationality": "ITA",
+    "reputation": 138,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Nikola",
+     "lastName": "Krstovic",
+     "nationality": "MNE",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Patrick",
+     "lastName": "Dorgu",
+     "nationality": "DEN",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Wladimiro",
+     "lastName": "Falcone",
+     "nationality": "ITA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Federico",
+     "lastName": "Baschirotto",
+     "nationality": "ITA",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Ylber",
+     "lastName": "Ramadani",
+     "nationality": "ALB",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-sassuolo",
+   "name": "Sassuolo",
+   "shortName": "Sassuolo",
+   "abbreviation": "SAS",
+   "founded": 1920,
+   "colors": {
+    "primary": "#00A651",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Mapei Stadium",
+    "capacity": 21525
+   },
+   "manager": {
+    "firstName": "Fabio",
+    "lastName": "Grosso",
+    "nationality": "ITA",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Domenico",
+     "lastName": "Berardi",
+     "nationality": "ITA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Armand",
+     "lastName": "Lauriente",
+     "nationality": "FRA",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Andrea",
+     "lastName": "Pinamonti",
+     "nationality": "ITA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Tarik",
+     "lastName": "Muharemovic",
+     "nationality": "BIH",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Stefano",
+     "lastName": "Turati",
+     "nationality": "ITA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-pisa",
+   "name": "Pisa",
+   "shortName": "Pisa",
+   "abbreviation": "PIS",
+   "founded": 1909,
+   "colors": {
+    "primary": "#0057A8",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Arena Garibaldi",
+    "capacity": 12500
+   },
+   "manager": {
+    "firstName": "Alberto",
+    "lastName": "Gilardino",
+    "nationality": "ITA",
+    "reputation": 132,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Matteo",
+     "lastName": "Tramoni",
+     "nationality": "FRA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Stefano",
+     "lastName": "Moreo",
+     "nationality": "ITA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Adrian",
+     "lastName": "Semper",
+     "nationality": "CRO",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Antonio",
+     "lastName": "Caracciolo",
+     "nationality": "ITA",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 132,
+     "potentialAbility": 132
+    }
+   ]
+  },
+  {
+   "id": "club-cremonese",
+   "name": "Cremonese",
+   "shortName": "Cremonese",
+   "abbreviation": "CRE",
+   "founded": 1903,
+   "colors": {
+    "primary": "#808080",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Giovanni Zini",
+    "capacity": 16164
+   },
+   "manager": {
+    "firstName": "Davide",
+    "lastName": "Nicola",
+    "nationality": "ITA",
+    "reputation": 132,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Jari",
+     "lastName": "Vandeputte",
+     "nationality": "BEL",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Manuel De",
+     "lastName": "Luca",
+     "nationality": "ITA",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Andrea",
+     "lastName": "Fulignati",
+     "nationality": "ITA",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 134,
+     "potentialAbility": 134
+    },
+    {
+     "firstName": "Federico",
+     "lastName": "Ceccherini",
+     "nationality": "ITA",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 132,
+     "potentialAbility": 132
+    }
+   ]
+  }
+ ]
+}

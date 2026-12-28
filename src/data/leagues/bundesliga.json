@@ -1,0 +1,1820 @@
+{
+ "id": "bundesliga",
+ "name": "Bundesliga",
+ "countryCode": "GER",
+ "tier": 1,
+ "clubs": [
+  {
+   "id": "club-bayern-munich",
+   "name": "Bayern Munich",
+   "shortName": "Bayern",
+   "abbreviation": "BAY",
+   "founded": 1900,
+   "colors": {
+    "primary": "#DC052D",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Allianz Arena",
+    "capacity": 75024
+   },
+   "manager": {
+    "firstName": "Vincent",
+    "lastName": "Kompany",
+    "nationality": "BEL",
+    "reputation": 166,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Harry",
+     "lastName": "Kane",
+     "nationality": "ENG",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 180,
+     "potentialAbility": 180
+    },
+    {
+     "firstName": "Jamal",
+     "lastName": "Musiala",
+     "nationality": "GER",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 176,
+     "potentialAbility": 182
+    },
+    {
+     "firstName": "Michael",
+     "lastName": "Olise",
+     "nationality": "FRA",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Joshua",
+     "lastName": "Kimmich",
+     "nationality": "GER",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 168,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Alphonso",
+     "lastName": "Davies",
+     "nationality": "CAN",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 164,
+     "potentialAbility": 164
+    },
+    {
+     "firstName": "Manuel",
+     "lastName": "Neuer",
+     "nationality": "GER",
+     "dateOfBirth": "1986-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 162
+    },
+    {
+     "firstName": "Dayot",
+     "lastName": "Upamecano",
+     "nationality": "FRA",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 160
+    },
+    {
+     "firstName": "Luis",
+     "lastName": "Diaz",
+     "nationality": "COL",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 164,
+     "potentialAbility": 164
+    }
+   ]
+  },
+  {
+   "id": "club-bayer-leverkusen",
+   "name": "Bayer Leverkusen",
+   "shortName": "Leverkusen",
+   "abbreviation": "B04",
+   "founded": 1904,
+   "colors": {
+    "primary": "#E32221",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "BayArena",
+    "capacity": 30210
+   },
+   "manager": {
+    "firstName": "Kasper",
+    "lastName": "Hjulmand",
+    "nationality": "DEN",
+    "reputation": 158,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Florian",
+     "lastName": "Wirtz",
+     "nationality": "GER",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 174,
+     "potentialAbility": 180
+    },
+    {
+     "firstName": "Granit",
+     "lastName": "Xhaka",
+     "nationality": "CHE",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Patrik",
+     "lastName": "Schick",
+     "nationality": "CZE",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Jeremie",
+     "lastName": "Frimpong",
+     "nationality": "NED",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Edmond",
+     "lastName": "Tapsoba",
+     "nationality": "BFA",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Lukas",
+     "lastName": "Hradecky",
+     "nationality": "FIN",
+     "dateOfBirth": "1989-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Exequiel",
+     "lastName": "Palacios",
+     "nationality": "ARG",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    }
+   ]
+  },
+  {
+   "id": "club-borussia-dortmund",
+   "name": "Borussia Dortmund",
+   "shortName": "Dortmund",
+   "abbreviation": "BVB",
+   "founded": 1909,
+   "colors": {
+    "primary": "#FDE100",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Signal Iduna Park",
+    "capacity": 81365
+   },
+   "manager": {
+    "firstName": "Niko",
+    "lastName": "Kovac",
+    "nationality": "CRO",
+    "reputation": 158,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Serhou",
+     "lastName": "Guirassy",
+     "nationality": "GUI",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 164,
+     "potentialAbility": 164
+    },
+    {
+     "firstName": "Karim",
+     "lastName": "Adeyemi",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Julian",
+     "lastName": "Brandt",
+     "nationality": "GER",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Gregor",
+     "lastName": "Kobel",
+     "nationality": "CHE",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Nico",
+     "lastName": "Schlotterbeck",
+     "nationality": "GER",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Felix",
+     "lastName": "Nmecha",
+     "nationality": "GER",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Jamie",
+     "lastName": "Gittens",
+     "nationality": "ENG",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 160
+    }
+   ]
+  },
+  {
+   "id": "club-rb-leipzig",
+   "name": "RB Leipzig",
+   "shortName": "Leipzig",
+   "abbreviation": "RBL",
+   "founded": 2009,
+   "colors": {
+    "primary": "#DD001F",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Red Bull Arena",
+    "capacity": 47069
+   },
+   "manager": {
+    "firstName": "Ole",
+    "lastName": "Werner",
+    "nationality": "GER",
+    "reputation": 152,
+    "tacticalTendencies": {
+     "preferredFormation": "4-4-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Xavi",
+     "lastName": "Simons",
+     "nationality": "NED",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 162,
+     "potentialAbility": 168
+    },
+    {
+     "firstName": "Benjamin",
+     "lastName": "Sesko",
+     "nationality": "SVN",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 166
+    },
+    {
+     "firstName": "Lois",
+     "lastName": "Openda",
+     "nationality": "BEL",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Castello",
+     "lastName": "Lukeba",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Peter",
+     "lastName": "Gulacsi",
+     "nationality": "HUN",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Antonio",
+     "lastName": "Nusa",
+     "nationality": "NOR",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 158
+    }
+   ]
+  },
+  {
+   "id": "club-vfb-stuttgart",
+   "name": "VfB Stuttgart",
+   "shortName": "Stuttgart",
+   "abbreviation": "VFB",
+   "founded": 1893,
+   "colors": {
+    "primary": "#E2001A",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "MHPArena",
+    "capacity": 60449
+   },
+   "manager": {
+    "firstName": "Sebastian",
+    "lastName": "Hoeness",
+    "nationality": "GER",
+    "reputation": 152,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Nick",
+     "lastName": "Woltemade",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 156,
+     "potentialAbility": 156
+    },
+    {
+     "firstName": "Deniz",
+     "lastName": "Undav",
+     "nationality": "GER",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Angelo",
+     "lastName": "Stiller",
+     "nationality": "GER",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 154,
+     "potentialAbility": 154
+    },
+    {
+     "firstName": "Alexander",
+     "lastName": "Nubel",
+     "nationality": "GER",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Maximilian",
+     "lastName": "Mittelstadt",
+     "nationality": "GER",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "LB"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Enzo",
+     "lastName": "Millot",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    }
+   ]
+  },
+  {
+   "id": "club-eintracht-frankfurt",
+   "name": "Eintracht Frankfurt",
+   "shortName": "Frankfurt",
+   "abbreviation": "SGE",
+   "founded": 1899,
+   "colors": {
+    "primary": "#E1000F",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Deutsche Bank Park",
+    "capacity": 51500
+   },
+   "manager": {
+    "firstName": "Dino",
+    "lastName": "Toppmoller",
+    "nationality": "GER",
+    "reputation": 152,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Hugo",
+     "lastName": "Ekitike",
+     "nationality": "FRA",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 158,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Omar",
+     "lastName": "Marmoush",
+     "nationality": "EGY",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 160,
+     "potentialAbility": 160
+    },
+    {
+     "firstName": "Hugo",
+     "lastName": "Larsson",
+     "nationality": "SWE",
+     "dateOfBirth": "2004-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 158
+    },
+    {
+     "firstName": "Robin",
+     "lastName": "Koch",
+     "nationality": "GER",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Kevin",
+     "lastName": "Trapp",
+     "nationality": "GER",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Ansgar",
+     "lastName": "Knauff",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-sc-freiburg",
+   "name": "SC Freiburg",
+   "shortName": "Freiburg",
+   "abbreviation": "SCF",
+   "founded": 1904,
+   "colors": {
+    "primary": "#E2001A",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Europa-Park Stadion",
+    "capacity": 34700
+   },
+   "manager": {
+    "firstName": "Julian",
+    "lastName": "Schuster",
+    "nationality": "GER",
+    "reputation": 146,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Vincenzo",
+     "lastName": "Grifo",
+     "nationality": "ITA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Ritsu",
+     "lastName": "Doan",
+     "nationality": "JPN",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Noah",
+     "lastName": "Atubolu",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Matthias",
+     "lastName": "Ginter",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Maximilian",
+     "lastName": "Eggestein",
+     "nationality": "GER",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-mainz-05",
+   "name": "Mainz 05",
+   "shortName": "Mainz",
+   "abbreviation": "M05",
+   "founded": 1905,
+   "colors": {
+    "primary": "#C3141E",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "MEWA Arena",
+    "capacity": 33305
+   },
+   "manager": {
+    "firstName": "Bo",
+    "lastName": "Henriksen",
+    "nationality": "DEN",
+    "reputation": 146,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Jonathan",
+     "lastName": "Burkardt",
+     "nationality": "GER",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 152,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Nadiem",
+     "lastName": "Amiri",
+     "nationality": "GER",
+     "dateOfBirth": "1996-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Robin",
+     "lastName": "Zentner",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Dominik",
+     "lastName": "Kohr",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Lee",
+     "lastName": "Jae-sung",
+     "nationality": "KOR",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-werder-bremen",
+   "name": "Werder Bremen",
+   "shortName": "Werder",
+   "abbreviation": "SVW",
+   "founded": 1899,
+   "colors": {
+    "primary": "#1D9053",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Weserstadion",
+    "capacity": 42100
+   },
+   "manager": {
+    "firstName": "Horst",
+    "lastName": "Steffen",
+    "nationality": "GER",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Marvin",
+     "lastName": "Ducksch",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Romano",
+     "lastName": "Schmid",
+     "nationality": "AUT",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Michael",
+     "lastName": "Zetterer",
+     "nationality": "GER",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Marco",
+     "lastName": "Friedl",
+     "nationality": "AUT",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Senner",
+     "lastName": "Lynen",
+     "nationality": "BEL",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    }
+   ]
+  },
+  {
+   "id": "club-borussia-monchengladbach",
+   "name": "Borussia Monchengladbach",
+   "shortName": "Gladbach",
+   "abbreviation": "BMG",
+   "founded": 1900,
+   "colors": {
+    "primary": "#000000",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Borussia-Park",
+    "capacity": 54057
+   },
+   "manager": {
+    "firstName": "Gerardo",
+    "lastName": "Seoane",
+    "nationality": "CHE",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Tim",
+     "lastName": "Kleindienst",
+     "nationality": "GER",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Alassane",
+     "lastName": "Plea",
+     "nationality": "FRA",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Rocco",
+     "lastName": "Reitz",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Ko",
+     "lastName": "Itakura",
+     "nationality": "JPN",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Moritz",
+     "lastName": "Nicolas",
+     "nationality": "GER",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    }
+   ]
+  },
+  {
+   "id": "club-vfl-wolfsburg",
+   "name": "VfL Wolfsburg",
+   "shortName": "Wolfsburg",
+   "abbreviation": "WOB",
+   "founded": 1945,
+   "colors": {
+    "primary": "#65B32E",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Volkswagen Arena",
+    "capacity": 30000
+   },
+   "manager": {
+    "firstName": "Paul",
+    "lastName": "Simonis",
+    "nationality": "NED",
+    "reputation": 144,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Mohamed",
+     "lastName": "Amoura",
+     "nationality": "DZA",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 150,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Lovro",
+     "lastName": "Majer",
+     "nationality": "CRO",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Kamil",
+     "lastName": "Grabara",
+     "nationality": "POL",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Konstantinos",
+     "lastName": "Koulierakis",
+     "nationality": "GRC",
+     "dateOfBirth": "2003-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 150
+    },
+    {
+     "firstName": "Patrick",
+     "lastName": "Wimmer",
+     "nationality": "AUT",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    }
+   ]
+  },
+  {
+   "id": "club-fc-augsburg",
+   "name": "FC Augsburg",
+   "shortName": "Augsburg",
+   "abbreviation": "FCA",
+   "founded": 1907,
+   "colors": {
+    "primary": "#BA3733",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "WWK Arena",
+    "capacity": 30660
+   },
+   "manager": {
+    "firstName": "Sandro",
+    "lastName": "Wagner",
+    "nationality": "GER",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Alexis",
+     "lastName": "Claude-Maurice",
+     "nationality": "FRA",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Phillip",
+     "lastName": "Tietz",
+     "nationality": "GER",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Finn",
+     "lastName": "Dahmen",
+     "nationality": "GER",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Jeffrey",
+     "lastName": "Gouweleeuw",
+     "nationality": "NED",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Marius",
+     "lastName": "Wolf",
+     "nationality": "GER",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "RB"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-union-berlin",
+   "name": "Union Berlin",
+   "shortName": "Union",
+   "abbreviation": "FCU",
+   "founded": 1966,
+   "colors": {
+    "primary": "#D4011D",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Stadion An der Alten Forsterei",
+    "capacity": 22012
+   },
+   "manager": {
+    "firstName": "Steffen",
+    "lastName": "Baumgart",
+    "nationality": "GER",
+    "reputation": 140,
+    "tacticalTendencies": {
+     "preferredFormation": "3-5-2",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Benedict",
+     "lastName": "Hollerbach",
+     "nationality": "GER",
+     "dateOfBirth": "2001-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Rani",
+     "lastName": "Khedira",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Frederik",
+     "lastName": "Ronnow",
+     "nationality": "DEN",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Danilho",
+     "lastName": "Doekhi",
+     "nationality": "NED",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Janik",
+     "lastName": "Haberer",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-hoffenheim",
+   "name": "Hoffenheim",
+   "shortName": "Hoffenheim",
+   "abbreviation": "TSG",
+   "founded": 1899,
+   "colors": {
+    "primary": "#1961B5",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "PreZero Arena",
+    "capacity": 30150
+   },
+   "manager": {
+    "firstName": "Christian",
+    "lastName": "Ilzer",
+    "nationality": "AUT",
+    "reputation": 142,
+    "tacticalTendencies": {
+     "preferredFormation": "4-3-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Andrej",
+     "lastName": "Kramaric",
+     "nationality": "CRO",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 148,
+     "potentialAbility": 148
+    },
+    {
+     "firstName": "Tom",
+     "lastName": "Bischof",
+     "nationality": "GER",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 152
+    },
+    {
+     "firstName": "Oliver",
+     "lastName": "Baumann",
+     "nationality": "GER",
+     "dateOfBirth": "1990-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 146,
+     "potentialAbility": 146
+    },
+    {
+     "firstName": "Anton",
+     "lastName": "Stach",
+     "nationality": "GER",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 144,
+     "potentialAbility": 144
+    },
+    {
+     "firstName": "Max",
+     "lastName": "Moerstedt",
+     "nationality": "GER",
+     "dateOfBirth": "2006-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 146
+    }
+   ]
+  },
+  {
+   "id": "club-st-pauli",
+   "name": "St. Pauli",
+   "shortName": "St. Pauli",
+   "abbreviation": "STP",
+   "founded": 1910,
+   "colors": {
+    "primary": "#5C3317",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Millerntor-Stadion",
+    "capacity": 29546
+   },
+   "manager": {
+    "firstName": "Alexander",
+    "lastName": "Blessin",
+    "nationality": "GER",
+    "reputation": 138,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Johannes",
+     "lastName": "Eggestein",
+     "nationality": "GER",
+     "dateOfBirth": "1998-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Jackson",
+     "lastName": "Irvine",
+     "nationality": "AUS",
+     "dateOfBirth": "1993-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Nikola",
+     "lastName": "Vasilj",
+     "nationality": "BIH",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 142
+    },
+    {
+     "firstName": "Eric",
+     "lastName": "Smith",
+     "nationality": "SWE",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Danel",
+     "lastName": "Sinani",
+     "nationality": "LUX",
+     "dateOfBirth": "1997-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-heidenheim",
+   "name": "Heidenheim",
+   "shortName": "Heidenheim",
+   "abbreviation": "FCH",
+   "founded": 1846,
+   "colors": {
+    "primary": "#E2001A",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Voith-Arena",
+    "capacity": 15000
+   },
+   "manager": {
+    "firstName": "Frank",
+    "lastName": "Schmidt",
+    "nationality": "GER",
+    "reputation": 136,
+    "tacticalTendencies": {
+     "preferredFormation": "4-2-3-1",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Marvin",
+     "lastName": "Pieringer",
+     "nationality": "GER",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Kevin",
+     "lastName": "Muller",
+     "nationality": "GER",
+     "dateOfBirth": "1991-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Patrick",
+     "lastName": "Mainka",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Jan",
+     "lastName": "Schoeppner",
+     "nationality": "GER",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Paul",
+     "lastName": "Wanner",
+     "nationality": "GER",
+     "dateOfBirth": "2005-06-15",
+     "positions": [
+      "CAM"
+     ],
+     "foot": "right",
+     "currentAbility": 142,
+     "potentialAbility": 148
+    }
+   ]
+  },
+  {
+   "id": "club-fc-koln",
+   "name": "FC Koln",
+   "shortName": "Koln",
+   "abbreviation": "KOE",
+   "founded": 1948,
+   "colors": {
+    "primary": "#ED1C24",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "RheinEnergieStadion",
+    "capacity": 50000
+   },
+   "manager": {
+    "firstName": "Lukas",
+    "lastName": "Kwasniok",
+    "nationality": "GER",
+    "reputation": 138,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Tim",
+     "lastName": "Lemperle",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Linton",
+     "lastName": "Maina",
+     "nationality": "GER",
+     "dateOfBirth": "1999-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Marvin",
+     "lastName": "Schwabe",
+     "nationality": "GER",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Eric",
+     "lastName": "Martel",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "CDM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Jan",
+     "lastName": "Thielmann",
+     "nationality": "GER",
+     "dateOfBirth": "2002-06-15",
+     "positions": [
+      "RW"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  },
+  {
+   "id": "club-hamburger-sv",
+   "name": "Hamburger SV",
+   "shortName": "Hamburg",
+   "abbreviation": "HSV",
+   "founded": 1887,
+   "colors": {
+    "primary": "#005CA9",
+    "secondary": "#FFFFFF"
+   },
+   "stadium": {
+    "name": "Volksparkstadion",
+    "capacity": 57000
+   },
+   "manager": {
+    "firstName": "Merlin",
+    "lastName": "Polzin",
+    "nationality": "GER",
+    "reputation": 138,
+    "tacticalTendencies": {
+     "preferredFormation": "3-4-3",
+     "mentality": "balanced",
+     "pressingIntensity": 55,
+     "buildUpSpeed": 55,
+     "defensiveLine": 55,
+     "width": 55,
+     "favoursYouth": 45,
+     "transferAggression": 45,
+     "adaptability": 55
+    }
+   },
+   "players": [
+    {
+     "firstName": "Davie",
+     "lastName": "Selke",
+     "nationality": "GER",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "ST"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Jean-Luc",
+     "lastName": "Dompe",
+     "nationality": "FRA",
+     "dateOfBirth": "1995-06-15",
+     "positions": [
+      "LW"
+     ],
+     "foot": "right",
+     "currentAbility": 140,
+     "potentialAbility": 140
+    },
+    {
+     "firstName": "Daniel Heuer",
+     "lastName": "Fernandes",
+     "nationality": "POR",
+     "dateOfBirth": "1992-06-15",
+     "positions": [
+      "GK"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    },
+    {
+     "firstName": "Sebastian",
+     "lastName": "Schonlau",
+     "nationality": "GER",
+     "dateOfBirth": "1994-06-15",
+     "positions": [
+      "CB"
+     ],
+     "foot": "right",
+     "currentAbility": 136,
+     "potentialAbility": 136
+    },
+    {
+     "firstName": "Ludovit",
+     "lastName": "Reis",
+     "nationality": "NED",
+     "dateOfBirth": "2000-06-15",
+     "positions": [
+      "CM"
+     ],
+     "foot": "right",
+     "currentAbility": 138,
+     "potentialAbility": 138
+    }
+   ]
+  }
+ ]
+}

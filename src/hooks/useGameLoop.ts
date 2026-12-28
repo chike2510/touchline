@@ -47,8 +47,9 @@ export function useLiveMatch(params: {
   const substitute = (clubId: ID, off: ID, on: ID, position: PositionCode) =>
     clientRef.current?.applySubstitution(clubId, off, on, position);
   const changeTactic = (clubId: ID, tactic: TacticSetup) => clientRef.current?.applyTacticChange(clubId, tactic);
+  const shout = (clubId: ID, shoutId: "encourage" | "demand-more" | "concentrate") => clientRef.current?.applyShout(clubId, shoutId);
 
-  return { state, playToMinute, substitute, changeTactic };
+  return { state, playToMinute, substitute, changeTactic, shout };
 }
 
 export function usePlayer(playerId: ID | null | undefined): Player | null {

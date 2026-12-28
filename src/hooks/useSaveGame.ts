@@ -12,6 +12,7 @@ export function useAutoLoadSave() {
   const loadSave = useGameStore((s) => s.loadSave);
 
   useEffect(() => {
+    if (useGameStore.getState().world) { setStatus("loaded"); return; }
     let cancelled = false;
     (async () => {
       try {

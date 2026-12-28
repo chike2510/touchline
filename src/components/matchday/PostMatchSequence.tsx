@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { MatchResult, MediaStory, Player } from "@/domain/types";
 import type { MatchState } from "@/engines/match/matchTypes";
 import { ClubCrest } from "@/components/ui/ClubCrest";
+import { TeamStatsPanel } from "./TeamStatsPanel";
+import { PlayerStatsTable } from "./PlayerStatsTable";
 
 type Step = "report" | "ratings" | "stats" | "media" | "injuries" | "recovery";
 const STEPS: { id: Step; label: string }[] = [
@@ -15,7 +17,7 @@ const STEPS: { id: Step; label: string }[] = [
 ];
 
 export function PostMatchSequence({
-  state, result, mediaStory, players, homeClub, awayClub, onFinish,
+  state, result, mediaStory, players, homeClub, awayClub, userClubId, onFinish,
 }: {
   state: MatchState;
   result: MatchResult;
@@ -23,6 +25,7 @@ export function PostMatchSequence({
   players: Record<string, Player>;
   homeClub?: { id: string; name: string; abbreviation: string; colors: { primary: string } };
   awayClub?: { id: string; name: string; abbreviation: string; colors: { primary: string } };
+  userClubId?: string;
   onFinish: () => void;
 }) {
   const [stepIndex, setStepIndex] = useState(0);
@@ -35,27 +38,35 @@ export function PostMatchSequence({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-navy-950">
-      <div className="flex items-center gap-1 px-4 pt-4">
+    <div className="glass-panel flex flex-col rounded-card">
+      <div className="flex items-center gap-1 px-4 pt-4 land:pt-2">
         {STEPS.map((s, i) => (
           <div key={s.id} className={`h-1 flex-1 rounded-full ${i <= stepIndex ? "bg-accent-500" : "bg-navy-700"}`} />
         ))}
       </div>
-      <p className="px-4 pt-2 text-xs uppercase tracking-wide text-ink-500">{STEPS[stepIndex]!.label}</p>
+      <div className="flex items-center justify-between px-4 pt-2">
+        <p className="text-xs uppercase tracking-wide text-ink-500">{STEPS[stepIndex]!.label}</p>
+        <button onClick={onFinish} className="text-xs font-semibold text-accent-400">Skip report →</button>
+      </div>
+      <div className="flex flex-wrap gap-1 px-4 pt-2">
+        {STEPS.map((s, i) => (
+          <button key={s.id} onClick={() => setStepIndex(i)} className={`rounded-card px-2 py-1 text-[11px] ${i === stepIndex ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-400"}`}>{s.label}</button>
+        ))}
+      </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-3">
+      <div className="flex-1 overflow-y-auto px-4 py-3 land:py-2">
         {step === "report" && <MatchReportStep result={result} mediaStory={mediaStory} homeClub={homeClub} awayClub={awayClub} />}
-        {step === "ratings" && <PlayerRatingsStep result={result} players={players} state={state} homeClub={homeClub} awayClub={awayClub} />}
-        {step === "stats" && <MatchStatsStep result={result} homeClub={homeClub} awayClub={awayClub} />}
+        {step === "ratings" && <PlayerRatingsStep result={result} players={players} state={state} homeClub={homeClub} awayClub={awayClub} userClubId={userClubId} />}
+        {step === "stats" && <MatchStatsStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} userClubId={userClubId} />}
         {step === "media" && <MediaReactionsStep mediaStory={mediaStory} />}
         {step === "injuries" && <InjuryUpdatesStep state={state} players={players} />}
         {step === "recovery" && <RecoverySummaryStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} />}
       </div>
 
-      <div className="border-t border-navy-700 p-4">
+      <div className="border-t border-navy-700 p-4 land:p-2">
         <button
           onClick={next}
-          className="w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-center font-semibold text-navy-950 shadow-glow active:scale-95"
+          className="w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-3 text-center font-semibold text-navy-950 shadow-glow active:scale-95 land:py-2"
         >
           {isLast ? "Continue to next day" : "Continue"}
         </button>
@@ -89,71 +100,40 @@ function MatchReportStep({
 }
 
 function PlayerRatingsStep({
-  result, players, state, homeClub, awayClub,
-}: { result: MatchResult; players: Record<string, Player>; state: MatchState; homeClub?: { name: string }; awayClub?: { name: string } }) {
-  const sides: ("home" | "away")[] = ["home", "away"];
+  result, players, state, homeClub, awayClub, userClubId,
+}: { result: MatchResult; players: Record<string, Player>; state: MatchState; homeClub?: { name: string }; awayClub?: { name: string }; userClubId?: string }) {
+  const motm = result.motmPlayerId ? players[result.motmPlayerId] : undefined;
   return (
-    <div className="flex flex-col gap-4">
-      {sides.map((side) => {
-        const xi = side === "home" ? state.home.startingXI : state.away.startingXI;
-        const rows = xi
-          .map((id) => ({ id, player: players[id], rating: result.playerRatings[id] ?? 6.0 }))
-          .filter((r) => r.player)
-          .sort((a, b) => b.rating - a.rating);
-        return (
-          <div key={side} className="flex flex-col gap-1.5">
-            <p className="text-sm font-medium text-ink-100">{side === "home" ? (homeClub?.name ?? "Home") : (awayClub?.name ?? "Away")}</p>
-            {rows.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-card bg-navy-900 px-2.5 py-1.5 text-sm">
-                <span className="flex items-center gap-1.5 text-ink-200">
-                  {r.id === result.motmPlayerId && <span className="text-[10px] font-bold text-pulse-400">MOTM</span>}
-                  {r.player!.firstName} {r.player!.lastName}
-                </span>
-                <span className={`font-data font-bold ${r.rating >= 7.5 ? "text-accent-400" : r.rating < 5.5 ? "text-pulse-400" : "text-ink-100"}`}>
-                  {r.rating.toFixed(1)}
-                </span>
-              </div>
-            ))}
-          </div>
-        );
-      })}
+    <div className="flex min-w-0 flex-col gap-2">
+      {motm && (
+        <p className="text-sm text-ink-300">
+          <span className="mr-1.5 rounded bg-pulse-500/25 px-1.5 py-0.5 text-[10px] font-bold text-pulse-400">MOTM</span>
+          <span className="font-semibold text-ink-100">{motm.firstName} {motm.lastName}</span>
+          <span className="font-data text-ink-500"> · {(result.playerRatings[motm.id] ?? state.playerStates[motm.id]?.rating ?? 0).toFixed(1)}</span>
+        </p>
+      )}
+      <PlayerStatsTable
+        state={state}
+        players={players}
+        homeName={homeClub?.name ?? "Home"}
+        awayName={awayClub?.name ?? "Away"}
+        motmPlayerId={result.motmPlayerId}
+        defaultSide={userClubId && state.away.clubId === userClubId ? "away" : "home"}
+      />
     </div>
   );
 }
 
 function MatchStatsStep({
-  result, homeClub, awayClub,
-}: { result: MatchResult; homeClub?: { name: string }; awayClub?: { name: string } }) {
-  const rows: [string, number, number][] = [
-    ["Expected goals (xG)", result.homeXg, result.awayXg],
-    ["Expected threat", result.stats.expectedThreatHome, result.stats.expectedThreatAway],
-    ["Shots", result.stats.shotsHome, result.stats.shotsAway],
-    ["Shots on target", result.stats.shotsOnTargetHome, result.stats.shotsOnTargetAway],
-    ["Pass accuracy %", result.stats.passAccuracyHome, result.stats.passAccuracyAway],
-    ["Corners", result.stats.cornersHome, result.stats.cornersAway],
-    ["Fouls", result.stats.foulsHome, result.stats.foulsAway],
-  ];
+  state, players, homeClub, awayClub, userClubId,
+}: { state: MatchState; players: Record<string, Player>; homeClub?: { name: string }; awayClub?: { name: string }; userClubId?: string }) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between text-xs text-ink-500">
-        <span>{homeClub?.name ?? "Home"}</span>
-        <span>Possession</span>
-        <span>{awayClub?.name ?? "Away"}</span>
+    <div className="flex flex-col gap-3">
+      <TeamStatsPanel state={state} homeName={homeClub?.name ?? "Home"} awayName={awayClub?.name ?? "Away"} />
+      <div>
+        <p className="pb-1 text-[10px] font-bold uppercase tracking-widest text-ink-500">Player statistics</p>
+        <PlayerStatsTable state={state} players={players} homeName={homeClub?.name ?? "Home"} awayName={awayClub?.name ?? "Away"} defaultSide={userClubId && state.away.clubId === userClubId ? "away" : "home"} />
       </div>
-      <div className="flex items-center gap-2">
-        <span className="w-10 text-right font-data text-sm text-ink-100">{result.possessionHome}%</span>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-navy-700">
-          <div className="h-full bg-accent-500" style={{ width: `${result.possessionHome}%` }} />
-        </div>
-        <span className="w-10 font-data text-sm text-ink-100">{100 - result.possessionHome}%</span>
-      </div>
-      {rows.map(([label, h, a]) => (
-        <div key={label} className="flex items-center justify-between text-sm">
-          <span className="w-14 text-right font-data text-ink-100">{h}</span>
-          <span className="flex-1 text-center text-xs text-ink-500">{label}</span>
-          <span className="w-14 font-data text-ink-100">{a}</span>
-        </div>
-      ))}
     </div>
   );
 }

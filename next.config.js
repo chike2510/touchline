@@ -8,6 +8,7 @@ const nextConfig = {
   // Node server running at all once the service worker has cached it —
   // genuine offline-first, not just "offline against your dev server".
   output: "export",
+  trailingSlash: true, // /squad/ resolves on dumb static hosts + refresh/deep-link works offline
   images: { unoptimized: true }, // next/image optimization needs a server; not used here anyway
   // Service worker (public/sw.js) is registered manually in
   // src/components/layout/ServiceWorkerRegistrar.tsx rather than via a build

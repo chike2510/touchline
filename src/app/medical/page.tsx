@@ -27,7 +27,7 @@ export default function MedicalCentrePage() {
   const fittest = [...squad].sort((a, b) => (100 - a.fatigue) < (100 - b.fatigue) ? 1 : -1).slice(0, 5);
 
   return (
-    <div className="flex flex-col gap-3 py-3">
+    <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
       <h1 className="font-display text-2xl text-ink-100">Medical Centre</h1>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

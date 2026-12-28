@@ -1,17 +1,8 @@
 "use client";
 import type { MatchState } from "@/engines/match/matchTypes";
+import { TeamStatsPanel } from "./TeamStatsPanel";
+import { PlayerStatsTable } from "./PlayerStatsTable";
 import type { Player } from "@/domain/types";
-
-function StatRow({ label, home, away, format }: { label: string; home: number; away: number; format?: (n: number) => string }) {
-  const fmt = format ?? ((n: number) => String(n));
-  return (
-    <div className="flex items-center justify-between text-sm">
-      <span className="w-12 text-right font-data text-ink-100">{fmt(home)}</span>
-      <span className="flex-1 text-center text-xs text-ink-500">{label}</span>
-      <span className="w-12 font-data text-ink-100">{fmt(away)}</span>
-    </div>
-  );
-}
 
 function SplitBar({ label, homePct }: { label: string; homePct: number }) {
   return (
@@ -38,8 +29,6 @@ export function MatchAnalyticsPanel({
 }) {
   const totalPoss = state.possessionHomeTicks + state.possessionAwayTicks;
   const possHome = totalPoss > 0 ? Math.round((state.possessionHomeTicks / totalPoss) * 100) : 50;
-  const passAccHome = state.passesHome > 0 ? (state.passesCompletedHome / state.passesHome) * 100 : 0;
-  const passAccAway = state.passesAway > 0 ? (state.passesCompletedAway / state.passesAway) * 100 : 0;
   const momentumHomePct = 50 + state.momentum / 2;
 
   const staminaFor = (setup: "home" | "away") => {
@@ -69,15 +58,16 @@ export function MatchAnalyticsPanel({
       <SplitBar label="Possession" homePct={possHome} />
       <SplitBar label="Momentum" homePct={Math.max(0, Math.min(100, momentumHomePct))} />
 
-      <div className="flex flex-col gap-1.5 rounded-card border border-navy-700 p-2.5">
-        <StatRow label="xG" home={Math.round(state.homeXg * 100) / 100} away={Math.round(state.awayXg * 100) / 100} />
-        <StatRow label="Expected Threat" home={Math.round(state.homeXt * 100) / 100} away={Math.round(state.awayXt * 100) / 100} />
-        <StatRow label="Shots" home={state.shotsHome} away={state.shotsAway} />
-        <StatRow label="Shots on target" home={state.shotsOnTargetHome} away={state.shotsOnTargetAway} />
-        <StatRow label="Pass accuracy" home={Math.round(passAccHome)} away={Math.round(passAccAway)} format={(n) => `${n}%`} />
-        <StatRow label="Corners" home={state.cornersHome} away={state.cornersAway} />
-        <StatRow label="Fouls" home={state.foulsHome} away={state.foulsAway} />
-        <StatRow label="Squad stamina" home={Math.round(staminaFor("home"))} away={Math.round(staminaFor("away"))} format={(n) => `${n}%`} />
+      <div className="flex items-center justify-between rounded-card border border-navy-700 px-2.5 py-1.5 text-xs">
+        <span className="font-data text-ink-100">{Math.round(staminaFor("home"))}%</span>
+        <span className="text-ink-500">Squad stamina</span>
+        <span className="font-data text-ink-100">{Math.round(staminaFor("away"))}%</span>
+      </div>
+
+      <TeamStatsPanel state={state} homeName={homeClub?.shortName ?? "Home"} awayName={awayClub?.shortName ?? "Away"} />
+      <div>
+        <p className="pb-1 pt-1 text-[10px] font-bold uppercase tracking-widest text-ink-500">Player statistics</p>
+        <PlayerStatsTable state={state} players={players} homeName={homeClub?.shortName ?? "Home"} awayName={awayClub?.shortName ?? "Away"} />
       </div>
 
       <div className="grid grid-cols-2 gap-2">

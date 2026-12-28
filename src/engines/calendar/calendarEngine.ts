@@ -9,6 +9,7 @@
 import type { CalendarDay, GamePhase, SaveGameWorld, ScheduledEvent } from "@/domain/types";
 import { runWeeklyBriefing, progressSeasonEnd } from "@/engines/world/worldEngine";
 import { simulateOtherFixturesForDate } from "@/engines/world/simulateFixture";
+import { progressCompetitions } from "@/engines/world/competitions";
 import { applyTrainingDay } from "@/engines/staff/staffEngine";
 import { tickFinanceDay } from "@/engines/finance/financeEngine";
 import { tickFanSentimentDay } from "@/engines/fanSentiment/fanSentimentEngine";
@@ -106,6 +107,7 @@ export function advancePhase(world: SaveGameWorld): SaveGameWorld {
     case "calendar-advance":
       world.currentDate = addDays(world.currentDate, 1);
       simulateOtherFixturesForDate(world, world.currentDate); // the rest of the league plays its fixtures too
+      progressCompetitions(world); // cup shootouts, next-round draws, winners
       progressSeasonEnd(world); // no-op unless a league just ran out of fixtures
       ensureCalendarDay(world, world.currentDate);
       // Loop back to the start of the cycle for the new day.

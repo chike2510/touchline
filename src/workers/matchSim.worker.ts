@@ -8,7 +8,7 @@
 /// <reference lib="webworker" />
 import type { ID, Player } from "@/domain/types";
 import type { MatchSimRequest, MatchSimResponse, MatchState } from "@/engines/match/matchTypes";
-import { initMatchState, simulateToMinute, applySubstitution, applyTacticChange } from "@/engines/match/matchEngine";
+import { initMatchState, simulateToMinute, applySubstitution, applyTacticChange, applyShout } from "@/engines/match/matchEngine";
 import { computeSquadChemistry } from "@/engines/personality/personalityEngine";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -57,6 +57,12 @@ self.onmessage = (ev: MessageEvent<MatchSimRequest & { players?: Record<ID, Play
         if (!state) throw new Error("Match not initialised.");
         applyTacticChange(state, msg.clubId, msg.tactic);
         tacticFamiliarityByClub[msg.clubId] = msg.tactic.familiarity;
+        post({ kind: "state-update", state });
+        break;
+      }
+      case "apply-shout": {
+        if (!state) throw new Error("Match not initialised.");
+        applyShout(state, msg.clubId, msg.shoutId);
         post({ kind: "state-update", state });
         break;
       }

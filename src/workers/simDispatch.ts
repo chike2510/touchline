@@ -48,6 +48,10 @@ export class MatchSimClient {
     this.worker.postMessage({ kind: "apply-tactic-change", clubId, tactic });
   }
 
+  applyShout(clubId: ID, shoutId: "encourage" | "demand-more" | "concentrate") {
+    this.worker.postMessage({ kind: "apply-shout", clubId, shoutId });
+  }
+
   getState(): MatchState | null {
     return this.latestState;
   }

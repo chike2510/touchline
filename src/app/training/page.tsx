@@ -24,7 +24,7 @@ export default function TrainingPage() {
   const avgSharpness = squad.length ? squad.reduce((a, p) => a + p.sharpness, 0) / squad.length : 0;
 
   return (
-    <div className="flex flex-col gap-3 py-3">
+    <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
       <h1 className="font-display text-2xl text-ink-100">Training</h1>
 
       <SectionCard title="Squad Condition" subtitle="Real, live squad averages">

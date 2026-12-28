@@ -129,6 +129,10 @@ export interface SeasonStats {
   minutesPlayed: number; yellowCards: number; redCards: number;
   averageRating: number; cleanSheets: number; motmAwards: number;
   shots: number; shotsOnTarget: number;
+  // Expanded cumulative stats (optional: absent on older saves, read ?? 0)
+  xg?: number; passes?: number; keyPasses?: number;
+  tackles?: number; interceptions?: number; clearances?: number;
+  dribbles?: number; duelsWon?: number; saves?: number; distanceKm?: number;
 }
 
 export interface CareerStint {
@@ -285,6 +289,7 @@ export interface League {
   id: ID; name: string; countryCode: string; tier: number;
   clubIds: ID[]; format: LeagueFormat; reputation: number;
   promotionSlots: number; relegationSlots: number;
+  seasonStart?: string; // current season first matchday (standings scope)
   continentalQualification: { competitionId: ID; slots: number }[];
 }
 
@@ -314,6 +319,10 @@ export interface MatchResult {
   possessionHome: number; // %
   attendance: number;
   stats: MatchTeamStats;
+  // Knockout ties level after 90 minutes are settled on penalties.
+  winnerClubId?: ID;
+  decidedBy?: "extra-time" | "penalties";
+  penaltyScore?: { home: number; away: number };
 }
 
 export interface MatchTeamStats {
@@ -323,6 +332,29 @@ export interface MatchTeamStats {
   foulsHome: number; foulsAway: number;
   expectedThreatHome: number; expectedThreatAway: number;
   passAccuracyHome: number; passAccuracyAway: number; // %
+  // Expanded stats (optional: absent on results from older saves)
+  passesHome?: number; passesAway?: number;
+  bigChancesHome?: number; bigChancesAway?: number;
+  freeKicksHome?: number; freeKicksAway?: number;
+  offsidesHome?: number; offsidesAway?: number;
+  tacklesHome?: number; tacklesAway?: number;
+  tacklesWonHome?: number; tacklesWonAway?: number;
+  interceptionsHome?: number; interceptionsAway?: number;
+  clearancesHome?: number; clearancesAway?: number;
+  blocksHome?: number; blocksAway?: number;
+  savesHome?: number; savesAway?: number;
+  crossesHome?: number; crossesAway?: number;
+  crossesCompletedHome?: number; crossesCompletedAway?: number;
+  longBallsHome?: number; longBallsAway?: number;
+  finalThirdEntriesHome?: number; finalThirdEntriesAway?: number;
+  boxTouchesHome?: number; boxTouchesAway?: number;
+  dribblesHome?: number; dribblesAway?: number;
+  dribblesCompletedHome?: number; dribblesCompletedAway?: number;
+  duelsWonPctHome?: number; duelsWonPctAway?: number;
+  aerialWonPctHome?: number; aerialWonPctAway?: number;
+  errorsLeadingToShotHome?: number; errorsLeadingToShotAway?: number;
+  yellowsHome?: number; yellowsAway?: number;
+  redsHome?: number; redsAway?: number;
 }
 
 export type WeatherCondition = "clear" | "overcast" | "rain" | "heavy-rain" | "snow" | "windy" | "hot" | "cold";
@@ -337,11 +369,27 @@ export interface Referee {
 
 // ---- Competitions -------------------------------------------------------------
 
+export interface CompetitionRound {
+  name: string;
+  date: string; // ISO date the round is played
+  fixtureIds: ID[];
+  drawnAt?: string; // ISO date the draw was made
+}
+
 export interface Competition {
   id: ID; name: string; type: "league" | "domestic-cup" | "continental-cup" | "super-cup";
   format: "knockout" | "group-knockout" | "league-table";
   participatingClubIds: ID[];
   currentRound: string;
+  // Cup/Europe state (absent on pre-competitions saves until migrated).
+  kind?: "fa-cup" | "league-cup" | "domestic-cup" | "champions-league" | "europa-league";
+  countryCode?: string; // domestic cups: which country's clubs enter
+  seasonStart?: string;
+  rounds?: CompetitionRound[];
+  status?: "in-progress" | "completed";
+  winnerClubId?: ID | null;
+  runnerUpClubId?: ID | null;
+  prizeMoneyWinner?: number;
 }
 
 // ---- Achievements / Rivalries -------------------------------------------------
@@ -514,6 +562,14 @@ export interface PlayerRoleAssignment {
 export interface PhaseShape {
   formation: string; // "3-2-5", "4-4-2", etc.
   slotAssignments: Record<ID, PositionCode>; // playerId -> slot in this phase
+  // Manually dragged positions, keyed by SLOT INDEX (0-10, same order as
+  // FORMATION_SLOTS / FORMATION_COORDS) so the custom shape belongs to the
+  // team — whoever fills the slot stands there. Coordinates are 0-100:
+  // x = width (0 left touchline, 100 right), y = depth (0 own goal,
+  // 100 opposition goal). Optional/additive: absent on older saves and on
+  // AI tactics, which simply use the formation's default coordinates.
+  // Cleared whenever the formation changes (see reshapeTactic).
+  customPositions?: Record<number, { x: number; y: number }>;
 }
 
 export type TempoLevel = "slow" | "normal" | "fast";

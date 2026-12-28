@@ -1,9 +1,10 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Inbox, Users, ClipboardList, Dumbbell, CalendarDays, Search,
-  ArrowLeftRight, Briefcase, Shield, Landmark, Sprout, Stethoscope, Trophy, Database, Settings, Star,
+  ArrowLeftRight, Briefcase, Shield, Landmark, Sprout, Stethoscope, Trophy, Database, Settings, Star, ChevronsLeft, ChevronsRight,
 } from "lucide-react";
 import { useGameStore } from "@/state/gameStore";
 import { ClubCrest } from "@/components/ui/ClubCrest";
@@ -30,6 +31,9 @@ const NAV_ITEMS = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  // Landscape phone: slim icon rail that expands to labelled nav on tap
+  // (floating-rail pattern); portrait/desktop layouts unchanged.
+  const [railExpanded, setRailExpanded] = useState(false);
   const world = useGameStore((s) => s.world);
   const meta = useGameStore((s) => s.meta);
   const club = world ? world.clubs[world.userClubId] : undefined;
@@ -38,36 +42,50 @@ export function Sidebar() {
   const reputationStars = Math.round((manager?.reputation ?? 0) / 40); // 1-200 -> 0-5
 
   return (
-    <aside className="glass-panel flex h-dvh w-16 shrink-0 flex-col overflow-y-auto rounded-none border-y-0 border-l-0 md:w-60">
-      <div className="flex shrink-0 items-center gap-2.5 border-b border-glass-border px-2.5 py-3 md:px-4">
+    <aside
+      data-testid="sidebar"
+      data-rail-expanded={railExpanded}
+      className={`glass-panel flex h-dvh w-16 shrink-0 flex-col overflow-y-auto rounded-none border-y-0 border-l-0 transition-[width] duration-200 ease-out md:w-60 ${railExpanded ? "land:!w-52" : "land:!w-14"}`}
+    >
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-glass-border px-2.5 py-3 md:px-4 land:justify-center land:px-1 land:py-2">
         <ClubCrest clubId={club?.id} abbreviation={club?.abbreviation ?? "TL"} color={club?.colors.primary} size={32} />
-        <div className="hidden min-w-0 md:block">
+        <div className={`hidden min-w-0 md:block ${railExpanded ? "land:!block" : "land:!hidden"}`}>
           <p className="truncate text-sm font-semibold leading-tight text-ink-100">{club?.name ?? meta?.clubName ?? "Touchline"}</p>
           <p className="truncate text-[11px] leading-tight text-ink-500">{manager ? `${manager.firstName} ${manager.lastName}` : "No manager"}</p>
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-0.5 px-1.5 py-2 md:px-2.5">
+      <nav className="flex flex-1 flex-col gap-0.5 px-1.5 py-2 md:px-2.5 land:gap-0 land:px-1 land:py-1">
         {NAV_ITEMS.map(({ href, label, Icon }) => {
           const active = pathname === href || (href !== "/home" && pathname?.startsWith(href));
           return (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-2.5 rounded-card px-2.5 py-2 text-[13px] transition-all duration-150 ${
+              title={label}
+              className={`flex items-center gap-2.5 rounded-card px-2.5 py-2 text-[13px] transition-all duration-150 land:py-[5px] ${railExpanded ? "land:justify-start land:px-2.5" : "land:justify-center land:px-1"} ${
                 active
                   ? "border-l-2 border-accent-500 bg-accent-500/12 font-medium text-accent-300"
                   : "border-l-2 border-transparent text-ink-300 hover:bg-navy-700/60 hover:text-ink-100"
               }`}
             >
               <Icon size={16} strokeWidth={active ? 2.2 : 1.8} aria-hidden className="shrink-0" />
-              <span className="hidden truncate md:inline">{label}</span>
+              <span className={`hidden truncate md:inline ${railExpanded ? "land:!inline" : "land:!hidden"}`}>{label}</span>
             </Link>
           );
         })}
+        <button
+          onClick={() => setRailExpanded((v) => !v)}
+          aria-label={railExpanded ? "Collapse navigation" : "Expand navigation"}
+          data-testid="rail-toggle"
+          className="mt-1 hidden items-center gap-2.5 rounded-card px-2.5 py-[5px] text-[13px] text-ink-400 transition-colors hover:bg-navy-700/60 hover:text-ink-100 land:flex"
+        >
+          {railExpanded ? <ChevronsLeft size={16} className="shrink-0" /> : <ChevronsRight size={16} className="shrink-0" />}
+          {railExpanded && <span className="truncate">Collapse</span>}
+        </button>
       </nav>
 
-      <div className="hidden shrink-0 flex-col gap-2 border-t border-glass-border px-4 py-3 md:flex">
+      <div className="hidden shrink-0 flex-col gap-2 border-t border-glass-border px-4 py-3 md:flex land:!hidden">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500/30 to-pulse-500/30 text-[11px] font-semibold text-ink-100 ring-1 ring-glass-border">
             {manager ? `${manager.firstName[0]}${manager.lastName[0]}` : "?"}

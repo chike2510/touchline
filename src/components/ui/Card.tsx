@@ -7,7 +7,7 @@ export function Card({
   return (
     <Tag
       onClick={onClick}
-      className={`glass-panel w-full rounded-card p-4 text-left transition-transform duration-200 ${
+      className={`tl-card glass-panel w-full rounded-card p-4 text-left transition-transform duration-200 ${
         onClick ? "active:scale-[0.98]" : ""
       } ${className}`}
     >
