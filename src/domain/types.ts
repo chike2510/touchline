@@ -129,6 +129,10 @@ export interface SeasonStats {
   minutesPlayed: number; yellowCards: number; redCards: number;
   averageRating: number; cleanSheets: number; motmAwards: number;
   shots: number; shotsOnTarget: number;
+  // Expanded cumulative stats (optional: absent on older saves, read ?? 0)
+  xg?: number; passes?: number; keyPasses?: number;
+  tackles?: number; interceptions?: number; clearances?: number;
+  dribbles?: number; duelsWon?: number; saves?: number; distanceKm?: number;
 }
 
 export interface CareerStint {
@@ -328,6 +332,29 @@ export interface MatchTeamStats {
   foulsHome: number; foulsAway: number;
   expectedThreatHome: number; expectedThreatAway: number;
   passAccuracyHome: number; passAccuracyAway: number; // %
+  // Expanded stats (optional: absent on results from older saves)
+  passesHome?: number; passesAway?: number;
+  bigChancesHome?: number; bigChancesAway?: number;
+  freeKicksHome?: number; freeKicksAway?: number;
+  offsidesHome?: number; offsidesAway?: number;
+  tacklesHome?: number; tacklesAway?: number;
+  tacklesWonHome?: number; tacklesWonAway?: number;
+  interceptionsHome?: number; interceptionsAway?: number;
+  clearancesHome?: number; clearancesAway?: number;
+  blocksHome?: number; blocksAway?: number;
+  savesHome?: number; savesAway?: number;
+  crossesHome?: number; crossesAway?: number;
+  crossesCompletedHome?: number; crossesCompletedAway?: number;
+  longBallsHome?: number; longBallsAway?: number;
+  finalThirdEntriesHome?: number; finalThirdEntriesAway?: number;
+  boxTouchesHome?: number; boxTouchesAway?: number;
+  dribblesHome?: number; dribblesAway?: number;
+  dribblesCompletedHome?: number; dribblesCompletedAway?: number;
+  duelsWonPctHome?: number; duelsWonPctAway?: number;
+  aerialWonPctHome?: number; aerialWonPctAway?: number;
+  errorsLeadingToShotHome?: number; errorsLeadingToShotAway?: number;
+  yellowsHome?: number; yellowsAway?: number;
+  redsHome?: number; redsAway?: number;
 }
 
 export type WeatherCondition = "clear" | "overcast" | "rain" | "heavy-rain" | "snow" | "windy" | "hot" | "cold";

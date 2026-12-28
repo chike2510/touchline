@@ -20,6 +20,7 @@
 // ============================================================================
 import type { ID, Player, PositionCode } from "@/domain/types";
 import type { MatchEvent, MatchState, PlayerMatchState, TeamMatchSetup } from "./matchTypes";
+import { emptyPlayerMatchStats, emptyTeamMatchStats } from "./matchTypes";
 import { getWeatherModifiers } from "./weather";
 import { resolveCorner, resolveFreeKick, resolvePenalty, refereeAwardsPenalty } from "./setPieces";
 import { positionFitMultiplier } from "@/engines/tactics/tacticsEngine";
@@ -128,6 +129,7 @@ export function initMatchState(
         fatigue: player?.fatigue ?? 0, rating: 6.0, goals: 0, assists: 0,
         yellowCards: 0, redCards: 0, shots: 0, shotsOnTarget: 0,
         positionCode: slot ?? player?.positions[0] ?? "CM",
+        ...emptyPlayerMatchStats(),
       };
     }
   }
@@ -138,11 +140,166 @@ export function initMatchState(
     passesHome: 0, passesAway: 0, passesCompletedHome: 0, passesCompletedAway: 0,
     shotsHome: 0, shotsAway: 0, shotsOnTargetHome: 0, shotsOnTargetAway: 0,
     cornersHome: 0, cornersAway: 0, foulsHome: 0, foulsAway: 0,
+    stats: { home: emptyTeamMatchStats(), away: emptyTeamMatchStats() },
     events: [{ minute: 0, type: "kickoff", description: "Kick-off!" }],
     playerStates, status: "not-started", rngSeed: seed,
     moraleBoostByClub: { [home.clubId]: home.preMatchMoraleBoost ?? 0, [away.clubId]: away.preMatchMoraleBoost ?? 0 },
     concentrateUntilByClub: {}, shoutCooldownUntilByClub: {},
   };
+}
+
+
+// ---- Expanded match stats generation ---------------------------------------
+// Every stat below is rolled in the minute loop from the same instruction
+// modifiers that drive possession/chances, so the numbers tell the same
+// story as the result: possession sides pass and enter the final third,
+// wing play crosses, gegenpress tackles/intercepts/fouls, a deep block
+// clears/blocks/saves, direct sides go long and contest aerials.
+
+const PASS_WEIGHT: Partial<Record<PositionCode, number>> = {
+  GK: 2, CB: 7, LB: 6, RB: 6, LWB: 6, RWB: 6, CDM: 9, CM: 10, CAM: 8,
+  LM: 6, RM: 6, LW: 5, RW: 5, CF: 4, ST: 3,
+};
+const DEF_ACTION_WEIGHT: Partial<Record<PositionCode, number>> = {
+  GK: 0.2, CB: 9, LB: 8, RB: 8, LWB: 8, RWB: 8, CDM: 9, CM: 7, CAM: 3,
+  LM: 5, RM: 5, LW: 3, RW: 3, CF: 2, ST: 2,
+};
+const CLEARANCE_WEIGHT: Partial<Record<PositionCode, number>> = {
+  GK: 1, CB: 12, LB: 7, RB: 7, LWB: 6, RWB: 6, CDM: 5, CM: 3, CAM: 1,
+  LM: 2, RM: 2, LW: 0.5, RW: 0.5, CF: 0.5, ST: 0.5,
+};
+const DRIBBLE_WEIGHT: Partial<Record<PositionCode, number>> = {
+  GK: 0.05, CB: 0.5, LB: 3, RB: 3, LWB: 4, RWB: 4, CDM: 2, CM: 5, CAM: 8,
+  LM: 7, RM: 7, LW: 10, RW: 10, CF: 6, ST: 5,
+};
+const DUEL_WEIGHT: Partial<Record<PositionCode, number>> = {
+  GK: 0.3, CB: 9, LB: 7, RB: 7, LWB: 7, RWB: 7, CDM: 8, CM: 8, CAM: 5,
+  LM: 6, RM: 6, LW: 6, RW: 6, CF: 7, ST: 8,
+};
+const DISTANCE_FACTOR: Partial<Record<PositionCode, number>> = {
+  GK: 0.45, CB: 0.92, LB: 1.08, RB: 1.08, LWB: 1.14, RWB: 1.14, CDM: 1.05,
+  CM: 1.12, CAM: 1.05, LM: 1.1, RM: 1.1, LW: 1.04, RW: 1.04, CF: 1.0, ST: 1.0,
+};
+
+/** Poisson-flavoured count from a per-minute rate. */
+function countFromRate(rand: () => number, rate: number): number {
+  const whole = Math.floor(rate);
+  return whole + (rand() < rate - whole ? 1 : 0);
+}
+
+function pickBySlot(
+  setup: TeamMatchSetup, players: Record<ID, Player>, rand: () => number,
+  weightTable: Partial<Record<PositionCode, number>>
+): ID | null {
+  const pool = setup.startingXI.filter((id) => players[id]);
+  if (!pool.length) return null;
+  const weights = pool.map((id) => {
+    const slot = setup.tactic.inPossession.slotAssignments[id] ?? players[id]!.positions[0] ?? "CM";
+    return weightTable[slot] ?? 1;
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
+  let roll = rand() * total;
+  for (let i = 0; i < pool.length; i++) {
+    roll -= weights[i]!;
+    if (roll <= 0) return pool[i]!;
+  }
+  return pool[pool.length - 1]!;
+}
+
+function generateMinuteStats(
+  state: MatchState, rand: () => number, players: Record<ID, Player>,
+  homeHasBall: boolean,
+  possessing: TeamMatchSetup, defending: TeamMatchSetup,
+  possessingMods: ReturnType<typeof instructionModifiers>,
+  defendingMods: ReturnType<typeof instructionModifiers>,
+  passAttempts: number, passesCompleted: number
+): void {
+  const atk = homeHasBall ? state.stats.home : state.stats.away;
+  const def = homeHasBall ? state.stats.away : state.stats.home;
+  const ps = (id: ID | null) => (id ? state.playerStates[id] : undefined);
+
+  // Passes distributed to individuals (midfielders see most of the ball).
+  for (let i = 0; i < passAttempts; i++) {
+    const p = ps(pickBySlot(possessing, players, rand, PASS_WEIGHT));
+    if (p) p.passes += 1;
+  }
+  for (let i = 0; i < passesCompleted; i++) {
+    const p = ps(pickBySlot(possessing, players, rand, PASS_WEIGHT));
+    if (p && p.passesCompleted < p.passes) p.passesCompleted += 1;
+  }
+
+  // Long balls are a share of the passes actually attempted.
+  atk.longBalls += countFromRate(rand, passAttempts * possessingMods.longBallShare);
+
+  // Crosses: wide shape + early crosses + flank focus compounds.
+  const crosses = countFromRate(rand, 0.16 * Math.min(2.6, possessingMods.crossRate));
+  atk.crosses += crosses;
+  for (let i = 0; i < crosses; i++) if (rand() < 0.3) atk.crossesCompleted += 1;
+
+  // Territory: final-third entries and box touches follow the build-up.
+  atk.finalThirdEntries += countFromRate(rand, 0.48 * possessingMods.finalThirdRate);
+  atk.boxTouches += countFromRate(rand, 0.22 * possessingMods.boxTouchRate);
+
+  // Dribbles: run-at-defence / expressive sides take men on.
+  const dribbles = countFromRate(rand, 0.14 * possessingMods.dribbleRate);
+  atk.dribbles += dribbles;
+  for (let i = 0; i < dribbles; i++) {
+    const done = rand() < 0.56;
+    if (done) atk.dribblesCompleted += 1;
+    const p = ps(pickBySlot(possessing, players, rand, DRIBBLE_WEIGHT));
+    if (p) { p.dribbles += 1; if (done) p.dribblesCompleted += 1; }
+  }
+
+  // Offsides: through balls against a high line get flagged.
+  const offsideRate = 0.028
+    * (defending.tactic.outOfPossession.instructions.defensiveLine === "high" ? 1.7
+      : defending.tactic.outOfPossession.instructions.defensiveLine === "deep" ? 0.55 : 1)
+    * (possessing.tactic.attack.finalThirdRunning === "through-balls" ? 1.4 : 1);
+  if (rand() < offsideRate) atk.offsides += 1;
+
+  // Defending actions: press height/intensity drives tackles and
+  // interceptions; a deep compact block clears its lines instead.
+  const tackles = countFromRate(rand, 0.24 * Math.min(1.7, defendingMods.tackleRate));
+  def.tackles += tackles;
+  for (let i = 0; i < tackles; i++) {
+    const won = rand() < 0.63;
+    if (won) def.tacklesWon += 1;
+    const p = ps(pickBySlot(defending, players, rand, DEF_ACTION_WEIGHT));
+    if (p) { p.tackles += 1; if (won) p.tacklesWon += 1; }
+  }
+  const interceptions = countFromRate(rand, 0.19 * Math.min(1.5, defendingMods.interceptionRate));
+  def.interceptions += interceptions;
+  for (let i = 0; i < interceptions; i++) {
+    const p = ps(pickBySlot(defending, players, rand, DEF_ACTION_WEIGHT));
+    if (p) p.interceptions += 1;
+  }
+  const clearances = countFromRate(rand, 0.21 * Math.min(1.7, defendingMods.clearanceRate));
+  def.clearances += clearances;
+  for (let i = 0; i < clearances; i++) {
+    const p = ps(pickBySlot(defending, players, rand, CLEARANCE_WEIGHT));
+    if (p) p.clearances += 1;
+  }
+
+  // Duels: contested by both sides every minute; aerials follow long
+  // balls and crosses. Winner split leans to the pressing/physical side.
+  const duels = countFromRate(rand, 1.15);
+  const atkDuelWinProb = clamp(0.5 + (possessingMods.tackleRate - defendingMods.tackleRate) * 0.04, 0.38, 0.62);
+  for (let i = 0; i < duels; i++) {
+    const atkWins = rand() < atkDuelWinProb;
+    atk.duelsTotal += 1; def.duelsTotal += 1;
+    if (atkWins) atk.duelsWon += 1; else def.duelsWon += 1;
+    const ap = ps(pickBySlot(possessing, players, rand, DUEL_WEIGHT));
+    const dp = ps(pickBySlot(defending, players, rand, DUEL_WEIGHT));
+    if (ap) { ap.duelsTotal += 1; if (atkWins) ap.duelsWon += 1; }
+    if (dp) { dp.duelsTotal += 1; if (!atkWins) dp.duelsWon += 1; }
+  }
+  const aerialRate = 0.42 * (0.6 + possessingMods.longBallShare * 1.6 + Math.min(2, possessingMods.crossRate) * 0.25);
+  const aerials = countFromRate(rand, aerialRate);
+  for (let i = 0; i < aerials; i++) {
+    const atkWins = rand() < 0.48;
+    atk.aerialTotal += 1; def.aerialTotal += 1;
+    if (atkWins) atk.aerialWon += 1; else def.aerialWon += 1;
+  }
 }
 
 // ---- Tick simulation -----------------------------------------------------------
@@ -201,6 +358,14 @@ export function simulateOneMinute(
     state.passesAway += passAttemptsThisMinute; state.passesCompletedAway += passesCompletedThisMinute;
   }
 
+  generateMinuteStats(
+    state, rand, players, homeHasBall,
+    homeHasBall ? state.home : state.away,
+    homeHasBall ? state.away : state.home,
+    possessingMods, defendingMods,
+    passAttemptsThisMinute, passesCompletedThisMinute
+  );
+
   const attackingSetup = homeHasBall ? state.home : state.away;
   const defendingSetup = homeHasBall ? state.away : state.home;
   const attackingStrength = homeHasBall ? homeStrength : awayStrength;
@@ -244,7 +409,7 @@ export function simulateOneMinute(
 
   // 3. Discipline check (independent of chance creation) — tackles/duels
   // happen regardless of whether a shot results.
-  rollForCards(state, rand, defendingSetup, defendingStrength);
+  rollForCards(state, rand, defendingSetup, defendingStrength, players);
 
   // 4. Fatigue + injury accumulation for everyone on the pitch.
   for (const setup of [state.home, state.away]) {
@@ -253,6 +418,10 @@ export function simulateOneMinute(
       const player = players[id];
       if (!ps || !ps.onPitch || !player) continue;
       ps.minutesPlayed += 1;
+      // Distance: minutes x position running profile x team intensity
+      // (pressing/tempo sides cover more ground — same fatigue lever).
+      const teamIntensity = Math.sqrt((setup.clubId === state.home.clubId ? homeMods : awayMods).fatigueRate);
+      ps.distanceKm += 0.102 * (DISTANCE_FACTOR[ps.positionCode] ?? 1) * teamIntensity;
       const staminaFactor = clamp((20 - player.attributes.physical.stamina) / 20, 0.2, 1.2);
       const teamMods = setup.clubId === state.home.clubId ? homeMods : awayMods;
       ps.fatigue = clamp(ps.fatigue + 0.9 * staminaFactor * weatherMods.staminaDrainRate * teamMods.fatigueRate, 0, 100);
@@ -377,10 +546,26 @@ function resolveOpenPlayChance(
     if (onTarget) state.shotsOnTargetAway += 1;
     if (setPieceRoll < 0.10) state.cornersAway += 1;
   }
+  const atkStats = isHomeAttacking ? state.stats.home : state.stats.away;
+  const defStats = isHomeAttacking ? state.stats.away : state.stats.home;
+  if (rand() < clamp((xg - 0.08) * 2.0, 0, 0.8)) atkStats.bigChances += 1;
+  // Blocked shots: compact deep blocks get bodies in the way.
+  if (!scored && rand() < 0.16 * Math.min(1.8, instructionModifiers(defending.tactic).clearanceRate)) {
+    defStats.blocks += 1;
+  }
+  // Errors leading to a shot: playing out against a press is risky.
+  const errorProb = defending.tactic.inPossession.instructions.buildUpFromBack
+    ? Math.min(0.045, 0.012 + Math.max(0, instructionModifiers(attacking.tactic).tackleRate - 1) * 0.015)
+    : 0.008;
+  if (rand() < errorProb) defStats.errorsLeadingToShot += 1;
+  // Key pass: whoever created it (set-piece taker or open-play creator).
+  const creator = setPieceAssister ?? (isOpenPlay ? pickAssister(scorersPool, players, rand, scorer) : null);
+  if (creator && state.playerStates[creator]) state.playerStates[creator]!.keyPasses += 1;
   if (scorer) {
     const shooterState = state.playerStates[scorer];
     if (shooterState) {
       shooterState.shots += 1;
+      shooterState.xg += xg;
       if (onTarget) shooterState.shotsOnTarget += 1;
       shooterState.rating = clamp(shooterState.rating + (onTarget ? 0.08 : -0.05), 3.5, 10);
     }
@@ -388,7 +573,8 @@ function resolveOpenPlayChance(
   if (onTarget && !scored) {
     const gkId = defending.startingXI.find((id) => players[id]?.positions[0] === "GK");
     const gkState = gkId ? state.playerStates[gkId] : undefined;
-    if (gkState) gkState.rating = clamp(gkState.rating + 0.12, 3.5, 10); // save made
+    if (gkState) { gkState.rating = clamp(gkState.rating + 0.12, 3.5, 10); gkState.saves += 1; } // save made
+    defStats.saves += 1;
   }
 
   if (scored) {
@@ -401,7 +587,7 @@ function resolveOpenPlayChance(
     // Set pieces credit whoever took the corner/free-kick as the assist.
     // Open play: ~78% of goals get an assist (the rest are solo efforts —
     // dribbles, rebounds, individual moments), picked by creative weight.
-    const assister = setPieceAssister ?? (isOpenPlay && rand() < 0.78 ? pickAssister(scorersPool, players, rand, scorer) : null);
+    const assister = setPieceAssister ?? (isOpenPlay && rand() < 0.78 ? creator : null);
     if (assister) {
       const aps = state.playerStates[assister];
       if (aps) { aps.assists += 1; aps.rating = clamp(aps.rating + 0.5, 1, 10); }
@@ -416,7 +602,7 @@ function resolveOpenPlayChance(
   void defending;
 }
 
-function rollForCards(state: MatchState, rand: () => number, defendingSetup: TeamMatchSetup, defendingStrength: TeamStrengthProfile): void {
+function rollForCards(state: MatchState, rand: () => number, defendingSetup: TeamMatchSetup, defendingStrength: TeamStrengthProfile, players: Record<ID, Player>): void {
   const referee = state.context.referee;
   const isHomeDefending = defendingSetup.clubId === state.home.clubId;
 
@@ -424,7 +610,10 @@ function rollForCards(state: MatchState, rand: () => number, defendingSetup: Tea
   // noticeably higher rate), then decide whether it's bad enough to book.
   const foulBaseRate = 0.11 * (20 - defendingStrength.discipline) / 20 * Math.min(2, instructionModifiers(defendingSetup.tactic).foulRate);
   if (rand() < foulBaseRate) {
-    if (isHomeDefending) state.foulsHome += 1; else state.foulsAway += 1;
+    if (isHomeDefending) { state.foulsHome += 1; state.stats.away.freeKicks += 1; }
+    else { state.foulsAway += 1; state.stats.home.freeKicks += 1; }
+    const fouler = pickBySlot(defendingSetup, players, rand, DEF_ACTION_WEIGHT);
+    if (fouler && state.playerStates[fouler]) state.playerStates[fouler]!.fouls += 1;
   }
 
   const cardBaseRate = 0.018 * (referee.strictness / 50) * (20 - defendingStrength.discipline) / 20 * Math.min(2, instructionModifiers(defendingSetup.tactic).foulRate);
@@ -433,13 +622,17 @@ function rollForCards(state: MatchState, rand: () => number, defendingSetup: Tea
     if (candidates.length === 0) return;
     const playerId = candidates[Math.floor(rand() * candidates.length)]!;
     const ps = state.playerStates[playerId]!;
-    if (isHomeDefending) state.foulsHome += 1; else state.foulsAway += 1;
+    ps.fouls += 1;
+    if (isHomeDefending) { state.foulsHome += 1; state.stats.away.freeKicks += 1; }
+    else { state.foulsAway += 1; state.stats.home.freeKicks += 1; }
     const isRed = rand() < 0.06 * (referee.strictness / 50);
     if (isRed) {
-      ps.redCards += 1; ps.onPitch = false; ps.rating = clamp(ps.rating - 1.5, 1, 10);
+      ps.redCards += 1;
+      (isHomeDefending ? state.stats.home : state.stats.away).reds += 1; ps.onPitch = false; ps.rating = clamp(ps.rating - 1.5, 1, 10);
       state.events.push({ minute: state.minute, type: "red-card", clubId: defendingSetup.clubId, playerId, description: "Red card!" });
     } else {
       ps.yellowCards += 1;
+      (isHomeDefending ? state.stats.home : state.stats.away).yellows += 1;
       const isSecond = ps.yellowCards >= 2;
       ps.rating = clamp(ps.rating - 0.3, 1, 10);
       if (isSecond) {
@@ -469,6 +662,7 @@ export function applySubstitution(state: MatchState, clubId: ID, playerOffId: ID
   state.playerStates[playerOnId] = {
     playerId: playerOnId, clubId, onPitch: true, minutesPlayed: 0, fatigue: playerOnBaseFatigue,
     rating: 6.0, goals: 0, assists: 0, yellowCards: 0, redCards: 0, shots: 0, shotsOnTarget: 0, positionCode,
+    ...emptyPlayerMatchStats(),
   };
   state.events.push({
     minute: state.minute, type: "substitution", clubId, playerId: playerOnId, secondaryPlayerId: playerOffId,

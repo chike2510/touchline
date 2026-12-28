@@ -268,18 +268,18 @@ export function instructionModifiers(t: TacticSetup): InstructionModifiers {
   // exponentiates the possession score ratio), while long/direct cedes
   // the ball in exchange for territory and transition chances.
   if (ip.passingDirectness === "short") { m.possession *= 1.13; m.passAccuracy += 0.055; m.passVolume *= 1.12; m.chanceRate *= 0.96; m.chanceQuality *= 1.04; m.longBallShare = 0.04; m.finalThirdRate *= 1.08; }
-  if (ip.passingDirectness === "direct") { m.possession *= 0.93; m.chanceRate *= 1.05; m.chanceQuality *= 1.02; m.passAccuracy -= 0.035; m.passVolume *= 0.88; m.longBallShare = 0.19; m.finalThirdRate *= 0.92; }
-  if (ip.passingDirectness === "long") { m.possession *= 0.86; m.chanceRate *= 1.08; m.chanceQuality *= 0.88; m.passAccuracy -= 0.065; m.passVolume *= 0.76; m.setPieceRate *= 1.25; m.longBallShare = 0.3; m.finalThirdRate *= 0.82; m.crossRate *= 0.8; }
+  if (ip.passingDirectness === "direct") { m.possession *= 0.93; m.chanceRate *= 1.05; m.chanceQuality *= 1.02; m.passAccuracy -= 0.035; m.passVolume *= 0.88; m.longBallShare = 0.15; m.finalThirdRate *= 0.92; }
+  if (ip.passingDirectness === "long") { m.possession *= 0.86; m.chanceRate *= 1.08; m.chanceQuality *= 0.88; m.passAccuracy -= 0.065; m.passVolume *= 0.76; m.setPieceRate *= 1.25; m.longBallShare = 0.24; m.finalThirdRate *= 0.82; m.crossRate *= 0.8; }
 
   // Width: wide stretches (crosses, corners), narrow congests centre and
   // keeps the ball.
-  if (ip.width === "wide") { m.chanceRate *= 1.05; m.setPieceRate *= 1.3; m.possession *= 0.97; m.crossRate *= 1.7; m.boxTouchRate *= 1.15; m.passAccuracy -= 0.01; }
+  if (ip.width === "wide") { m.chanceRate *= 1.05; m.chanceQuality *= 1.06; m.setPieceRate *= 1.3; m.possession *= 0.97; m.crossRate *= 1.7; m.boxTouchRate *= 1.15; m.passAccuracy -= 0.01; }
   if (ip.width === "narrow") { m.possession *= 1.06; m.chanceQuality *= 1.03; m.chanceRate *= 0.98; m.passVolume *= 1.06; m.passAccuracy += 0.02; m.crossRate *= 0.55; m.finalThirdRate *= 1.05; }
 
   if (ip.playThroughBias === "centre") { m.possession *= 1.03; m.passAccuracy += 0.01; m.chanceQuality *= 1.02; }
   else if (ip.playThroughBias !== "balanced") { m.chanceRate *= 1.03; m.crossRate *= 1.25; }
   if (ip.buildUpFromBack) { m.possession *= 1.07; m.passAccuracy += 0.02; m.passVolume *= 1.03; m.chanceRate *= 0.98; }
-  else { m.possession *= 0.96; m.longBallShare += 0.05; }
+  else { m.possession *= 0.96; m.longBallShare += 0.03; }
   if (ip.creativeFreedom === "expressive") { m.chanceQuality *= 1.05; m.passAccuracy -= 0.02; m.chanceRate *= 1.03; m.dribbleRate *= 1.45; m.possession *= 0.98; }
   if (ip.creativeFreedom === "disciplined") { m.chanceQuality *= 0.95; m.passAccuracy += 0.02; m.suppressOpponent *= 0.97; m.possession *= 1.02; m.dribbleRate *= 0.65; }
 
@@ -293,7 +293,7 @@ export function instructionModifiers(t: TacticSetup): InstructionModifiers {
   if (t.attack.passingFocus === "both-flanks") { m.setPieceRate *= 1.18; m.crossRate *= 1.5; }
   if (t.attack.passingFocus === "centre") { m.chanceQuality *= 1.04; m.crossRate *= 0.6; m.possession *= 1.02; }
   if (t.attack.goalkeeperDistribution === "short") { m.possession *= 1.04; m.passAccuracy += 0.015; m.passVolume *= 1.04; m.longBallShare *= 0.6; }
-  if (t.attack.goalkeeperDistribution === "long") { m.possession *= 0.94; m.chanceRate *= 1.04; m.longBallShare += 0.08; m.passVolume *= 0.92; }
+  if (t.attack.goalkeeperDistribution === "long") { m.possession *= 0.94; m.chanceRate *= 1.04; m.longBallShare += 0.05; m.passVolume *= 0.92; }
 
   // Out of possession. Pressing wins the ball back (possession up) but
   // costs fouls/fatigue and leaves space; a deep compact block concedes

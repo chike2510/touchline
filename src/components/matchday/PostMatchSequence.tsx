@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { MatchResult, MediaStory, Player } from "@/domain/types";
 import type { MatchState } from "@/engines/match/matchTypes";
 import { ClubCrest } from "@/components/ui/ClubCrest";
+import { TeamStatsPanel } from "./TeamStatsPanel";
+import { PlayerStatsTable } from "./PlayerStatsTable";
 
 type Step = "report" | "ratings" | "stats" | "media" | "injuries" | "recovery";
 const STEPS: { id: Step; label: string }[] = [
@@ -54,7 +56,7 @@ export function PostMatchSequence({
       <div className="flex-1 overflow-y-auto px-4 py-3 land:py-2">
         {step === "report" && <MatchReportStep result={result} mediaStory={mediaStory} homeClub={homeClub} awayClub={awayClub} />}
         {step === "ratings" && <PlayerRatingsStep result={result} players={players} state={state} homeClub={homeClub} awayClub={awayClub} />}
-        {step === "stats" && <MatchStatsStep result={result} homeClub={homeClub} awayClub={awayClub} />}
+        {step === "stats" && <MatchStatsStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} />}
         {step === "media" && <MediaReactionsStep mediaStory={mediaStory} />}
         {step === "injuries" && <InjuryUpdatesStep state={state} players={players} />}
         {step === "recovery" && <RecoverySummaryStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} />}
@@ -130,38 +132,15 @@ function PlayerRatingsStep({
 }
 
 function MatchStatsStep({
-  result, homeClub, awayClub,
-}: { result: MatchResult; homeClub?: { name: string }; awayClub?: { name: string } }) {
-  const rows: [string, number, number][] = [
-    ["Expected goals (xG)", result.homeXg, result.awayXg],
-    ["Expected threat", result.stats.expectedThreatHome, result.stats.expectedThreatAway],
-    ["Shots", result.stats.shotsHome, result.stats.shotsAway],
-    ["Shots on target", result.stats.shotsOnTargetHome, result.stats.shotsOnTargetAway],
-    ["Pass accuracy %", result.stats.passAccuracyHome, result.stats.passAccuracyAway],
-    ["Corners", result.stats.cornersHome, result.stats.cornersAway],
-    ["Fouls", result.stats.foulsHome, result.stats.foulsAway],
-  ];
+  state, players, homeClub, awayClub,
+}: { state: MatchState; players: Record<string, Player>; homeClub?: { name: string }; awayClub?: { name: string } }) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between text-xs text-ink-500">
-        <span>{homeClub?.name ?? "Home"}</span>
-        <span>Possession</span>
-        <span>{awayClub?.name ?? "Away"}</span>
+    <div className="flex flex-col gap-3">
+      <TeamStatsPanel state={state} homeName={homeClub?.name ?? "Home"} awayName={awayClub?.name ?? "Away"} />
+      <div>
+        <p className="pb-1 text-[10px] font-bold uppercase tracking-widest text-ink-500">Player statistics</p>
+        <PlayerStatsTable state={state} players={players} homeName={homeClub?.name ?? "Home"} awayName={awayClub?.name ?? "Away"} />
       </div>
-      <div className="flex items-center gap-2">
-        <span className="w-10 text-right font-data text-sm text-ink-100">{result.possessionHome}%</span>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-navy-700">
-          <div className="h-full bg-accent-500" style={{ width: `${result.possessionHome}%` }} />
-        </div>
-        <span className="w-10 font-data text-sm text-ink-100">{100 - result.possessionHome}%</span>
-      </div>
-      {rows.map(([label, h, a]) => (
-        <div key={label} className="flex items-center justify-between text-sm">
-          <span className="w-14 text-right font-data text-ink-100">{h}</span>
-          <span className="flex-1 text-center text-xs text-ink-500">{label}</span>
-          <span className="w-14 font-data text-ink-100">{a}</span>
-        </div>
-      ))}
     </div>
   );
 }

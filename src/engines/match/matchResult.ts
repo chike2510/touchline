@@ -66,6 +66,30 @@ export function buildMatchResultFromState(state: MatchState, fixture: Fixture, a
       expectedThreatAway: Math.round(state.awayXt * 100) / 100,
       passAccuracyHome: state.passesHome > 0 ? Math.round((state.passesCompletedHome / state.passesHome) * 100) : 0,
       passAccuracyAway: state.passesAway > 0 ? Math.round((state.passesCompletedAway / state.passesAway) * 100) : 0,
+      passesHome: state.passesHome, passesAway: state.passesAway,
+      bigChancesHome: state.stats.home.bigChances, bigChancesAway: state.stats.away.bigChances,
+      freeKicksHome: state.stats.home.freeKicks, freeKicksAway: state.stats.away.freeKicks,
+      offsidesHome: state.stats.home.offsides, offsidesAway: state.stats.away.offsides,
+      tacklesHome: state.stats.home.tackles, tacklesAway: state.stats.away.tackles,
+      tacklesWonHome: state.stats.home.tacklesWon, tacklesWonAway: state.stats.away.tacklesWon,
+      interceptionsHome: state.stats.home.interceptions, interceptionsAway: state.stats.away.interceptions,
+      clearancesHome: state.stats.home.clearances, clearancesAway: state.stats.away.clearances,
+      blocksHome: state.stats.home.blocks, blocksAway: state.stats.away.blocks,
+      savesHome: state.stats.home.saves, savesAway: state.stats.away.saves,
+      crossesHome: state.stats.home.crosses, crossesAway: state.stats.away.crosses,
+      crossesCompletedHome: state.stats.home.crossesCompleted, crossesCompletedAway: state.stats.away.crossesCompleted,
+      longBallsHome: state.stats.home.longBalls, longBallsAway: state.stats.away.longBalls,
+      finalThirdEntriesHome: state.stats.home.finalThirdEntries, finalThirdEntriesAway: state.stats.away.finalThirdEntries,
+      boxTouchesHome: state.stats.home.boxTouches, boxTouchesAway: state.stats.away.boxTouches,
+      dribblesHome: state.stats.home.dribbles, dribblesAway: state.stats.away.dribbles,
+      dribblesCompletedHome: state.stats.home.dribblesCompleted, dribblesCompletedAway: state.stats.away.dribblesCompleted,
+      duelsWonPctHome: state.stats.home.duelsTotal ? Math.round((state.stats.home.duelsWon / state.stats.home.duelsTotal) * 100) : 0,
+      duelsWonPctAway: state.stats.away.duelsTotal ? Math.round((state.stats.away.duelsWon / state.stats.away.duelsTotal) * 100) : 0,
+      aerialWonPctHome: state.stats.home.aerialTotal ? Math.round((state.stats.home.aerialWon / state.stats.home.aerialTotal) * 100) : 0,
+      aerialWonPctAway: state.stats.away.aerialTotal ? Math.round((state.stats.away.aerialWon / state.stats.away.aerialTotal) * 100) : 0,
+      errorsLeadingToShotHome: state.stats.home.errorsLeadingToShot, errorsLeadingToShotAway: state.stats.away.errorsLeadingToShot,
+      yellowsHome: state.stats.home.yellows, yellowsAway: state.stats.away.yellows,
+      redsHome: state.stats.home.reds, redsAway: state.stats.away.reds,
     },
   };
 }
@@ -89,6 +113,16 @@ export function applyMatchStateToPlayers(world: SaveGameWorld, state: MatchState
     player.seasonStats.redCards += ps.redCards;
     player.seasonStats.shots += ps.shots;
     player.seasonStats.shotsOnTarget += ps.shotsOnTarget;
+    player.seasonStats.xg = (player.seasonStats.xg ?? 0) + ps.xg;
+    player.seasonStats.passes = (player.seasonStats.passes ?? 0) + ps.passes;
+    player.seasonStats.keyPasses = (player.seasonStats.keyPasses ?? 0) + ps.keyPasses;
+    player.seasonStats.tackles = (player.seasonStats.tackles ?? 0) + ps.tackles;
+    player.seasonStats.interceptions = (player.seasonStats.interceptions ?? 0) + ps.interceptions;
+    player.seasonStats.clearances = (player.seasonStats.clearances ?? 0) + ps.clearances;
+    player.seasonStats.dribbles = (player.seasonStats.dribbles ?? 0) + ps.dribbles;
+    player.seasonStats.duelsWon = (player.seasonStats.duelsWon ?? 0) + ps.duelsWon;
+    player.seasonStats.saves = (player.seasonStats.saves ?? 0) + ps.saves;
+    player.seasonStats.distanceKm = (player.seasonStats.distanceKm ?? 0) + ps.distanceKm;
 
     const priorApps = player.seasonStats.appearances;
     player.seasonStats.averageRating =
