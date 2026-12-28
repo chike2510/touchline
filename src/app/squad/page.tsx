@@ -181,7 +181,9 @@ export default function SquadPage() {
 
       {selected && (
         <div className="lg:w-96 lg:shrink-0">
-          <PlayerProfilePanel player={selected} leagueId={league.id} onClose={() => setSelectedId(null)} />
+          <div key={selected.id} className="tl-expand-in">
+            <PlayerProfilePanel player={selected} leagueId={league.id} onClose={() => setSelectedId(null)} />
+          </div>
         </div>
       )}
     </div>

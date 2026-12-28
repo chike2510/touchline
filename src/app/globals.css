@@ -112,3 +112,33 @@ body::before {
   /* Pitch wrapper on tactics: never taller than the visible area. */
   .tl-pitch-wrap { width: min(100%, calc((100dvh - 208px) * 1.333)); }
 }
+
+/* ---- Motion system (@ale.uiux references, 2026-12-28) --------------------
+   Fast, cheap transforms only (opacity/transform), all <300ms, and the
+   reduced-motion block above collapses them to near-instant. */
+/* Page transition: scale-and-fade + slight rise between main sections. */
+@keyframes tlPageIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tl-page-in { animation: tlPageIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Tab transition: shorter slide-fade inside a page (tactics/settings). */
+@keyframes tlTabIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.tl-tab-in { animation: tlTabIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Card -> detail: sheet rises and settles, backdrop fades. */
+@keyframes tlSheetIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tl-sheet-in { animation: tlSheetIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: 50% 100%; }
+@keyframes tlBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+.tl-backdrop-in { animation: tlBackdropIn 200ms ease-out both; }
+/* Detail panel expanding from the selected card. */
+@keyframes tlExpandIn {
+  from { opacity: 0; transform: scale(0.985) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.tl-expand-in { animation: tlExpandIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }

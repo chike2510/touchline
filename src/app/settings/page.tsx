@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCw } from "lucide-react";
+import {
+  RotateCw, Gamepad2, Trophy, Palette, Volume2, Bell, Save, Info, ChevronRight, ChevronDown, Trash2, Plus,
+  type LucideIcon,
+} from "lucide-react";
 import { useGameStore } from "@/state/gameStore";
 import { useSaveList } from "@/hooks/useSaveGame";
 import { takeSnapshot, setActiveSave } from "@/engines/persistence/saveManager";
@@ -23,46 +26,73 @@ const TIPS = [
   "Exporting your save as a JSON file is the safest way to move a career between devices.",
 ];
 
-function SettingsCard({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+function SettingsCard({ title, subtitle, icon: Icon, danger, children }: {
+  title: string; subtitle?: string;
+  icon?: LucideIcon;
+  danger?: boolean; children: React.ReactNode;
+}) {
   return (
-    <div className="glass-panel flex flex-col gap-2.5 rounded-card p-4">
-      <div>
-        <p className="text-sm font-bold text-ink-100">{title}</p>
-        {subtitle && <p className="text-xs text-ink-500">{subtitle}</p>}
+    <div className={`glass-panel flex flex-col gap-2.5 rounded-card p-4 ${danger ? "border border-danger-500/40" : ""}`}>
+      <div className="flex items-center gap-2.5">
+        {Icon && (
+          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-card ${danger ? "bg-danger-500/15 text-danger-500" : "bg-accent-500/15 text-accent-400"}`}>
+            <Icon size={16} />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className={`text-sm font-bold ${danger ? "text-danger-500" : "text-ink-100"}`}>{title}</p>
+          {subtitle && <p className="text-xs text-ink-500">{subtitle}</p>}
+        </div>
       </div>
       {children}
     </div>
   );
 }
 
+/** Navigation-style row: label left, value + chevron right. */
+function ChevronRow({ label, value, onClick, danger }: { label: string; value?: string; onClick: () => void; danger?: boolean }) {
+  return (
+    <button onClick={onClick} className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-card px-1 py-2 text-left transition-colors hover:bg-navy-800 active:scale-[0.99]">
+      <span className={`text-sm ${danger ? "font-semibold text-danger-500" : "text-ink-200"}`}>{label}</span>
+      <span className="flex items-center gap-1 text-xs text-ink-500">
+        {value}
+        <ChevronRight size={15} className={danger ? "text-danger-500" : "text-ink-500"} />
+      </span>
+    </button>
+  );
+}
+
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex min-h-[40px] items-center justify-between gap-2 border-b border-navy-800/70 py-1 last:border-b-0">
       <span className="text-sm text-ink-300">{label}</span>
-      {children}
+      <span className="flex shrink-0 items-center">{children}</span>
     </div>
   );
 }
 
 function Select<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value as T)} className="rounded-card border border-navy-600 bg-navy-800 px-2 py-1 text-xs text-ink-100">
-      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
+    <span className="relative inline-flex items-center">
+      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="appearance-none rounded-card border border-navy-600 bg-navy-800 py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink-100">
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      <ChevronDown size={13} className="pointer-events-none absolute right-2 text-ink-500" />
+    </span>
   );
 }
 
 function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button onClick={() => onChange(!value)} className={`relative h-5 w-9 rounded-full transition-colors duration-150 ${value ? "bg-positive-500" : "bg-navy-600"}`}>
-      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform duration-150 ${value ? "translate-x-4" : "translate-x-0.5"}`} />
+    <button role="switch" aria-checked={value} onClick={() => onChange(!value)} className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${value ? "bg-positive-500" : "bg-navy-600"}`}>
+      <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${value ? "translate-x-5" : "translate-x-0"}`} />
     </button>
   );
 }
 
 function GameplaySection({ prefs, update }: { prefs: Preferences; update: <K extends keyof Preferences>(k: K, v: Preferences[K]) => void }) {
   return (
-    <SettingsCard title="Gameplay" subtitle="Customize the way you play.">
+    <SettingsCard icon={Gamepad2} title="Gameplay" subtitle="Customize the way you play.">
       <Row label="Game Mode"><Select value={prefs.gameMode} onChange={(v) => update("gameMode", v)} options={[{ value: "manager", label: "Manager" }, { value: "director-of-football", label: "Director of Football" }]} /></Row>
       <Row label="Difficulty"><Select value={prefs.difficulty} onChange={(v) => update("difficulty", v)} options={[{ value: "easy", label: "Easy" }, { value: "normal", label: "Normal" }, { value: "hard", label: "Hard" }, { value: "professional", label: "Professional" }]} /></Row>
       <Row label="In-Game Editor"><Toggle value={prefs.inGameEditor} onChange={(v) => update("inGameEditor", v)} /></Row>
@@ -74,7 +104,7 @@ function GameplaySection({ prefs, update }: { prefs: Preferences; update: <K ext
 
 function MatchSection({ prefs, update }: { prefs: Preferences; update: <K extends keyof Preferences>(k: K, v: Preferences[K]) => void }) {
   return (
-    <SettingsCard title="Match" subtitle="Configure match experience.">
+    <SettingsCard icon={Trophy} title="Match" subtitle="Configure match experience.">
       <Row label="Default Match Speed"><Select value={String(prefs.matchSpeedDefault) as "1" | "2" | "4"} onChange={(v) => update("matchSpeedDefault", Number(v) as 1 | 2 | 4)} options={[{ value: "1", label: "1x" }, { value: "2", label: "2x" }, { value: "4", label: "4x" }]} /></Row>
       <Row label="Highlights"><Select value={prefs.highlights} onChange={(v) => update("highlights", v)} options={[{ value: "key-highlights", label: "Key Highlights" }, { value: "extended", label: "Extended" }, { value: "full-match", label: "Full Match" }]} /></Row>
       <Row label="3D Pitch View"><Toggle value={prefs.show3dMatch} onChange={(v) => update("show3dMatch", v)} /></Row>
@@ -87,7 +117,7 @@ function MatchSection({ prefs, update }: { prefs: Preferences; update: <K extend
 
 function InterfaceSection() {
   return (
-    <SettingsCard title="Interface" subtitle="Adjust how the game looks.">
+    <SettingsCard icon={Palette} title="Interface" subtitle="Adjust how the game looks.">
       <Row label="Theme"><Select value="dark" onChange={() => {}} options={[{ value: "dark", label: "Dark" }]} /></Row>
       <Row label="Accent Colour"><span className="flex items-center gap-1.5 text-xs text-ink-400"><span className="h-3 w-3 rounded-full bg-accent-500" /> Red</span></Row>
       <p className="text-xs text-ink-500">Light theme and custom accent colours aren&apos;t built yet — Dark/Red is the only option right now.</p>
@@ -97,7 +127,7 @@ function InterfaceSection() {
 
 function AudioSection() {
   return (
-    <SettingsCard title="Audio" subtitle="Configure all audio settings.">
+    <SettingsCard icon={Volume2} title="Audio" subtitle="Configure all audio settings.">
       <p className="text-xs text-ink-500">Touchline doesn&apos;t have an audio system yet (no music, commentary voice, or sound effects) — volume controls will appear here once that&apos;s built.</p>
     </SettingsCard>
   );
@@ -105,7 +135,7 @@ function AudioSection() {
 
 function NotificationsSection({ prefs, update }: { prefs: Preferences; update: <K extends keyof Preferences>(k: K, v: Preferences[K]) => void }) {
   return (
-    <SettingsCard title="Notifications" subtitle="Choose what you want to be notified about.">
+    <SettingsCard icon={Bell} title="Notifications" subtitle="Choose what you want to be notified about.">
       <Row label="Inbox Messages"><Toggle value={prefs.notifyInbox} onChange={(v) => update("notifyInbox", v)} /></Row>
       <Row label="Transfers"><Toggle value={prefs.notifyTransfers} onChange={(v) => update("notifyTransfers", v)} /></Row>
       <Row label="Injuries"><Toggle value={prefs.notifyInjuries} onChange={(v) => update("notifyInjuries", v)} /></Row>
@@ -204,7 +234,7 @@ export default function SettingsPage() {
   }
 
   const saveLoadSection = (
-    <SettingsCard title="Save & Load" subtitle="Manage your saves.">
+    <SettingsCard icon={Save} title="Save & Load" subtitle="Manage your saves.">
       <Row label="Current Save"><span className="text-xs text-positive-500">{meta?.name ?? "None"}</span></Row>
       <div className="flex flex-wrap gap-1.5">
         <button onClick={handleManualSave} disabled={!meta} className="rounded-card bg-accent-500 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40">Save Now</button>
@@ -219,7 +249,7 @@ export default function SettingsPage() {
   );
 
   const aboutSection = (
-    <SettingsCard title="About">
+    <SettingsCard icon={Info} title="About">
       <p className="text-sm font-semibold text-ink-100">Touchline</p>
       <p className="text-xs text-ink-500">Version 0.1.0 — offline football manager, made with passion for the beautiful game.</p>
     </SettingsCard>
@@ -242,6 +272,7 @@ export default function SettingsPage() {
         ))}
       </div>
 
+      <div key={tab} className="tl-tab-in flex flex-col gap-3 land:gap-2">
       {tab === "Overview" && (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 land:grid-cols-3 land:gap-2">
           <GameplaySection prefs={prefs} update={update} />
@@ -261,7 +292,7 @@ export default function SettingsPage() {
       {tab === "Save & Load" && (
         <div className="flex flex-col gap-3">
           {saveLoadSection}
-          <SettingsCard title="Backup snapshots" subtitle={`${snapshots.length} kept for this save (newest 5)`}>
+          <SettingsCard icon={Save} title="Backup snapshots" subtitle={`${snapshots.length} kept for this save (newest 5)`}>
             <div className="flex flex-col gap-2">
               {snapshots.map((s) => (
                 <div key={s.snapshotKey} className="flex items-center justify-between gap-2 rounded-card border border-navy-600 bg-navy-800 px-3 py-2">
@@ -272,7 +303,7 @@ export default function SettingsPage() {
               {snapshots.length === 0 && <p className="text-sm text-ink-500">No snapshots yet.</p>}
             </div>
           </SettingsCard>
-          <SettingsCard title="Your saves" subtitle={loading ? "Loading…" : `${saves.length} save(s)`}>
+          <SettingsCard icon={Save} title="Your saves" subtitle={loading ? "Loading…" : `${saves.length} save(s)`}>
             <div className="flex flex-col gap-2">
               {saves.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-2 rounded-card border border-navy-600 bg-navy-800 px-3 py-2">
@@ -289,9 +320,9 @@ export default function SettingsPage() {
               {saves.length === 0 && !loading && <p className="text-sm text-ink-500">No saves yet.</p>}
             </div>
           </SettingsCard>
-          <SettingsCard title="New career">
+          <SettingsCard icon={Plus} title="New career">
             <p className="text-sm text-ink-500">Start a fresh save. Your current save stays on disk untouched.</p>
-            <button onClick={() => router.push("/new-game")} className="w-fit rounded-card border border-navy-500 bg-navy-800 px-3 py-1.5 text-sm text-ink-100">Start new career</button>
+            <ChevronRow label="Start new career" onClick={() => router.push("/new-game")} />
           </SettingsCard>
         </div>
       )}
@@ -299,15 +330,17 @@ export default function SettingsPage() {
       {tab === "About" && (
         <div className="flex flex-col gap-3">
           {aboutSection}
-          <SettingsCard title="Install app" subtitle="Best experience on mobile">
+          <SettingsCard icon={Info} title="Install app" subtitle="Best experience on mobile">
             <p className="text-sm text-ink-500">Installing to your home screen launches Touchline full-screen with no browser bar.</p>
             <InstallPrompt />
           </SettingsCard>
-          <SettingsCard title="Credits">
+          <SettingsCard icon={Info} title="Credits">
             <p className="text-sm text-ink-500">Built solo, patch by patch.</p>
           </SettingsCard>
         </div>
       )}
+
+      </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {tab === "Overview" && (
@@ -326,9 +359,9 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <SettingsCard title="Reset Game">
-        <p className="text-sm text-danger-500">Reset your game data. This action cannot be undone.</p>
-        <button onClick={handleResetGame} className="w-fit rounded-card border border-danger-500 px-3 py-1.5 text-sm text-danger-500">Reset All Data</button>
+      {/* Destructive actions live last, in red — settings rule. */}
+      <SettingsCard icon={Trash2} title="Danger Zone" subtitle="Irreversible actions" danger>
+        <ChevronRow label="Reset All Data" value="Deletes every save" danger onClick={handleResetGame} />
       </SettingsCard>
     </div>
   );

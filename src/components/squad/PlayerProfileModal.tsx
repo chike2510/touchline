@@ -14,10 +14,10 @@ export function PlayerProfileModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="tl-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 land:items-center"
       onClick={closePlayerProfile}
     >
-      <div className="max-h-[85vh] w-full max-w-md overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div data-testid="player-profile-sheet" className="tl-sheet-in max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-card land:max-h-[92dvh]" onClick={(e) => e.stopPropagation()}>
         <PlayerProfilePanel player={player} leagueId={playerLeagueId} onClose={closePlayerProfile} />
       </div>
     </div>

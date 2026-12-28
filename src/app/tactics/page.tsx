@@ -320,6 +320,7 @@ export default function TacticsPage() {
         ))}
       </div>
 
+      <div key={topTab} className="tl-tab-in">
       {topTab === "Overview" && (
         <div className="flex flex-col gap-4 land:gap-3">
           {/* Team play styles — the identity picker. Selecting one rewires
@@ -784,6 +785,7 @@ export default function TacticsPage() {
         </Card>
       )}
 
+      </div>
       {creatingTactic && (
         <CreateTacticModal currentFormation={tactic.inPossession.formation} onConfirm={handleCreateTactic} onClose={() => setCreatingTactic(false)} />
       )}
