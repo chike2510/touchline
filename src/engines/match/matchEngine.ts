@@ -23,7 +23,8 @@ import type { MatchEvent, MatchState, PlayerMatchState, TeamMatchSetup } from ".
 import { getWeatherModifiers } from "./weather";
 import { resolveCorner, resolveFreeKick, resolvePenalty, refereeAwardsPenalty } from "./setPieces";
 import { positionFitMultiplier } from "@/engines/tactics/tacticsEngine";
-import { instructionModifiers, roleSuitability, SHOUTS, type ShoutId } from "@/engines/tactics/effectiveness";
+import { instructionModifiers, shapeSuitability, SHOUTS, type ShoutId } from "@/engines/tactics/effectiveness";
+import type { PhaseShape } from "@/domain/types";
 
 function mulberry32(seed: number) {
   return function () {
@@ -60,9 +61,10 @@ export function computeTeamStrength(
   // (where a player actually stands when this team has the ball); defense is
   // computed off the out-of-possession shape — this is what makes the dual
   // formation system actually matter, not just look different on the pitch.
-  const inSlots = setup.tactic.inPossession.slotAssignments;
-  const outSlots = setup.tactic.outOfPossession.slotAssignments;
-  const weightedAvg = (selector: (p: Player) => number, positions: PositionCode[], slotMap: Record<string, PositionCode>) => {
+  const inShape = setup.tactic.inPossession;
+  const outShape = setup.tactic.outOfPossession;
+  const weightedAvg = (selector: (p: Player) => number, positions: PositionCode[], shape: PhaseShape) => {
+    const slotMap = shape.slotAssignments;
     const relevant = onPitch.filter((p) => {
       const slot = slotMap[p.id];
       return slot ? positions.includes(slot) : positions.includes(p.positions[0]!);
@@ -72,7 +74,10 @@ export function computeTeamStrength(
       const slot = slotMap[p.id];
       const fit = slot ? positionFitMultiplier(p, slot) : 1;
       const role = setup.tactic.playerRoles[p.id];
-      const suitability = slot ? 0.8 + roleSuitability(p, slot, role?.roleCode) / 250 : 1; // 0.8-1.2
+      // shapeSuitability includes manually dragged positions: a player
+      // dragged far from his zone contributes less here, a tuned spot a
+      // touch more.
+      const suitability = slot ? 0.8 + shapeSuitability(p, shape, role?.roleCode) / 250 : 1; // 0.8-1.2
       const dutyBoost = role?.duty === "attack" ? 1.06 : role?.duty === "defend" ? 0.97 : 1;
       const fatigueMultiplier = clamp(1 - p.fatigue / 160, 0.55, 1);
       const moraleMultiplier = clamp(0.75 + p.morale / 200, 0.75, 1.15);
@@ -86,16 +91,16 @@ export function computeTeamStrength(
   const midPositions: PositionCode[] = ["CDM", "CM", "CAM", "LM", "RM"];
   const defPositions: PositionCode[] = ["CB", "LB", "RB", "LWB", "RWB"];
 
-  const attack = weightedAvg((p) => (p.attributes.technical.finishing + p.attributes.technical.dribbling + p.attributes.mental.anticipation) / 3, attackPositions, inSlots);
-  const midfield = weightedAvg((p) => (p.attributes.technical.passing + p.attributes.mental.vision + p.attributes.mental.decisions) / 3, midPositions, inSlots);
-  const defense = weightedAvg((p) => (p.attributes.technical.tackling + p.attributes.technical.marking + p.attributes.mental.positioning) / 3, defPositions, outSlots);
-  const possessionSkill = weightedAvg((p) => (p.attributes.technical.passing + p.attributes.technical.firstTouch + p.attributes.mental.decisions) / 3, midPositions, inSlots);
+  const attack = weightedAvg((p) => (p.attributes.technical.finishing + p.attributes.technical.dribbling + p.attributes.mental.anticipation) / 3, attackPositions, inShape);
+  const midfield = weightedAvg((p) => (p.attributes.technical.passing + p.attributes.mental.vision + p.attributes.mental.decisions) / 3, midPositions, inShape);
+  const defense = weightedAvg((p) => (p.attributes.technical.tackling + p.attributes.technical.marking + p.attributes.mental.positioning) / 3, defPositions, outShape);
+  const possessionSkill = weightedAvg((p) => (p.attributes.technical.passing + p.attributes.technical.firstTouch + p.attributes.mental.decisions) / 3, midPositions, inShape);
 
   const gk = onPitch.find((p) => p.positions[0] === "GK");
   const goalkeeping = gk ? (gk.attributes.goalkeeping.shotStopping + gk.attributes.goalkeeping.reflexes + gk.attributes.goalkeeping.aerialCommand) / 3 : 8;
 
-  const setPieceThreat = weightedAvg((p) => (p.attributes.technical.setPieceDelivery + p.attributes.technical.heading) / 2, [...attackPositions, ...defPositions], inSlots);
-  const discipline = 20 - weightedAvg((p) => p.attributes.mental.aggression, defPositions, outSlots);
+  const setPieceThreat = weightedAvg((p) => (p.attributes.technical.setPieceDelivery + p.attributes.technical.heading) / 2, [...attackPositions, ...defPositions], inShape);
+  const discipline = 20 - weightedAvg((p) => p.attributes.mental.aggression, defPositions, outShape);
 
   const chemistryMultiplier = 0.85 + chemistry / 400; // 0.85-1.1
   const tacticMultiplier = 0.85 + squadTacticFamiliarity / 400;
@@ -243,7 +248,7 @@ export function simulateOneMinute(
       // spread naturally instead of sitting flat at 6.0 until a goal.
       const teamHasBall = (setup.clubId === state.home.clubId) === homeHasBall;
       const slot = setup.tactic.inPossession.slotAssignments[id] ?? player.positions[0]!;
-      const suitability = roleSuitability(player, slot, setup.tactic.playerRoles[id]?.roleCode);
+      const suitability = shapeSuitability(player, setup.tactic.inPossession, setup.tactic.playerRoles[id]?.roleCode);
       let drift = (suitability - 55) / 4000; // good role fit slowly rises
       drift += teamHasBall ? 0.006 : -0.004;
       if (chanceCreated && teamHasBall) drift += 0.012;

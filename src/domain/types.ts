@@ -535,6 +535,14 @@ export interface PlayerRoleAssignment {
 export interface PhaseShape {
   formation: string; // "3-2-5", "4-4-2", etc.
   slotAssignments: Record<ID, PositionCode>; // playerId -> slot in this phase
+  // Manually dragged positions, keyed by SLOT INDEX (0-10, same order as
+  // FORMATION_SLOTS / FORMATION_COORDS) so the custom shape belongs to the
+  // team — whoever fills the slot stands there. Coordinates are 0-100:
+  // x = width (0 left touchline, 100 right), y = depth (0 own goal,
+  // 100 opposition goal). Optional/additive: absent on older saves and on
+  // AI tactics, which simply use the formation's default coordinates.
+  // Cleared whenever the formation changes (see reshapeTactic).
+  customPositions?: Record<number, { x: number; y: number }>;
 }
 
 export type TempoLevel = "slow" | "normal" | "fast";

@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import type { MatchEvent, TeamMatchSetup } from "@/engines/match/matchTypes";
 import type { ID, Player } from "@/domain/types";
-import { coordsForFormation } from "@/engines/tactics/positionCoords";
+import { resolveShapeCoords } from "@/engines/tactics/positionCoords";
 
 // FM-style flat 2D match view (replaces the old tilted "3D" stage, which
 // read as fake): top-down pitch at real proportions (105x68), mow stripes,
@@ -39,7 +39,9 @@ function teamDots(
   ball: { x: number; y: number }
 ): Dot[] {
   const shape = hasBall ? setup.tactic.inPossession : setup.tactic.outOfPossession;
-  const coords = coordsForFormation(shape.formation);
+  // Resolved coords include manually dragged custom positions, so the
+  // shape the manager drew on the Formation tab is the shape on matchday.
+  const coords = resolveShapeCoords(shape);
   // In possession the shape stretches up the pitch; out of possession it
   // stays compact and anchored toward its own goal.
   const stretch = hasBall ? 0.94 : 0.76;

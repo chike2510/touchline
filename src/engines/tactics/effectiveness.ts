@@ -10,8 +10,13 @@
 // turns every team instruction into numeric modifiers the match engine
 // actually consumes — no decorative toggles.
 // ============================================================================
-import type { ID, Player, PositionCode, RoleCode, TacticSetup } from "@/domain/types";
+import type { ID, PhaseShape, Player, PositionCode, RoleCode, TacticSetup } from "@/domain/types";
 import { positionFitMultiplier } from "./tacticsEngine";
+import { FORMATION_SLOTS } from "./aiTactics";
+import {
+  coordsForFormation, customPositionCount, resolveShapeCoords, shapeMetrics,
+  slotIndexForPlayer, type PitchCoord,
+} from "./positionCoords";
 
 function clamp(n: number, min = 0, max = 100): number {
   return Math.max(min, Math.min(max, n));
@@ -49,13 +54,47 @@ const ROLE_PROFILE: Record<string, (p: Player) => number> = {
   CF: (p) => (p.attributes.technical.finishing + p.attributes.technical.dribbling + p.attributes.physical.strength) / 3,
 };
 
+/**
+ * Multiplier for a manually dragged position vs the slot's default spot.
+ * A small, sensible tweak (winger tucked in, fullback pushed on) is a
+ * marginal gain — the manager has tuned the shape to the player. Dragging
+ * someone far from his natural zone costs suitability, bounded so a wild
+ * shape hurts without being an instant death sentence:
+ *   0 units -> 1.00 · 8 -> 1.02 (peak) · 20 -> ~0.95 · 40 -> ~0.83 · 60+ -> 0.70 floor
+ */
+export function displacementFactor(defaultCoord: PitchCoord, customCoord?: PitchCoord | null): number {
+  if (!customCoord) return 1;
+  const d = Math.hypot(customCoord.x - defaultCoord.x, customCoord.y - defaultCoord.y);
+  if (d <= 8) return 1 + d * 0.0025;
+  return Math.max(0.7, 1.02 - (d - 8) * 0.006);
+}
+
 /** 0-100: how well this player suits the assigned slot + role. */
-export function roleSuitability(player: Player, slot: PositionCode, roleCode?: RoleCode): number {
+export function roleSuitability(
+  player: Player, slot: PositionCode, roleCode?: RoleCode, displacement = 1
+): number {
   const profile = roleCode ? ROLE_PROFILE[roleCode] : undefined;
   const attrScore = profile ? profile(player) : player.currentAbility / 10; // ~1-20
   const fit = positionFitMultiplier(player, slot); // 0.4-1
   const sharpness = 0.85 + player.sharpness / 100 * 0.15;
-  return clamp((attrScore / 20) * 100 * fit * sharpness);
+  return clamp((attrScore / 20) * 100 * fit * sharpness * displacement);
+}
+
+/**
+ * Suitability of a player within a phase shape, including the effect of
+ * any manually dragged position for his slot. This is the version the
+ * tactics board, effectiveness pillars and match engine all consume.
+ */
+export function shapeSuitability(
+  player: Player, shape: PhaseShape, roleCode?: RoleCode
+): number {
+  const slots = FORMATION_SLOTS[shape.formation] ?? FORMATION_SLOTS["4-3-3"]!;
+  const slot = shape.slotAssignments[player.id] ?? player.positions[0]!;
+  const idx = slotIndexForPlayer(slots, shape.slotAssignments, player.id);
+  const defaults = coordsForFormation(shape.formation);
+  const resolved = resolveShapeCoords(shape);
+  const displacement = idx >= 0 ? displacementFactor(defaults[idx]!, resolved[idx]) : 1;
+  return roleSuitability(player, slot, roleCode, displacement);
 }
 
 export function suitabilityLabel(score: number): { label: string; tone: "great" | "good" | "ok" | "poor" } {
@@ -96,6 +135,10 @@ export function tacticalComplexity(t: TacticSetup): number {
   // Attack duties everywhere = more moving parts.
   const attackDuties = Object.values(t.playerRoles).filter((r) => r.duty === "attack").length;
   points += Math.max(0, attackDuties - 3) * 2;
+  // Manually dragged positions are extra shape to drill: +1 complexity per
+  // customised slot across both phases, capped so a fully bespoke shape
+  // costs familiarity speed without dominating the instruction settings.
+  points += Math.min(8, customPositionCount(t.inPossession) + customPositionCount(t.outOfPossession));
   return clamp(points);
 }
 
@@ -120,8 +163,7 @@ export function computeTacticalEffectiveness(
     return { ability: 0, nextMatchInfo: 0, buyIn: 0, understanding: 0, overall: 0, complexity };
   }
   const ability = xi.reduce((acc, p) => {
-    const slot = tactic.inPossession.slotAssignments[p.id] ?? p.positions[0]!;
-    return acc + roleSuitability(p, slot, tactic.playerRoles[p.id]?.roleCode);
+    return acc + shapeSuitability(p, tactic.inPossession, tactic.playerRoles[p.id]?.roleCode);
   }, 0) / xi.length;
 
   // Data-analysis facility (1-20) + scouting volume → how prepared they are.
@@ -217,6 +259,41 @@ export function instructionModifiers(t: TacticSetup): InstructionModifiers {
   if (t.transition.counterAttackSpeed === "hold-shape") { m.chanceRate *= 0.9; m.suppressOpponent *= 0.94; m.possession *= 1.03; }
   if (t.transition.transitionDirectness === "long" || t.transition.transitionDirectness === "direct") m.chanceRate *= 1.05;
   if (t.transition.transitionDirectness === "short") m.possession *= 1.03;
+
+  // Manually dragged shape: the actual width/depth of the custom positions
+  // vs the formation defaults nudges the same levers the width/line
+  // instructions pull, bounded to a few percent so dragging is a tuning
+  // tool, not a cheat code. No custom positions -> exactly no effect.
+  const inDefault = shapeMetrics(coordsForFormation(t.inPossession.formation));
+  const inCustom = shapeMetrics(resolveShapeCoords(t.inPossession));
+  const widthDelta = Math.max(-1, Math.min(1, (inCustom.width - inDefault.width) / 12)); // -1..1
+  const depthDelta = Math.max(-1, Math.min(1, (inCustom.depth - inDefault.depth) / 14));
+  if (widthDelta !== 0) {
+    m.chanceRate *= 1 + widthDelta * 0.03;      // wider stretches, narrower congests
+    m.setPieceRate *= 1 + widthDelta * 0.08;    // wide shape = more crossing situations
+    m.possession *= 1 - widthDelta * 0.015;     // narrow shape keeps it tighter
+    m.chanceQuality *= 1 - widthDelta * 0.015;  // narrow overloads create cleaner looks
+  }
+  if (depthDelta !== 0) {
+    m.chanceRate *= 1 + depthDelta * 0.03;      // block pushed up = more territory/chances
+    m.suppressOpponent *= 1 - depthDelta * 0.03; // higher block squeezes them…
+    m.opponentQuality *= 1 + depthDelta * 0.05;  // …but space behind is punished
+    m.fatigueRate *= 1 + depthDelta * 0.02;
+  }
+  // Out-of-possession custom shape: a narrower/deeper block is harder to
+  // play through; a stretched one leaves gaps.
+  const outDefault = shapeMetrics(coordsForFormation(t.outOfPossession.formation));
+  const outCustom = shapeMetrics(resolveShapeCoords(t.outOfPossession));
+  const outWidthDelta = Math.max(-1, Math.min(1, (outCustom.width - outDefault.width) / 12));
+  const outDepthDelta = Math.max(-1, Math.min(1, (outCustom.depth - outDefault.depth) / 14));
+  if (outWidthDelta !== 0) {
+    m.suppressOpponent *= 1 + outWidthDelta * 0.03;
+    m.opponentQuality *= 1 + outWidthDelta * 0.03;
+  }
+  if (outDepthDelta !== 0) {
+    m.suppressOpponent *= 1 - outDepthDelta * 0.025;
+    m.opponentQuality *= 1 + outDepthDelta * 0.04;
+  }
 
   return m;
 }

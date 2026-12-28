@@ -5,7 +5,9 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { FormationPitch, caToOverall } from "@/components/tactics/FormationPitch";
 import { LeveledSlider } from "@/components/tactics/LeveledSlider";
 import { Info, Star, X } from "lucide-react";
-import { coordsForFormation } from "@/engines/tactics/positionCoords";
+import {
+  hasCustomPositions, orderAssignments, resolveShapeCoords, type PitchCoord,
+} from "@/engines/tactics/positionCoords";
 import {
   FORMATION_SLOTS, FORMATION_CATEGORY, buildTacticFromStyle, pickAutoLineup,
   remapOutOfPossessionFormation, reshapeTactic,
@@ -18,7 +20,7 @@ import type {
 } from "@/domain/types";
 import {
   computeTacticalEffectiveness, describeModifiers, instructionModifiers,
-  roleSuitability, suitabilityLabel,
+  shapeSuitability, suitabilityLabel,
 } from "@/engines/tactics/effectiveness";
 
 const FORMATIONS = Object.keys(FORMATION_SLOTS);
@@ -26,15 +28,6 @@ const MENTALITIES: TacticSetup["mentality"][] = ["very-defensive", "defensive", 
 const TOP_TABS = ["Overview", "Formation", "Instructions", "Player", "Set Pieces", "Penalties", "Captains", "Match Plans"] as const;
 type TopTab = (typeof TOP_TABS)[number];
 const DUTY_ABBR: Record<RoleDuty, string> = { defend: "De", support: "Su", attack: "At", automatic: "Au" };
-
-function orderAssignments(slots: PositionCode[], slotAssignments: Record<ID, PositionCode>): (string | null)[] {
-  const remaining = new Map(Object.entries(slotAssignments));
-  return slots.map((slotPos) => {
-    const match = [...remaining.entries()].find(([, s]) => s === slotPos);
-    if (match) { remaining.delete(match[0]); return match[0]; }
-    return null;
-  });
-}
 
 // Plain-English bullet summaries for the left-column cards. These read off
 // the same authentic discrete fields the sliders on the right edit — there's
@@ -111,7 +104,7 @@ export default function TacticsPage() {
   const tactic = world?.activeTactic;
 
   const inSlots = tactic ? FORMATION_SLOTS[tactic.inPossession.formation] ?? FORMATION_SLOTS["4-3-3"]! : [];
-  const inCoords = tactic ? coordsForFormation(tactic.inPossession.formation) : [];
+  const inCoords = tactic ? resolveShapeCoords(tactic.inPossession) : [];
   const inAssignments = useMemo(
     () => (tactic ? orderAssignments(inSlots, tactic.inPossession.slotAssignments) : []),
     [tactic, inSlots]
@@ -127,17 +120,25 @@ export default function TacticsPage() {
   );
 
   const outSlots = tactic ? FORMATION_SLOTS[tactic.outOfPossession.formation] ?? FORMATION_SLOTS["4-3-3"]! : [];
-  const outCoords = tactic ? coordsForFormation(tactic.outOfPossession.formation) : [];
+  const outCoords = tactic ? resolveShapeCoords(tactic.outOfPossession) : [];
   const outAssignments = useMemo(
     () => (tactic ? orderAssignments(outSlots, tactic.outOfPossession.slotAssignments) : []),
     [tactic, outSlots]
   );
 
-  const suitability = inAssignments.map((id, i) => {
+  const suitability = inAssignments.map((id) => {
     if (!id || !world || !tactic) return undefined;
     const pl = world.players[id];
-    return pl ? roleSuitability(pl, inSlots[i]!, tactic.playerRoles[id]?.roleCode) : undefined;
+    return pl ? shapeSuitability(pl, tactic.inPossession, tactic.playerRoles[id]?.roleCode) : undefined;
   });
+  const outSuitability = outAssignments.map((id) => {
+    if (!id || !world || !tactic) return undefined;
+    const pl = world.players[id];
+    return pl ? shapeSuitability(pl, tactic.outOfPossession, tactic.playerRoles[id]?.roleCode) : undefined;
+  });
+  const inCustom = tactic ? hasCustomPositions(tactic.inPossession) : false;
+  const outCustom = tactic ? hasCustomPositions(tactic.outOfPossession) : false;
+  const pitchCustom = pitchPhase === "in" ? inCustom : outCustom;
   const assignedIds = new Set(inAssignments.filter((a): a is string => !!a));
   const bench = (club?.squadIds ?? []).filter((id) => !assignedIds.has(id));
   const startingXI = inAssignments.filter((a): a is string => !!a);
@@ -197,7 +198,37 @@ export default function TacticsPage() {
 
   function handleOutOfPossessionFormationChange(formation: string) {
     const newOutSlots = remapOutOfPossessionFormation(startingXI, tactic!.inPossession.formation, formation);
-    updateTactic({ outOfPossession: { ...tactic!.outOfPossession, formation, slotAssignments: newOutSlots } }, -2);
+    updateTactic({ outOfPossession: { ...tactic!.outOfPossession, formation, slotAssignments: newOutSlots, customPositions: undefined } }, -2);
+  }
+
+  // Manually dragged positions, per phase shape. The custom spot belongs
+  // to the slot (whoever fills it stands there); changing formation clears
+  // customs via reshapeTactic. Small familiarity cost — a bespoke shape
+  // takes drilling, and complexity rises too (see effectiveness.ts).
+  function handlePositionChange(phase: "in" | "out", slotIndex: number, coord: PitchCoord) {
+    if (phase === "in") {
+      updateTactic({
+        inPossession: {
+          ...tactic!.inPossession,
+          customPositions: { ...tactic!.inPossession.customPositions, [slotIndex]: coord },
+        },
+      }, -1);
+    } else {
+      updateTactic({
+        outOfPossession: {
+          ...tactic!.outOfPossession,
+          customPositions: { ...tactic!.outOfPossession.customPositions, [slotIndex]: coord },
+        },
+      }, -1);
+    }
+  }
+
+  function handleResetPositions(phase: "in" | "out") {
+    if (phase === "in") {
+      updateTactic({ inPossession: { ...tactic!.inPossession, customPositions: undefined } }, 0);
+    } else {
+      updateTactic({ outOfPossession: { ...tactic!.outOfPossession, customPositions: undefined } }, 0);
+    }
   }
 
   function handleInPossessionFormationChange(formation: string) {
@@ -305,7 +336,14 @@ export default function TacticsPage() {
                 <MiniBar label="Familiarity" value={tactic.familiarity} />
                 <MiniBar label="Intensity" value={intensity} tone="danger" />
               </div>
-              <p className="mt-2 text-xs text-ink-500">Fluidity: {fluidityLabel(tactic)}</p>
+              <p className="mt-2 text-xs text-ink-500">
+                Fluidity: {fluidityLabel(tactic)}
+                {(inCustom || outCustom) && (
+                  <span className="ml-2 rounded bg-accent-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent-400">
+                    Custom shape{inCustom && outCustom ? " (both phases)" : inCustom ? " (in possession)" : " (out of possession)"}
+                  </span>
+                )}
+              </p>
               <button onClick={() => setTopTab("Formation")} className="mt-3 min-h-[44px] w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2.5 text-sm font-semibold text-white shadow-glow active:scale-95">
                 Open Formation
               </button>
@@ -360,22 +398,41 @@ export default function TacticsPage() {
             <div className="h-[64dvh] land:h-[calc(100dvh-118px)] xl:h-[calc(100dvh-190px)]">
               {pitchPhase === "in" ? (
                 <FormationPitch
-                  fill
+                  fill draggable
                   coords={inCoords} slotPositions={inSlots} assignments={inAssignments}
                   players={world.players} onSlotClick={(i) => setSelectedSlot(i)} selectedSlot={selectedSlot}
                   roleLabels={roleLabels} suitability={suitability}
+                  onPositionChange={(i, c) => handlePositionChange("in", i, c)}
                 />
               ) : (
                 <FormationPitch
-                  fill
+                  fill draggable
                   coords={outCoords} slotPositions={outSlots} assignments={outAssignments}
                   players={world.players} onSlotClick={() => {}} selectedSlot={null}
+                  suitability={outSuitability}
+                  onPositionChange={(i, c) => handlePositionChange("out", i, c)}
                 />
               )}
             </div>
+            {pitchCustom && (
+              <span className="absolute left-2 top-2 z-40 rounded-card bg-accent-500/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-glow">
+                Custom shape
+              </span>
+            )}
+            {pitchCustom && (
+              <button
+                onClick={() => handleResetPositions(pitchPhase)}
+                className="absolute right-2 top-2 z-40 min-h-[36px] rounded-card bg-navy-950/85 px-3 py-1.5 text-xs font-semibold text-ink-100 ring-1 ring-navy-600 active:scale-95"
+              >
+                Reset positions
+              </button>
+            )}
+            <span className="pointer-events-none absolute bottom-2 left-2 z-40 hidden rounded-card bg-navy-950/75 px-2.5 py-1 text-[11px] text-ink-300 land:inline">
+              Drag players to customise the shape · tap to edit role
+            </span>
             <span className="mt-2 inline-flex items-center gap-1.5 rounded-card bg-navy-900 px-2.5 py-1.5 text-xs text-ink-200 land:hidden">
               <span className="h-2 w-2 rounded-full bg-accent-400" />
-              {pitchPhase === "in" ? "In possession" : "Out of possession"} · Fluidity: {fluidityLabel(tactic)}
+              {pitchPhase === "in" ? "In possession" : "Out of possession"} · Fluidity: {fluidityLabel(tactic)} · drag players to move them
               <span className="hidden text-ink-500 sm:inline">· ring = role suitability · tap a player to edit</span>
             </span>
           </div>

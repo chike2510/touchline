@@ -1,14 +1,42 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Player, PositionCode } from "@/domain/types";
-import type { PitchCoord } from "@/engines/tactics/positionCoords";
+import { clampCoord, type PitchCoord } from "@/engines/tactics/positionCoords";
 
 export function caToOverall(ca: number): number {
   return Math.max(1, Math.min(99, Math.round(ca / 1.9)));
 }
 
+// Coord (x = width 0-100, y = depth 0-100 attacking up) <-> pitch percent.
+// Phone landscape rotates the pitch horizontal (GK left, attack right, FM
+// Mobile style); portrait keeps GK at the bottom. Both mappings are linear
+// and invertible so dragging lands exactly where the finger lets go.
+function coordToPercent(c: PitchCoord, horizontal: boolean): { left: number; top: number } {
+  return horizontal
+    ? { left: 5 + c.y * 0.9, top: 6 + c.x * 0.88 }
+    : { left: 6 + c.x * 0.88, top: 8 + (100 - c.y) * 0.84 };
+}
+
+function percentToCoord(leftPct: number, topPct: number, horizontal: boolean): PitchCoord {
+  return clampCoord(horizontal
+    ? { x: (topPct - 6) / 0.88, y: (leftPct - 5) / 0.9 }
+    : { x: (leftPct - 6) / 0.88, y: 100 - (topPct - 8) / 0.84 });
+}
+
+const DRAG_THRESHOLD_PX = 7;
+
+interface DragState {
+  slotIndex: number;
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  active: boolean; // passed the threshold — a real drag, not a tap
+  coord: PitchCoord;
+}
+
 export function FormationPitch({
   coords, slotPositions, assignments, players, onSlotClick, selectedSlot, roleLabels, suitability, fill = false,
+  draggable = false, onPositionChange,
 }: {
   coords: PitchCoord[];
   slotPositions: PositionCode[];
@@ -19,10 +47,9 @@ export function FormationPitch({
   roleLabels?: (string | undefined)[];
   suitability?: (number | undefined)[]; // 0-100 per slot, ring colour
   fill?: boolean; // stretch to the parent box instead of a fixed aspect ratio (Formation tab)
+  draggable?: boolean; // drag discs to custom positions (Formation tab)
+  onPositionChange?: (slotIndex: number, coord: PitchCoord) => void;
 }) {
-  // Phone landscape: rotate the pitch horizontal (GK left, attack right,
-  // FM Mobile style) — a portrait 3/4 pitch cannot fit a 390px-tall screen
-  // at a readable size.
   const [horizontal, setHorizontal] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(orientation: landscape) and (max-height: 500px)");
@@ -31,8 +58,80 @@ export function FormationPitch({
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+
+  const pitchRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const dragRef = useRef<DragState | null>(null);
+  // Suppress the click that follows a completed drag so the editor doesn't
+  // pop open when the manager was only repositioning a player.
+  const suppressClickUntil = useRef(0);
+
+  function setDragBoth(next: DragState | null) {
+    dragRef.current = next;
+    setDrag(next);
+  }
+
+  function pointerCoord(e: React.PointerEvent): PitchCoord | null {
+    const el = pitchRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const leftPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const topPct = ((e.clientY - rect.top) / rect.height) * 100;
+    return percentToCoord(leftPct, topPct, horizontal);
+  }
+
+  function handlePointerDown(e: React.PointerEvent, slotIndex: number) {
+    if (!draggable || !assignments[slotIndex]) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setDragBoth({
+      slotIndex,
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      active: false,
+      coord: coords[slotIndex]!,
+    });
+  }
+
+  function handlePointerMove(e: React.PointerEvent) {
+    const current = dragRef.current;
+    if (!current || e.pointerId !== current.pointerId) return;
+    const dist = Math.hypot(e.clientX - current.startClientX, e.clientY - current.startClientY);
+    if (!current.active && dist < DRAG_THRESHOLD_PX) return;
+    const coord = pointerCoord(e);
+    if (!coord) return;
+    setDragBoth({ ...current, active: true, coord });
+  }
+
+  function handlePointerUp(e: React.PointerEvent) {
+    const current = dragRef.current;
+    if (!current || e.pointerId !== current.pointerId) return;
+    setDragBoth(null);
+    if (current.active) {
+      suppressClickUntil.current = Date.now() + 350;
+      const rounded = {
+        x: Math.round(current.coord.x * 10) / 10,
+        y: Math.round(current.coord.y * 10) / 10,
+      };
+      onPositionChange?.(current.slotIndex, rounded);
+    }
+  }
+
+  function handlePointerCancel(e: React.PointerEvent) {
+    const current = dragRef.current;
+    if (current && e.pointerId === current.pointerId) setDragBoth(null);
+  }
+
+  const dragging = drag?.active === true;
+
   return (
-    <div className={`glass-panel relative w-full overflow-hidden rounded-card shadow-panel ${fill ? "h-full" : ""}`} style={{ aspectRatio: fill ? undefined : horizontal ? "4 / 3" : "3 / 4", background: `repeating-linear-gradient(${horizontal ? "90deg" : "180deg"}, #0C2B1C 0 12.5%, #0A2417 12.5% 25%)` }}>
+    <div
+      ref={pitchRef}
+      data-testid="formation-pitch"
+      className={`glass-panel relative w-full overflow-hidden rounded-card shadow-panel ${fill ? "h-full" : ""} ${dragging ? "ring-2 ring-accent-400/70" : ""}`}
+      style={{ aspectRatio: fill ? undefined : horizontal ? "4 / 3" : "3 / 4", background: `repeating-linear-gradient(${horizontal ? "90deg" : "180deg"}, #0C2B1C 0 12.5%, #0A2417 12.5% 25%)` }}
+    >
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(80% 55% at 50% 0%, rgba(120,255,190,0.14), transparent 60%)" }} />
       {/* Pitch markings */}
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
@@ -58,20 +157,40 @@ export function FormationPitch({
         const playerId = assignments[i];
         const player = playerId ? players[playerId] : undefined;
         const isSelected = selectedSlot === i;
+        const isDraggingThis = dragging && drag.slotIndex === i;
+        const effective = isDraggingThis ? drag.coord : c;
+        const pos = coordToPercent(effective, horizontal);
         return (
           <button
             key={i}
-            onClick={() => onSlotClick(i)}
-            className="group absolute flex min-h-[44px] min-w-[44px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5"
-            style={horizontal
-              // Spread the width axis (x -> top) a touch: on a short landscape
-              // pitch, 3-at-the-back / 3-5-2 tokens otherwise collide.
-              ? { left: `${5 + c.y * 0.9}%`, top: `${Math.max(14, Math.min(86, 50 + (c.x - 50) * 1.12))}%` }
-              : { left: `${c.x}%`, top: `${8 + (100 - c.y) * 0.84}%` }}
+            data-slot-index={i}
+            data-player-name={player?.lastName ?? ""}
+            onClick={() => {
+              if (Date.now() < suppressClickUntil.current) return;
+              onSlotClick(i);
+            }}
+            onPointerDown={(e) => handlePointerDown(e, i)}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            className={`group absolute flex min-h-[44px] min-w-[44px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 ${draggable && player ? "cursor-grab active:cursor-grabbing" : ""}`}
+            style={{
+              left: `${pos.left}%`,
+              top: `${pos.top}%`,
+              zIndex: isDraggingThis ? 30 : isSelected ? 20 : 10,
+              // While dragging, the disc must track the finger 1:1 — no
+              // transition, and touch-action none so the page doesn't
+              // scroll/zoom away mid-drag on a phone.
+              touchAction: draggable ? "none" : undefined,
+              userSelect: draggable ? "none" : undefined,
+              WebkitUserSelect: draggable ? "none" : undefined,
+            }}
           >
             <div
               title={player && suitability?.[i] !== undefined ? `Role suitability ${Math.round(suitability[i]!)}/100` : undefined}
-              className={`flex h-11 w-11 items-center land:h-8 land:w-8 land:text-[11px] justify-center rounded-full text-sm font-bold text-navy-950 shadow-glow transition-transform duration-150 group-hover:scale-110 group-active:scale-95 ${
+              className={`flex h-11 w-11 items-center land:h-8 land:w-8 land:text-[11px] justify-center rounded-full text-sm font-bold text-navy-950 shadow-glow ${
+                isDraggingThis ? "scale-125 ring-2 ring-white" : "transition-transform duration-150 group-hover:scale-110 group-active:scale-95"
+              } ${
                 isSelected ? "ring-2 ring-pulse-400 ring-offset-2 ring-offset-transparent" : ""
               } ${player ? "bg-gradient-to-br from-white via-accent-400 to-accent-600" : "border-2 border-dashed border-ink-500 bg-navy-800 text-ink-500"}`}
               style={player && suitability?.[i] !== undefined ? { boxShadow: `0 0 0 2px ${suitability[i]! >= 70 ? "#2FE38A" : suitability[i]! >= 55 ? "#F5C445" : "#FF5A6E"}, 0 6px 16px rgba(0,0,0,0.5)` } : undefined}

@@ -238,8 +238,10 @@ export function reshapeTactic(tactic: TacticSetup, inFormation: string, starting
   }
   return {
     ...tactic,
-    inPossession: { ...tactic.inPossession, formation: inFormation, slotAssignments: inPossessionSlots },
-    outOfPossession: { ...tactic.outOfPossession, formation: outFormation, slotAssignments: outOfPossessionSlots },
+    // A new formation starts from its default shape — manually dragged
+    // positions belong to the old formation's slots and are cleared.
+    inPossession: { ...tactic.inPossession, formation: inFormation, slotAssignments: inPossessionSlots, customPositions: undefined },
+    outOfPossession: { ...tactic.outOfPossession, formation: outFormation, slotAssignments: outOfPossessionSlots, customPositions: undefined },
     playerRoles,
     familiarity: Math.max(0, tactic.familiarity - 30),
   };
