@@ -10,6 +10,7 @@ type Col = {
 };
 
 const COLS: Col[] = [
+  { key: "minutes", label: "Min", title: "Minutes played", value: (p) => p.minutesPlayed },
   { key: "rating", label: "Rtg", title: "Rating", value: (p) => p.rating, format: (p) => p.rating.toFixed(1) },
   { key: "goals", label: "G", title: "Goals", value: (p) => p.goals },
   { key: "assists", label: "A", title: "Assists", value: (p) => p.assists },
@@ -31,21 +32,27 @@ const COLS: Col[] = [
 ];
 
 export function PlayerStatsTable({
-  state, players, homeName, awayName,
+  state, players, homeName, awayName, motmPlayerId, defaultSide = "home",
 }: {
   state: MatchState;
   players: Record<string, Player>;
   homeName: string;
   awayName: string;
+  motmPlayerId?: string | null;
+  defaultSide?: "home" | "away";
 }) {
-  const [side, setSide] = useState<"home" | "away">("home");
+  const [side, setSide] = useState<"home" | "away">(defaultSide);
   const [sortKey, setSortKey] = useState("rating");
+  const [sortAsc, setSortAsc] = useState(false);
   const setup = side === "home" ? state.home : state.away;
-  const sortCol = COLS.find((c) => c.key === sortKey) ?? COLS[0]!;
-  const rows = setup.startingXI
-    .map((id) => ({ id, player: players[id], ps: state.playerStates[id] }))
-    .filter((r) => r.player && r.ps && (r.ps!.minutesPlayed > 0 || r.ps!.onPitch))
-    .sort((x, y) => sortCol.value(y.ps!) - sortCol.value(x.ps!));
+  const sortCol = COLS.find((c) => c.key === sortKey) ?? COLS[1]!;
+  // Everyone who got on the pitch for this club — starters, subs who came
+  // on, and players subbed off (startingXI alone loses the last group).
+  const rows = Object.values(state.playerStates)
+    .filter((ps) => ps.clubId === setup.clubId && (ps.minutesPlayed > 0 || ps.onPitch))
+    .map((ps) => ({ id: ps.playerId, player: players[ps.playerId], ps }))
+    .filter((r) => r.player)
+    .sort((x, y) => (sortAsc ? 1 : -1) * (sortCol.value(x.ps) - sortCol.value(y.ps)));
 
   return (
     <div data-testid="player-stats">
@@ -62,37 +69,42 @@ export function PlayerStatsTable({
         <span className="ml-auto text-[10px] text-ink-500">Tap a column to sort</span>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-[11px] land:text-[10.5px]">
+        <table className="tl-player-stats w-full min-w-[680px] border-collapse text-[11px] land:text-[10.5px]">
           <thead>
             <tr className="border-b border-navy-700 text-ink-500">
-              <th className="sticky left-0 bg-navy-950 px-2 py-1.5 text-left font-semibold">Player</th>
+              <th className="sticky left-0 z-10 bg-navy-950 px-2 py-1.5 text-left font-semibold">Player</th>
+              <th className="px-1.5 py-1.5 text-left font-semibold" title="Position">Pos</th>
               {COLS.map((c) => (
                 <th key={c.key} className="px-1.5 py-1.5 text-right">
                   <button
                     title={c.title}
-                    onClick={() => setSortKey(c.key)}
+                    onClick={() => { if (sortKey === c.key) setSortAsc((v) => !v); else { setSortKey(c.key); setSortAsc(false); } }}
                     className={`font-semibold ${sortKey === c.key ? "text-accent-400" : "text-ink-500"}`}
                   >
-                    {c.label}{sortKey === c.key ? " ▾" : ""}
+                    {c.label}{sortKey === c.key ? (sortAsc ? " ▴" : " ▾") : ""}
                   </button>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ id, player, ps }) => (
-              <tr key={id} className="border-b border-navy-800/60">
-                <td className="sticky left-0 max-w-[130px] truncate bg-navy-950 px-2 py-1.5 text-ink-200">
-                  <span className="mr-1 text-[9px] font-bold text-ink-500">{ps!.positionCode}</span>
+            {rows.map(({ id, player, ps }) => {
+              const isMotm = !!motmPlayerId && id === motmPlayerId;
+              return (
+              <tr key={id} className={`border-b border-navy-800/60 ${isMotm ? "bg-pulse-500/10" : ""}`}>
+                <td className={`sticky left-0 z-10 max-w-[150px] truncate px-2 py-1.5 ${isMotm ? "bg-[#1B1430] font-semibold text-ink-100" : "bg-navy-950 text-ink-200"}`}>
+                  {isMotm && <span className="mr-1 rounded bg-pulse-500/25 px-1 py-px text-[8.5px] font-bold text-pulse-400">MOTM</span>}
                   {player!.lastName}
                 </td>
+                <td className="whitespace-nowrap px-1.5 py-1.5 text-left text-[10px] font-bold text-ink-500">{ps.positionCode}</td>
                 {COLS.map((c) => (
-                  <td key={c.key} className={`px-1.5 py-1.5 text-right font-data ${sortKey === c.key ? "font-bold text-ink-100" : "text-ink-300"}`}>
-                    {c.format ? c.format(ps!) : Math.round(c.value(ps!))}
+                  <td key={c.key} className={`whitespace-nowrap px-1.5 py-1.5 text-right font-data ${c.key === "rating" ? (ps.rating >= 7.5 ? "font-bold text-positive-500" : ps.rating < 5.5 ? "font-bold text-danger-500" : "font-bold text-ink-100") : sortKey === c.key ? "font-bold text-ink-100" : "text-ink-300"}`}>
+                    {c.format ? c.format(ps) : Math.round(c.value(ps))}
                   </td>
                 ))}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

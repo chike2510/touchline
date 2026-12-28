@@ -25,9 +25,9 @@ const TONE_TEXT: Record<string, string> = {
 
 function SectionCard({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="tl-card glass-panel flex flex-col gap-2.5 rounded-card p-4 land:gap-1.5">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-bold uppercase tracking-wide text-accent-400">{title}</p>
+    <div className="tl-card glass-panel flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-card p-4 land:gap-1.5">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-xs font-bold uppercase tracking-wide text-accent-400">{title}</p>
         {right}
       </div>
       {children}
@@ -126,29 +126,29 @@ export default function HomePage() {
   const opponentRank = standings.findIndex((r) => r.clubId === opponentId) + 1;
 
   return (
-    <div className="flex flex-col gap-4 py-3 pb-16 land:gap-3 land:py-1 land:pb-2">
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 land:grid-cols-3 land:gap-3">
+    <div className="flex min-w-0 flex-col gap-4 py-3 pb-16 land:gap-3 land:py-1 land:pb-2">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[repeat(3,minmax(0,1fr))] land:grid-cols-[repeat(3,minmax(0,1fr))] land:gap-3">
         {/* Column 1 */}
-        <div className="flex flex-col gap-4 land:gap-3">
+        <div className="flex min-w-0 flex-col gap-4 land:gap-3">
           <SectionCard title="Next Match" right={<ChevronRight size={15} className="text-ink-500" />}>
             {nextFixture ? (
               <>
                 <p className="text-xs text-ink-500">{league?.name ?? "Fixture"}</p>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-1 flex-col items-center gap-1">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
                     <ClubCrest clubId={club.id} abbreviation={club.abbreviation} color={club.colors.primary} size={44} />
-                    <span className="text-xs text-ink-200">{club.shortName}</span>
+                    <span className="max-w-full truncate text-center text-xs text-ink-200">{club.shortName}</span>
                     <span className="text-[10px] text-ink-500">{seasonStarted && userRank > 0 ? `${userRank}${ordinal(userRank)}` : "—"}</span>
                   </div>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold text-ink-300">VS</div>
-                  <div className="flex flex-1 flex-col items-center gap-1">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold text-ink-300">VS</div>
+                  <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
                     <ClubCrest clubId={opponent?.id} abbreviation={opponent?.abbreviation} color={opponent?.colors.primary} size={44} />
-                    <span className="text-xs text-ink-200">{opponent?.shortName ?? "TBC"}</span>
+                    <span className="max-w-full truncate text-center text-xs text-ink-200">{opponent?.shortName ?? "TBC"}</span>
                     <span className="text-[10px] text-ink-500">{seasonStarted && opponentRank > 0 ? `${opponentRank}${ordinal(opponentRank)}` : "—"}</span>
                   </div>
                 </div>
                 <p className="text-center text-xs text-ink-300">{nextFixture.kickoff.slice(0, 10)}</p>
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex min-w-0 items-start justify-between gap-2 text-[11px]">
                   <FormStrip label={`${club.shortName.toUpperCase()} FORM`} form={homeForm} />
                   <FormStrip label={`${(opponent?.shortName ?? "OPP").toUpperCase()} FORM`} form={opponentForm} align="right" />
                 </div>
@@ -162,7 +162,7 @@ export default function HomePage() {
             <div className="flex flex-col gap-2.5">
               {recentNews.map((n) => (
                 <div key={n.id} className="border-b border-navy-700 pb-2 last:border-0 last:pb-0">
-                  <p className="text-sm font-medium text-ink-100">{n.headline}</p>
+                  <p className="break-words text-sm font-medium text-ink-100">{n.headline}</p>
                   <p className="truncate text-xs text-ink-500">{n.body}</p>
                 </div>
               ))}
@@ -180,9 +180,16 @@ export default function HomePage() {
         </div>
 
         {/* Column 2 */}
-        <div className="flex flex-col gap-4 land:gap-3">
+        <div className="flex min-w-0 flex-col gap-4 land:gap-3">
           <SectionCard title="League Table" right={<button onClick={() => setShowFullTable(true)}><ChevronRight size={15} className="text-ink-500" /></button>}>
-            <table className="w-full text-xs">
+            <table className="tl-home-table w-full table-fixed text-xs land:text-[11px]">
+              <colgroup>
+                <col className="w-6" />
+                <col />
+                <col className="w-5" />
+                <col className="w-7" />
+                <col className="w-7" />
+              </colgroup>
               <thead>
                 <tr className="text-left text-ink-500">
                   <th className="pb-1 font-normal">Pos</th>
@@ -198,16 +205,16 @@ export default function HomePage() {
                   const isUser = row.clubId === club.id;
                   return (
                     <tr key={row.clubId} className={isUser ? "font-semibold text-accent-400" : "text-ink-300"}>
-                      <td className="py-1">{seasonStarted ? i + 1 : "—"}</td>
-                      <td className="py-1">
-                        <span className="flex items-center gap-1.5">
-                          <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={16} />
-                          {rowClub?.shortName ?? "?"}
+                      <td className="whitespace-nowrap py-1 font-data">{seasonStarted ? i + 1 : "—"}</td>
+                      <td className="min-w-0 py-1">
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={14} />
+                          <span className="min-w-0 truncate">{rowClub?.shortName ?? "?"}</span>
                         </span>
                       </td>
-                      <td className="py-1 text-right font-data">{row.played}</td>
-                      <td className="py-1 text-right font-data">{row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}</td>
-                      <td className="py-1 text-right font-data">{row.points}</td>
+                      <td className="whitespace-nowrap py-1 text-right font-data">{row.played}</td>
+                      <td className="whitespace-nowrap py-1 text-right font-data">{row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}</td>
+                      <td className="whitespace-nowrap py-1 text-right font-data">{row.points}</td>
                     </tr>
                   );
                 })}
@@ -220,10 +227,10 @@ export default function HomePage() {
 
           <SectionCard title="Player of the Week">
             {playerOfTheWeek ? (
-              <button onClick={() => openPlayerProfile(playerOfTheWeek.id)} className="flex items-center gap-3 text-left">
+              <button onClick={() => openPlayerProfile(playerOfTheWeek.id)} className="flex min-w-0 items-center gap-3 text-left">
                 <PlayerPhoto firstName={playerOfTheWeek.firstName} lastName={playerOfTheWeek.lastName} leagueId={league?.id ?? ""} clubId={club.id} size={56} />
                 <div>
-                  <p className="text-sm font-semibold text-ink-100">{playerOfTheWeek.firstName} {playerOfTheWeek.lastName}</p>
+                  <p className="truncate text-sm font-semibold text-ink-100">{playerOfTheWeek.firstName} {playerOfTheWeek.lastName}</p>
                   <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
                     <span className="text-ink-500">Apps <b className="text-ink-100">{playerOfTheWeek.seasonStats.appearances}</b></span>
                     <span className="text-ink-500">Goals <b className="text-ink-100">{playerOfTheWeek.seasonStats.goals}</b></span>
@@ -237,9 +244,9 @@ export default function HomePage() {
 
           <SectionCard title="Squad Overview" right={<FooterLink href="/squad" label="View Squad" />}>
             {squadOverview && (
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 items-center gap-3">
                 <CircularGauge value={squadOverview.depth} />
-                <div className="grid flex-1 grid-cols-2 gap-y-1 text-xs">
+                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 text-xs">
                   <span className="text-ink-500">Players</span><span className="text-right font-data text-ink-100">{squadOverview.players}</span>
                   <span className="text-ink-500">First Team</span><span className="text-right font-data text-ink-100">{squadOverview.firstTeam}</span>
                   <span className="text-ink-500">U21</span><span className="text-right font-data text-ink-100">{squadOverview.u21}</span>
@@ -252,7 +259,7 @@ export default function HomePage() {
         </div>
 
         {/* Column 3 */}
-        <div className="flex flex-col gap-4 land:gap-3">
+        <div className="flex min-w-0 flex-col gap-4 land:gap-3">
           <SectionCard title="Team Status" right={<RefreshCcw size={13} className="text-ink-500" />}>
             {teamStatus && (
               <div className="flex flex-col gap-1.5 text-sm">
@@ -288,7 +295,7 @@ export default function HomePage() {
       </div>
 
       {/* Bottom inbox strip */}
-      <div className="glass-panel fixed bottom-0 left-16 right-0 z-10 flex items-center gap-3 rounded-none border-x-0 border-b-0 px-4 py-2 md:left-60">
+      <div className="tl-home-inbox glass-panel fixed bottom-0 left-16 right-0 z-10 flex min-w-0 items-center gap-3 rounded-none border-x-0 border-b-0 px-4 py-2 md:left-60">
         <span className="rounded-card bg-accent-500 px-2.5 py-1 text-xs font-bold text-white">Inbox</span>
         <p className="flex-1 truncate text-xs text-ink-300">
           {unreadInbox[0]?.subject ?? "No new messages"}
@@ -305,7 +312,7 @@ export default function HomePage() {
               <h2 className="font-display text-lg text-ink-100">{league?.name} — Full table</h2>
               <button onClick={() => setShowFullTable(false)} className="text-sm text-ink-500">Close</button>
             </div>
-            <table className="w-full text-sm">
+            <table className="tl-home-table w-full table-fixed text-sm">
               <thead>
                 <tr className="border-b border-navy-600 text-left text-xs text-ink-500">
                   <th className="py-1.5">#</th><th className="py-1.5">Club</th>
@@ -322,9 +329,9 @@ export default function HomePage() {
                     <tr key={row.clubId} className={`border-b border-navy-700 last:border-0 ${isUser ? "bg-accent-500/10 text-ink-100" : "text-ink-300"}`}>
                       <td className="py-1 font-data text-xs">{seasonStarted ? i + 1 : "—"}</td>
                       <td className="py-1">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex min-w-0 items-center gap-1.5">
                           <ClubCrest clubId={rowClub?.id} abbreviation={rowClub?.abbreviation} color={rowClub?.colors.primary} size={16} />
-                          <span className="truncate text-xs">{rowClub?.name ?? "?"}</span>
+                          <span className="min-w-0 truncate text-xs">{rowClub?.name ?? "?"}</span>
                         </div>
                       </td>
                       <td className="py-1 text-right font-data text-xs">{row.played}</td>
@@ -347,17 +354,17 @@ export default function HomePage() {
 
 function Row({ label, value, tone }: { label: string; value: string; tone: "positive" | "neutral" | "warning" | "danger" }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-ink-400">{label}</span>
-      <span className={`font-data font-semibold ${TONE_TEXT[tone]}`}>{value}</span>
+    <div className="flex min-w-0 items-center justify-between gap-2">
+      <span className="min-w-0 leading-tight text-ink-400">{label}</span>
+      <span className={`shrink-0 whitespace-nowrap text-right font-data font-semibold ${TONE_TEXT[tone]}`}>{value}</span>
     </div>
   );
 }
 
 function FormStrip({ label, form, align = "left" }: { label: string; form: ("W" | "D" | "L")[]; align?: "left" | "right" }) {
   return (
-    <div className={`flex flex-col gap-1 ${align === "right" ? "items-end" : "items-start"}`}>
-      <span className="text-ink-500">{label}</span>
+    <div className={`flex min-w-0 flex-1 flex-col gap-1 ${align === "right" ? "items-end" : "items-start"}`}>
+      <span className="max-w-full truncate text-ink-500">{label}</span>
       <div className="flex gap-0.5">
         {form.map((r, i) => (
           <span

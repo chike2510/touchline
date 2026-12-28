@@ -17,7 +17,7 @@ const STEPS: { id: Step; label: string }[] = [
 ];
 
 export function PostMatchSequence({
-  state, result, mediaStory, players, homeClub, awayClub, onFinish,
+  state, result, mediaStory, players, homeClub, awayClub, userClubId, onFinish,
 }: {
   state: MatchState;
   result: MatchResult;
@@ -25,6 +25,7 @@ export function PostMatchSequence({
   players: Record<string, Player>;
   homeClub?: { id: string; name: string; abbreviation: string; colors: { primary: string } };
   awayClub?: { id: string; name: string; abbreviation: string; colors: { primary: string } };
+  userClubId?: string;
   onFinish: () => void;
 }) {
   const [stepIndex, setStepIndex] = useState(0);
@@ -55,8 +56,8 @@ export function PostMatchSequence({
 
       <div className="flex-1 overflow-y-auto px-4 py-3 land:py-2">
         {step === "report" && <MatchReportStep result={result} mediaStory={mediaStory} homeClub={homeClub} awayClub={awayClub} />}
-        {step === "ratings" && <PlayerRatingsStep result={result} players={players} state={state} homeClub={homeClub} awayClub={awayClub} />}
-        {step === "stats" && <MatchStatsStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} />}
+        {step === "ratings" && <PlayerRatingsStep result={result} players={players} state={state} homeClub={homeClub} awayClub={awayClub} userClubId={userClubId} />}
+        {step === "stats" && <MatchStatsStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} userClubId={userClubId} />}
         {step === "media" && <MediaReactionsStep mediaStory={mediaStory} />}
         {step === "injuries" && <InjuryUpdatesStep state={state} players={players} />}
         {step === "recovery" && <RecoverySummaryStep state={state} players={players} homeClub={homeClub} awayClub={awayClub} />}
@@ -99,47 +100,39 @@ function MatchReportStep({
 }
 
 function PlayerRatingsStep({
-  result, players, state, homeClub, awayClub,
-}: { result: MatchResult; players: Record<string, Player>; state: MatchState; homeClub?: { name: string }; awayClub?: { name: string } }) {
-  const sides: ("home" | "away")[] = ["home", "away"];
+  result, players, state, homeClub, awayClub, userClubId,
+}: { result: MatchResult; players: Record<string, Player>; state: MatchState; homeClub?: { name: string }; awayClub?: { name: string }; userClubId?: string }) {
+  const motm = result.motmPlayerId ? players[result.motmPlayerId] : undefined;
   return (
-    <div className="flex flex-col gap-4">
-      {sides.map((side) => {
-        const xi = side === "home" ? state.home.startingXI : state.away.startingXI;
-        const rows = xi
-          .map((id) => ({ id, player: players[id], rating: result.playerRatings[id] ?? 6.0 }))
-          .filter((r) => r.player)
-          .sort((a, b) => b.rating - a.rating);
-        return (
-          <div key={side} className="flex flex-col gap-1.5">
-            <p className="text-sm font-medium text-ink-100">{side === "home" ? (homeClub?.name ?? "Home") : (awayClub?.name ?? "Away")}</p>
-            {rows.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-card bg-navy-900 px-2.5 py-1.5 text-sm">
-                <span className="flex items-center gap-1.5 text-ink-200">
-                  {r.id === result.motmPlayerId && <span className="text-[10px] font-bold text-pulse-400">MOTM</span>}
-                  {r.player!.firstName} {r.player!.lastName}
-                </span>
-                <span className={`font-data font-bold ${r.rating >= 7.5 ? "text-accent-400" : r.rating < 5.5 ? "text-pulse-400" : "text-ink-100"}`}>
-                  {r.rating.toFixed(1)}
-                </span>
-              </div>
-            ))}
-          </div>
-        );
-      })}
+    <div className="flex min-w-0 flex-col gap-2">
+      {motm && (
+        <p className="text-sm text-ink-300">
+          <span className="mr-1.5 rounded bg-pulse-500/25 px-1.5 py-0.5 text-[10px] font-bold text-pulse-400">MOTM</span>
+          <span className="font-semibold text-ink-100">{motm.firstName} {motm.lastName}</span>
+          <span className="font-data text-ink-500"> · {(result.playerRatings[motm.id] ?? state.playerStates[motm.id]?.rating ?? 0).toFixed(1)}</span>
+        </p>
+      )}
+      <PlayerStatsTable
+        state={state}
+        players={players}
+        homeName={homeClub?.name ?? "Home"}
+        awayName={awayClub?.name ?? "Away"}
+        motmPlayerId={result.motmPlayerId}
+        defaultSide={userClubId && state.away.clubId === userClubId ? "away" : "home"}
+      />
     </div>
   );
 }
 
 function MatchStatsStep({
-  state, players, homeClub, awayClub,
-}: { state: MatchState; players: Record<string, Player>; homeClub?: { name: string }; awayClub?: { name: string } }) {
+  state, players, homeClub, awayClub, userClubId,
+}: { state: MatchState; players: Record<string, Player>; homeClub?: { name: string }; awayClub?: { name: string }; userClubId?: string }) {
   return (
     <div className="flex flex-col gap-3">
       <TeamStatsPanel state={state} homeName={homeClub?.name ?? "Home"} awayName={awayClub?.name ?? "Away"} />
       <div>
         <p className="pb-1 text-[10px] font-bold uppercase tracking-widest text-ink-500">Player statistics</p>
-        <PlayerStatsTable state={state} players={players} homeName={homeClub?.name ?? "Home"} awayName={awayClub?.name ?? "Away"} />
+        <PlayerStatsTable state={state} players={players} homeName={homeClub?.name ?? "Home"} awayName={awayClub?.name ?? "Away"} defaultSide={userClubId && state.away.clubId === userClubId ? "away" : "home"} />
       </div>
     </div>
   );

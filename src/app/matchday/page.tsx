@@ -337,6 +337,7 @@ export default function MatchdayPage() {
         players={world.players}
         homeClub={homeClub}
         awayClub={awayClub}
+        userClubId={world.userClubId}
         onFinish={() => advanceOnePhase()}
       />
     );
