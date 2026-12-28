@@ -4,7 +4,7 @@ import { useGameStore } from "@/state/gameStore";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { FormationPitch, caToOverall } from "@/components/tactics/FormationPitch";
 import { LeveledSlider } from "@/components/tactics/LeveledSlider";
-import { Info, Star, X, LayoutGrid, ListTree } from "lucide-react";
+import { Info, Star, X } from "lucide-react";
 import { coordsForFormation } from "@/engines/tactics/positionCoords";
 import {
   FORMATION_SLOTS, FORMATION_CATEGORY, buildTacticFromStyle, pickAutoLineup,
@@ -23,7 +23,7 @@ import {
 
 const FORMATIONS = Object.keys(FORMATION_SLOTS);
 const MENTALITIES: TacticSetup["mentality"][] = ["very-defensive", "defensive", "balanced", "attacking", "very-attacking"];
-const TOP_TABS = ["Overview", "Player", "Set Pieces", "Penalties", "Captains", "Match Plans"] as const;
+const TOP_TABS = ["Overview", "Formation", "Instructions", "Player", "Set Pieces", "Penalties", "Captains", "Match Plans"] as const;
 type TopTab = (typeof TOP_TABS)[number];
 const DUTY_ABBR: Record<RoleDuty, string> = { defend: "De", support: "Su", attack: "At", automatic: "Au" };
 
@@ -246,7 +246,7 @@ export default function TacticsPage() {
   return (
     <div className="flex flex-col gap-3 py-3 land:gap-2 land:py-1">
       <div className="glass-panel flex flex-wrap items-center gap-3 rounded-card px-4 py-3 land:hidden">
-        <div className="min-w-0 flex-1">
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1">
           <h1 className="font-display text-xl leading-tight text-ink-100">Tactics</h1>
           <p className="truncate text-xs text-ink-500">{style.label} · {tactic.inPossession.formation} → {tactic.outOfPossession.formation} · {tactic.mentality.replace(/-/g, " ")}</p>
         </div>
@@ -262,7 +262,7 @@ export default function TacticsPage() {
           <button
             key={t}
             onClick={() => setTopTab(t)}
-            className={`shrink-0 px-3 py-2 text-sm transition-colors duration-150 land:py-1 ${
+            className={`min-h-[44px] shrink-0 px-3.5 py-2.5 text-sm transition-colors duration-150 land:min-h-[40px] land:py-2 ${
               topTab === t ? "border-b-2 border-accent-500 font-medium text-ink-100" : "text-ink-500"
             }`}
           >
@@ -272,22 +272,22 @@ export default function TacticsPage() {
       </div>
 
       {topTab === "Overview" && (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[260px_1fr_300px] land:grid-cols-[195px_minmax(0,1fr)_215px] land:gap-3">
-          {/* Left column */}
-          <div className="flex flex-col gap-3">
-            <button onClick={() => setCreatingTactic(true)} className="rounded-card border border-navy-600 bg-navy-900 p-3 text-left hover:bg-navy-800">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 land:grid-cols-3 land:gap-3">
+          <div className="flex flex-col gap-4 land:gap-3">
+            <button onClick={() => setCreatingTactic(true)} className="rounded-card border border-navy-600 bg-navy-900 p-4 text-left hover:bg-navy-800">
               <p className="text-[11px] uppercase tracking-wide text-ink-500">Tactical Style</p>
-              <p className="font-medium text-ink-100">{style.label}</p>
+              <p className="mt-1 font-display text-xl text-ink-100">{style.label}</p>
+              <p className="mt-1 text-xs text-ink-500">Tap to create a new tactic from a style template</p>
             </button>
 
-            <div className="rounded-card border border-navy-600 bg-navy-900 p-3">
-              <p className="mb-1.5 text-[11px] uppercase tracking-wide text-ink-500">Mentality</p>
-              <div className="flex flex-wrap gap-1">
+            <div className="rounded-card border border-navy-600 bg-navy-900 p-4">
+              <p className="mb-2 text-[11px] uppercase tracking-wide text-ink-500">Mentality</p>
+              <div className="flex flex-wrap gap-1.5">
                 {MENTALITIES.map((m) => (
                   <button
                     key={m}
                     onClick={() => updateTactic({ mentality: m })}
-                    className={`rounded-card px-2 py-1 text-[11px] capitalize ${tactic.mentality === m ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}
+                    className={`min-h-[40px] rounded-card px-3 py-2 text-xs capitalize ${tactic.mentality === m ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}
                   >
                     {m.replace(/-/g, " ")}
                   </button>
@@ -295,96 +295,163 @@ export default function TacticsPage() {
               </div>
             </div>
 
-            <div className="glass-panel rounded-card p-3">
-              <p className="mb-2 text-[11px] uppercase tracking-wide text-ink-500">Tactical Effectiveness</p>
-              <Pillar label="Player ability" value={effectiveness.ability} hint="Role suitability of the XI" />
-              <Pillar label="Next-match info" value={effectiveness.nextMatchInfo} hint="Data analysis + scouting" />
-              <Pillar label="Buy-in" value={effectiveness.buyIn} hint="Morale + personality" />
-              <Pillar label="Understanding" value={effectiveness.understanding} hint={`Familiarity, discounted by complexity ${effectiveness.complexity}/100`} />
-              <p className="mt-2 text-[11px] leading-snug text-ink-500">
-                Complexity {effectiveness.complexity}/100 — more extreme instructions take longer to bed in.
-                Engine effect now: {describeModifiers(modifiers)}.
+            <div className="rounded-card border border-navy-600 bg-navy-900 p-4">
+              <p className="text-[11px] uppercase tracking-wide text-ink-500">Formation</p>
+              <p className="mt-1 font-display text-2xl text-ink-100">
+                {tactic.inPossession.formation}
+                <span className="ml-2 align-middle text-sm text-ink-500">→ {tactic.outOfPossession.formation} out of possession</span>
               </p>
+              <div className="mt-3 flex gap-6">
+                <MiniBar label="Familiarity" value={tactic.familiarity} />
+                <MiniBar label="Intensity" value={intensity} tone="danger" />
+              </div>
+              <p className="mt-2 text-xs text-ink-500">Fluidity: {fluidityLabel(tactic)}</p>
+              <button onClick={() => setTopTab("Formation")} className="mt-3 min-h-[44px] w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2.5 text-sm font-semibold text-white shadow-glow active:scale-95">
+                Open Formation
+              </button>
             </div>
+          </div>
+
+          <div className="glass-panel h-fit rounded-card p-4">
+            <div className="mb-3 flex items-baseline justify-between">
+              <p className="text-[11px] uppercase tracking-wide text-ink-500">Tactical Effectiveness</p>
+              <p className="font-data text-3xl font-bold leading-none text-positive-500">{effectiveness.overall}</p>
+            </div>
+            <Pillar label="Player ability" value={effectiveness.ability} hint="Role suitability of the XI" />
+            <Pillar label="Next-match info" value={effectiveness.nextMatchInfo} hint="Data analysis + scouting" />
+            <Pillar label="Buy-in" value={effectiveness.buyIn} hint="Morale + personality" />
+            <Pillar label="Understanding" value={effectiveness.understanding} hint={`Familiarity, discounted by complexity ${effectiveness.complexity}/100`} />
+            <p className="mt-2 text-xs leading-snug text-ink-500">
+              Complexity {effectiveness.complexity}/100 — more extreme instructions take longer to bed in.
+              Engine effect now: {describeModifiers(modifiers)}.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-4 land:gap-3">
             <BulletCard title="In Possession" bullets={describeInPossession(tactic)} />
             <BulletCard title="In Transition" bullets={describeTransition(tactic)} />
             <BulletCard title="Out Of Possession" bullets={describeOutOfPossession(tactic)} />
+            <button onClick={() => setTopTab("Instructions")} className="min-h-[44px] rounded-card border border-navy-600 bg-navy-900 px-4 py-2.5 text-sm font-semibold text-ink-100 hover:bg-navy-800 active:scale-95">
+              Edit Instructions
+            </button>
+          </div>
+        </div>
+      )}
+
+      {topTab === "Formation" && (
+        <div className="grid grid-cols-1 gap-3 land:grid-cols-[minmax(0,1fr)_268px] xl:grid-cols-[minmax(0,1fr)_330px]">
+          {/* Portrait-only header (landscape controls live in the right rail) */}
+          <div className="flex items-center gap-2 land:hidden">
+            <button onClick={() => setChangingFormation(true)} className="min-h-[44px] flex-1 rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-left text-white shadow-glow active:scale-95">
+              <span className="block text-[10px] uppercase tracking-wide opacity-80">Formation — tap to change</span>
+              <span className="font-display text-lg leading-tight">{pitchPhase === "in" ? tactic.inPossession.formation : tactic.outOfPossession.formation}</span>
+            </button>
+            <div className="flex overflow-hidden rounded-card border border-navy-600">
+              {(["in", "out"] as const).map((p) => (
+                <button key={p} onClick={() => setPitchPhase(p)} className={`min-h-[44px] px-3 py-2 text-xs font-semibold ${pitchPhase === p ? "bg-accent-500 text-white" : "bg-navy-800 text-ink-300"}`}>
+                  {p === "in" ? "In poss." : "Out of poss."}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Center column */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between rounded-card border border-navy-600 bg-navy-900 px-3 py-2 land:py-1.5">
-              <button onClick={() => setChangingFormation(true)} className="text-left">
-                <p className="text-[11px] uppercase tracking-wide text-ink-500">Formation</p>
-                <p className="text-sm font-semibold text-ink-100">
-                  {tactic.inPossession.formation} <span className="text-ink-500 land:hidden">IN POSSESSION</span>
-                </p>
+          {/* The pitch — the star of this tab */}
+          <div className="relative">
+            <div className="h-[64dvh] land:h-[calc(100dvh-118px)] xl:h-[calc(100dvh-190px)]">
+              {pitchPhase === "in" ? (
+                <FormationPitch
+                  fill
+                  coords={inCoords} slotPositions={inSlots} assignments={inAssignments}
+                  players={world.players} onSlotClick={(i) => setSelectedSlot(i)} selectedSlot={selectedSlot}
+                  roleLabels={roleLabels} suitability={suitability}
+                />
+              ) : (
+                <FormationPitch
+                  fill
+                  coords={outCoords} slotPositions={outSlots} assignments={outAssignments}
+                  players={world.players} onSlotClick={() => {}} selectedSlot={null}
+                />
+              )}
+            </div>
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-card bg-navy-900 px-2.5 py-1.5 text-xs text-ink-200 land:hidden">
+              <span className="h-2 w-2 rounded-full bg-accent-400" />
+              {pitchPhase === "in" ? "In possession" : "Out of possession"} · Fluidity: {fluidityLabel(tactic)}
+              <span className="hidden text-ink-500 sm:inline">· ring = role suitability · tap a player to edit</span>
+            </span>
+          </div>
+
+          {/* Right rail: controls, XI, editor, bench */}
+          <div className="flex flex-col gap-3 land:max-h-[calc(100dvh-118px)] land:overflow-y-auto land:pr-1 xl:max-h-[calc(100dvh-190px)]">
+            <div className="hidden flex-col gap-2 land:flex">
+              <button onClick={() => setChangingFormation(true)} className="min-h-[44px] rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-left text-white shadow-glow active:scale-95">
+                <span className="block text-[10px] uppercase tracking-wide opacity-80">Formation — tap to change</span>
+                <span className="font-display text-xl leading-tight">{tactic.inPossession.formation}</span>
               </button>
-              <div className="flex gap-4">
+              <div className="flex overflow-hidden rounded-card border border-navy-600">
+                {(["in", "out"] as const).map((p) => (
+                  <button key={p} onClick={() => setPitchPhase(p)} className={`min-h-[40px] flex-1 px-2 py-2 text-xs font-semibold ${pitchPhase === p ? "bg-accent-500 text-white" : "bg-navy-800 text-ink-300"}`}>
+                    {p === "in" ? "In possession" : "Out of possession"}
+                  </button>
+                ))}
+              </div>
+              {pitchPhase === "out" && (
+                <div className="rounded-card border border-navy-600 bg-navy-900 p-3">
+                  <LeveledSlider label="Out-of-Possession Shape" value={tactic.outOfPossession.formation}
+                    levels={FORMATIONS as unknown as readonly string[]}
+                    onChange={(v) => handleOutOfPossessionFormationChange(v)} />
+                </div>
+              )}
+              <div className="flex gap-5 rounded-card border border-navy-600 bg-navy-900 px-3 py-2">
                 <MiniBar label="Familiarity" value={tactic.familiarity} />
                 <MiniBar label="Intensity" value={intensity} tone="danger" />
               </div>
             </div>
 
-            <div className="relative rounded-card border border-navy-600 bg-navy-900 p-3 land:p-2">
-              <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
-                <button
-                  onClick={() => setPitchPhase((p) => (p === "in" ? "out" : "in"))}
-                  title="Toggle in/out of possession shape"
-                  className={`rounded-card p-1.5 ${pitchPhase === "in" ? "bg-accent-500 text-white" : "bg-navy-800 text-ink-400"}`}
-                >
-                  <LayoutGrid size={14} />
-                </button>
-                <button title="Squad list view" className="rounded-card bg-navy-800 p-1.5 text-ink-400">
-                  <ListTree size={14} />
-                </button>
-              </div>
-
-              <div className="tl-pitch-wrap mx-auto max-w-sm land:max-w-none">
-                {pitchPhase === "in" ? (
-                  <FormationPitch
-                    coords={inCoords} slotPositions={inSlots} assignments={inAssignments}
-                    players={world.players} onSlotClick={(i) => setSelectedSlot(i)} selectedSlot={selectedSlot}
-                    roleLabels={roleLabels} suitability={suitability}
-                  />
-                ) : (
-                  <FormationPitch
-                    coords={outCoords} slotPositions={outSlots} assignments={outAssignments}
-                    players={world.players} onSlotClick={() => {}} selectedSlot={null}
-                  />
+            {selectedSlot !== null && pitchPhase === "in" && (
+              <div className="rounded-card border border-accent-500/40 bg-navy-900 p-3">
+                <PlayerPicker
+                  slotPosition={inSlots[selectedSlot]!} candidateIds={club.squadIds}
+                  currentId={inAssignments[selectedSlot] ?? null} players={world.players}
+                  onPick={(id) => handleAssign(selectedSlot, id)} onClose={() => setSelectedSlot(null)}
+                />
+                {selectedPlayerId && selectedRole && (
+                  <>
+                    <p className="mt-2 text-xs text-ink-300">
+                      {world.players[selectedPlayerId]?.lastName} suitability:{" "}
+                      <span className="font-data font-bold text-positive-500">{Math.round(suitability[selectedSlot] ?? 0)}/100</span>{" "}
+                      ({suitabilityLabel(suitability[selectedSlot] ?? 0).label}) — duty and role feed the match engine directly.
+                    </p>
+                    <RoleDutyPicker
+                      slot={inSlots[selectedSlot]!} roleCode={selectedRole.roleCode} duty={selectedRole.duty}
+                      onRoleChange={(r) => handleRoleChange(selectedPlayerId, r)}
+                      onDutyChange={(d) => handleDutyChange(selectedPlayerId, d)}
+                    />
+                  </>
                 )}
               </div>
+            )}
 
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-card bg-navy-800 px-2.5 py-1 text-xs text-ink-300">
-                  <span className="h-2 w-2 rounded-full bg-accent-400" /> {pitchPhase === "in" ? "In possession" : "Out of possession"} · Fluidity: {fluidityLabel(tactic)}
-                </span>
-                <span className="text-[11px] text-ink-500">Ring = role suitability (green natural · amber capable · red stretched). Tap a player to change player/role/duty.</span>
+            <div className="rounded-card border border-navy-600 bg-navy-900 p-3">
+              <p className="mb-2 text-[11px] uppercase tracking-wide text-ink-500">Starting XI — tap to edit</p>
+              <div className="flex flex-col">
+                {inAssignments.map((id, i) => {
+                  const p = id ? world.players[id] : undefined;
+                  const s = suitability[i];
+                  return (
+                    <button key={i} onClick={() => { setPitchPhase("in"); setSelectedSlot(i); }}
+                      className={`flex min-h-[40px] items-center gap-2 rounded-card px-2 py-1.5 text-left text-sm ${selectedSlot === i ? "bg-accent-500/20" : "hover:bg-navy-800"}`}>
+                      <span className="w-10 shrink-0 font-data text-[11px] font-bold text-ink-500">{inSlots[i]}</span>
+                      <span className="min-w-0 flex-1 truncate text-ink-100">{p ? p.lastName : "— empty —"}</span>
+                      {roleLabels[i] && <span className="shrink-0 rounded bg-accent-500/20 px-1.5 py-0.5 text-[10px] font-bold text-accent-400">{roleLabels[i]}</span>}
+                      {p && <span className="shrink-0 font-data text-xs text-ink-300">{caToOverall(p.currentAbility)}</span>}
+                      {s !== undefined && (
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" title={`Suitability ${Math.round(s)}/100`}
+                          style={{ background: s >= 70 ? "#2FE38A" : s >= 55 ? "#F5C445" : "#FF5A6E" }} />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-
-              {selectedSlot !== null && pitchPhase === "in" && (
-                <>
-                  <PlayerPicker
-                    slotPosition={inSlots[selectedSlot]!} candidateIds={club.squadIds}
-                    currentId={inAssignments[selectedSlot] ?? null} players={world.players}
-                    onPick={(id) => handleAssign(selectedSlot, id)} onClose={() => setSelectedSlot(null)}
-                  />
-                  {selectedPlayerId && selectedRole && (
-                    <>
-                      <p className="mt-2 text-xs text-ink-300">
-                        {world.players[selectedPlayerId]?.lastName} suitability:{" "}
-                        <span className="font-data font-bold text-positive-500">{Math.round(suitability[selectedSlot] ?? 0)}/100</span>{" "}
-                        ({suitabilityLabel(suitability[selectedSlot] ?? 0).label}) — duty and role feed the match engine directly.
-                      </p>
-                      <RoleDutyPicker
-                        slot={inSlots[selectedSlot]!} roleCode={selectedRole.roleCode} duty={selectedRole.duty}
-                        onRoleChange={(r) => handleRoleChange(selectedPlayerId, r)}
-                        onDutyChange={(d) => handleDutyChange(selectedPlayerId, d)}
-                      />
-                    </>
-                  )}
-                </>
-              )}
             </div>
 
             <div className="rounded-card border border-navy-600 bg-navy-900 p-3">
@@ -394,9 +461,9 @@ export default function TacticsPage() {
                   const p = world.players[id];
                   if (!p) return null;
                   return (
-                    <div key={id} className="flex flex-col items-center gap-0.5 rounded-card bg-navy-800 px-2 py-1.5 text-center">
+                    <div key={id} className="flex flex-col items-center gap-0.5 rounded-card bg-navy-800 px-2.5 py-1.5 text-center">
                       <span className="font-data text-xs font-bold text-ink-100">{p.positions[0]}</span>
-                      <span className="max-w-[64px] truncate text-[11px] text-ink-300">{p.lastName}</span>
+                      <span className="max-w-[72px] truncate text-[11px] text-ink-300">{p.lastName}</span>
                       <span className="text-[10px] text-positive-500">{100 - p.fatigue}%</span>
                     </div>
                   );
@@ -404,90 +471,106 @@ export default function TacticsPage() {
               </div>
             </div>
           </div>
+        </div>
+      )}
 
-          {/* Right column: sliders */}
-          <div className="flex flex-col gap-3">
-            <div className="rounded-card border border-positive-500/30 bg-navy-900 p-3">
-              <p className="mb-2 rounded-card bg-positive-500/15 px-2 py-1 text-center text-xs font-bold uppercase tracking-wide text-positive-500">
-                In Possession
-              </p>
-              <div className="flex flex-col gap-3">
-                <LeveledSlider label="Attacking Width" value={tactic.inPossession.instructions.width}
-                  levels={["narrow", "balanced", "wide"] as const}
-                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, width: v } } })} />
-                <LeveledSlider label="Approach Play" value={tactic.attack.finalThirdRunning}
-                  levels={["run-at-defence", "through-balls"] as const}
-                  labels={{ "run-at-defence": "Run at defence", "through-balls": "Pass into space" }}
-                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, finalThirdRunning: v } })} />
-                <PairToggle label="Crossing" value={tactic.attack.finalThirdCrossing}
-                  a="early-crosses" b="look-for-overlap" aLabel="Early Crosses" bLabel="Look For Overlap"
-                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, finalThirdCrossing: v } })} />
-                <PairToggle label="Shooting" value={tactic.attack.finalThirdShooting}
-                  a="work-into-box" b="shoot-on-sight" aLabel="Work Into Box" bLabel="Shoot On Sight"
-                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, finalThirdShooting: v } })} />
-                <LeveledSlider label="Passing Directness" value={tactic.inPossession.instructions.passingDirectness}
-                  levels={["short", "mixed", "direct", "long"] as const}
-                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, passingDirectness: v } } })} />
-                <LeveledSlider label="Tempo" value={tactic.inPossession.instructions.tempo}
-                  levels={["slow", "normal", "fast"] as const}
-                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: v } } })} />
-                <LeveledSlider label="Creative Freedom" value={tactic.inPossession.instructions.creativeFreedom}
-                  levels={["disciplined", "balanced", "expressive"] as const}
-                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, creativeFreedom: v } } })} />
-                <LeveledSlider label="Play Through" value={tactic.inPossession.instructions.playThroughBias}
-                  levels={["left", "balanced", "centre", "right"] as const}
-                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, playThroughBias: v } } })} />
-                <ToggleRow label="Play Out Of Defence" value={tactic.inPossession.instructions.buildUpFromBack}
-                  onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, buildUpFromBack: v } } })} />
-                <LeveledSlider label="Passing Focus" value={tactic.attack.passingFocus}
-                  levels={["left", "both-flanks", "mixed", "centre", "right"] as const}
-                  labels={{ "both-flanks": "Both flanks" }}
-                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, passingFocus: v } })} />
-                <LeveledSlider label="GK Distribution" value={tactic.attack.goalkeeperDistribution}
-                  levels={["short", "mixed", "long"] as const}
-                  onChange={(v) => updateTactic({ attack: { ...tactic.attack, goalkeeperDistribution: v } })} />
-                <ToggleRow label="Time Wasting" value={tactic.outOfPossession.instructions.timeWasting}
-                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, timeWasting: v } } })} />
-              </div>
+      {topTab === "Instructions" && (
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3 land:grid-cols-3 land:gap-3">
+          <div className="rounded-card border border-positive-500/30 bg-navy-900 p-4">
+            <p className="mb-3 rounded-card bg-positive-500/15 px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-positive-500">
+              In Possession
+            </p>
+            <div className="flex flex-col gap-4">
+              <LeveledSlider label="Attacking Width" value={tactic.inPossession.instructions.width}
+                levels={["narrow", "balanced", "wide"] as const}
+                onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, width: v } } })} />
+              <LeveledSlider label="Approach Play" value={tactic.attack.finalThirdRunning}
+                levels={["run-at-defence", "through-balls"] as const}
+                labels={{ "run-at-defence": "Run at defence", "through-balls": "Pass into space" }}
+                onChange={(v) => updateTactic({ attack: { ...tactic.attack, finalThirdRunning: v } })} />
+              <PairToggle label="Crossing" value={tactic.attack.finalThirdCrossing}
+                a="early-crosses" b="look-for-overlap" aLabel="Early Crosses" bLabel="Look For Overlap"
+                onChange={(v) => updateTactic({ attack: { ...tactic.attack, finalThirdCrossing: v } })} />
+              <PairToggle label="Shooting" value={tactic.attack.finalThirdShooting}
+                a="work-into-box" b="shoot-on-sight" aLabel="Work Into Box" bLabel="Shoot On Sight"
+                onChange={(v) => updateTactic({ attack: { ...tactic.attack, finalThirdShooting: v } })} />
+              <LeveledSlider label="Passing Directness" value={tactic.inPossession.instructions.passingDirectness}
+                levels={["short", "mixed", "direct", "long"] as const}
+                onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, passingDirectness: v } } })} />
+              <LeveledSlider label="Tempo" value={tactic.inPossession.instructions.tempo}
+                levels={["slow", "normal", "fast"] as const}
+                onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, tempo: v } } })} />
+              <LeveledSlider label="Creative Freedom" value={tactic.inPossession.instructions.creativeFreedom}
+                levels={["disciplined", "balanced", "expressive"] as const}
+                onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, creativeFreedom: v } } })} />
+              <LeveledSlider label="Play Through" value={tactic.inPossession.instructions.playThroughBias}
+                levels={["left", "balanced", "centre", "right"] as const}
+                onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, playThroughBias: v } } })} />
+              <ToggleRow label="Play Out Of Defence" value={tactic.inPossession.instructions.buildUpFromBack}
+                onChange={(v) => updateTactic({ inPossession: { ...tactic.inPossession, instructions: { ...tactic.inPossession.instructions, buildUpFromBack: v } } })} />
+              <LeveledSlider label="Passing Focus" value={tactic.attack.passingFocus}
+                levels={["left", "both-flanks", "mixed", "centre", "right"] as const}
+                labels={{ "both-flanks": "Both flanks" }}
+                onChange={(v) => updateTactic({ attack: { ...tactic.attack, passingFocus: v } })} />
             </div>
+          </div>
 
-            <div className="rounded-card border border-accent-500/30 bg-navy-900 p-3">
-              <p className="mb-2 rounded-card bg-accent-500/15 px-2 py-1 text-center text-xs font-bold uppercase tracking-wide text-accent-400">
-                Out Of Possession
+          <div className="rounded-card border border-warning-500/30 bg-navy-900 p-4">
+            <p className="mb-3 rounded-card bg-warning-500/15 px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-warning-500">
+              In Transition
+            </p>
+            <div className="flex flex-col gap-4">
+              <LeveledSlider label="Counter-Press" value={tactic.transition.counterPressIntensity}
+                levels={["cautious", "normal", "committed"] as const}
+                labels={{ cautious: "Rarely", normal: "Sometimes", committed: "Much More Often" }}
+                onChange={(v) => updateTactic({ transition: { ...tactic.transition, counterPressIntensity: v } })} />
+              <LeveledSlider label="Counter Attack" value={tactic.transition.counterAttackSpeed}
+                levels={["hold-shape", "counter", "fast-break"] as const}
+                labels={{ "hold-shape": "Hold shape", "fast-break": "Fast break" }}
+                onChange={(v) => updateTactic({ transition: { ...tactic.transition, counterAttackSpeed: v } })} />
+              <LeveledSlider label="Transition Passing" value={tactic.transition.transitionDirectness}
+                levels={["short", "mixed", "direct", "long"] as const}
+                onChange={(v) => updateTactic({ transition: { ...tactic.transition, transitionDirectness: v } })} />
+              <LeveledSlider label="GK Distribution" value={tactic.attack.goalkeeperDistribution}
+                levels={["short", "mixed", "long"] as const}
+                onChange={(v) => updateTactic({ attack: { ...tactic.attack, goalkeeperDistribution: v } })} />
+              <p className="text-xs leading-snug text-ink-500">
+                The seconds after possession changes hands: counter-press to win it straight back, or drop into shape.
+                GK distribution and transition passing decide how quickly you break.
               </p>
-              <div className="flex flex-col gap-3">
-                <LeveledSlider label="Defensive Line" value={tactic.outOfPossession.instructions.defensiveLine}
-                  levels={["deep", "balanced", "high"] as const}
-                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, defensiveLine: v } } })} />
-                <LeveledSlider label="Defensive Width" value={tactic.outOfPossession.instructions.defensiveWidth}
-                  levels={["narrow", "balanced", "wide"] as const}
-                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, defensiveWidth: v } } })} />
-                <LeveledSlider label="Pressing" value={tactic.outOfPossession.instructions.closingDown}
-                  levels={["sit-back", "own-half", "all-over"] as const}
-                  labels={{ "sit-back": "Rarely", "own-half": "Sometimes", "all-over": "Much More Often" }}
-                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: v } } })} />
-                <LeveledSlider label="Trigger Press" value={tactic.transition.counterPressIntensity}
-                  levels={["cautious", "normal", "committed"] as const}
-                  labels={{ cautious: "Rarely", normal: "Sometimes", committed: "Much More Often" }}
-                  onChange={(v) => updateTactic({ transition: { ...tactic.transition, counterPressIntensity: v } })} />
-                <LeveledSlider label="Tackling" value={tactic.outOfPossession.instructions.tackling}
-                  levels={["cautious", "normal", "committed"] as const}
-                  labels={{ cautious: "Stay on feet", normal: "Normal", committed: "Get stuck in" }}
-                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, tackling: v } } })} />
-                <PairToggle label="Marking" value={tactic.outOfPossession.instructions.marking}
-                  a="zonal" b="man" aLabel="Zonal" bLabel="Man marking"
-                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, marking: v } } })} />
-                <ToggleRow label="Offside Trap" value={tactic.outOfPossession.instructions.offsideTrap}
-                  onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, offsideTrap: v } } })} />
-                <LeveledSlider label="Counter Attack" value={tactic.transition.counterAttackSpeed}
-                  levels={["hold-shape", "counter", "fast-break"] as const}
-                  labels={{ "hold-shape": "Hold shape", "fast-break": "Fast break" }}
-                  onChange={(v) => updateTactic({ transition: { ...tactic.transition, counterAttackSpeed: v } })} />
-                <LeveledSlider label="Out-of-Possession Shape" value={tactic.outOfPossession.formation}
-                  levels={FORMATIONS as unknown as readonly string[]}
-                  onChange={(v) => handleOutOfPossessionFormationChange(v)} />
-              </div>
-              <p className="mt-2 text-[11px] leading-snug text-ink-500">Every instruction above changes the match engine — pressing/tempo raise fatigue and fouls, a high line suppresses chances but concedes better ones, shoot-on-sight trades quality for volume.</p>
+            </div>
+          </div>
+
+          <div className="rounded-card border border-accent-500/30 bg-navy-900 p-4">
+            <p className="mb-3 rounded-card bg-accent-500/15 px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-accent-400">
+              Out Of Possession
+            </p>
+            <div className="flex flex-col gap-4">
+              <LeveledSlider label="Defensive Line" value={tactic.outOfPossession.instructions.defensiveLine}
+                levels={["deep", "balanced", "high"] as const}
+                onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, defensiveLine: v } } })} />
+              <LeveledSlider label="Defensive Width" value={tactic.outOfPossession.instructions.defensiveWidth}
+                levels={["narrow", "balanced", "wide"] as const}
+                onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, defensiveWidth: v } } })} />
+              <LeveledSlider label="Pressing" value={tactic.outOfPossession.instructions.closingDown}
+                levels={["sit-back", "own-half", "all-over"] as const}
+                labels={{ "sit-back": "Rarely", "own-half": "Sometimes", "all-over": "Much More Often" }}
+                onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, closingDown: v } } })} />
+              <LeveledSlider label="Tackling" value={tactic.outOfPossession.instructions.tackling}
+                levels={["cautious", "normal", "committed"] as const}
+                labels={{ cautious: "Stay on feet", normal: "Normal", committed: "Get stuck in" }}
+                onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, tackling: v } } })} />
+              <PairToggle label="Marking" value={tactic.outOfPossession.instructions.marking}
+                a="zonal" b="man" aLabel="Zonal" bLabel="Man marking"
+                onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, marking: v } } })} />
+              <ToggleRow label="Offside Trap" value={tactic.outOfPossession.instructions.offsideTrap}
+                onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, offsideTrap: v } } })} />
+              <ToggleRow label="Time Wasting" value={tactic.outOfPossession.instructions.timeWasting}
+                onChange={(v) => updateTactic({ outOfPossession: { ...tactic.outOfPossession, instructions: { ...tactic.outOfPossession.instructions, timeWasting: v } } })} />
+              <LeveledSlider label="Out-of-Possession Shape" value={tactic.outOfPossession.formation}
+                levels={FORMATIONS as unknown as readonly string[]}
+                onChange={(v) => handleOutOfPossessionFormationChange(v)} />
+              <p className="text-xs leading-snug text-ink-500">Every instruction here changes the match engine — pressing/tempo raise fatigue and fouls, a high line suppresses chances but concedes better ones, shoot-on-sight trades quality for volume.</p>
             </div>
           </div>
         </div>
@@ -642,8 +725,8 @@ function PairToggle<T extends string>({
     <div>
       <p className="mb-1 text-xs uppercase tracking-wide text-ink-500">{label}</p>
       <div className="flex overflow-hidden rounded-card border border-navy-600">
-        <button onClick={() => onChange(a)} className={`flex-1 px-2 py-1.5 text-xs ${value === a ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{aLabel}</button>
-        <button onClick={() => onChange(b)} className={`flex-1 px-2 py-1.5 text-xs ${value === b ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{bLabel}</button>
+        <button onClick={() => onChange(a)} className={`min-h-[40px] flex-1 px-2 py-2 text-xs ${value === a ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{aLabel}</button>
+        <button onClick={() => onChange(b)} className={`min-h-[40px] flex-1 px-2 py-2 text-xs ${value === b ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{bLabel}</button>
       </div>
     </div>
   );
@@ -656,7 +739,7 @@ function ToggleRow({ label, value, onChange }: { label: string; value: boolean; 
       <div className="flex gap-1.5">
         {[false, true].map((v) => (
           <button key={String(v)} onClick={() => onChange(v)}
-            className={`rounded-card px-2.5 py-1 text-xs ${value === v ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>
+            className={`min-h-[40px] rounded-card px-3 py-2 text-xs ${value === v ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>
             {v ? "Yes" : "No"}
           </button>
         ))}
