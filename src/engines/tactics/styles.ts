@@ -32,7 +32,7 @@ export const TACTICAL_STYLES: Record<TacticalStyleId, TacticalStyleDefinition> =
     description: "Short, patient passing to suffocate the opponent and pick the lock through possession.",
     bullets: ["Retains the ball through short passing triangles", "Draws the opposition out before playing through them"],
     defaults: {
-      mentality: "attacking",
+      mentality: "balanced",
       inPossession: { tempo: "normal", passingDirectness: "short", width: "narrow", playThroughBias: "centre", buildUpFromBack: true, creativeFreedom: "expressive" },
       outOfPossession: { defensiveWidth: "narrow", defensiveLine: "high", closingDown: "all-over", tackling: "normal", marking: "zonal", offsideTrap: true, timeWasting: false },
       attack: { finalThirdCrossing: "look-for-overlap", finalThirdShooting: "work-into-box", finalThirdRunning: "through-balls", passingFocus: "centre", goalkeeperDistribution: "short" },
@@ -88,8 +88,8 @@ export const TACTICAL_STYLES: Record<TacticalStyleId, TacticalStyleDefinition> =
     },
   },
   "clean-slate": {
-    id: "clean-slate", label: "Clean Slate", proactiveness: 0,
-    description: "No preset identity — every instruction starts balanced so you can build the tactic by hand.",
+    id: "clean-slate", label: "Balanced", proactiveness: 0,
+    description: "The default identity — balanced instructions everywhere, no extremes. Tweak from here to build your own.",
     bullets: ["Balanced defaults across every instruction", "Full manual control from the first tab"],
     defaults: {
       mentality: "balanced",
@@ -104,7 +104,7 @@ export const TACTICAL_STYLES: Record<TacticalStyleId, TacticalStyleDefinition> =
     description: "Bypasses midfield entirely — long balls forward to a target man.",
     bullets: ["Goalkeeper and defence go long at every chance", "Target man competes for every knockdown"],
     defaults: {
-      mentality: "defensive",
+      mentality: "balanced",
       inPossession: { tempo: "fast", passingDirectness: "long", width: "balanced", playThroughBias: "centre", buildUpFromBack: false, creativeFreedom: "disciplined" },
       outOfPossession: { defensiveWidth: "balanced", defensiveLine: "deep", closingDown: "sit-back", tackling: "normal", marking: "zonal", offsideTrap: false, timeWasting: false },
       attack: { finalThirdCrossing: "early-crosses", finalThirdShooting: "shoot-on-sight", finalThirdRunning: "run-at-defence", passingFocus: "centre", goalkeeperDistribution: "long" },

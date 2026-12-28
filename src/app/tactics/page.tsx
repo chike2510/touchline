@@ -20,7 +20,7 @@ import type {
 } from "@/domain/types";
 import {
   computeTacticalEffectiveness, describeModifiers, instructionModifiers,
-  shapeSuitability, suitabilityLabel,
+  shapeSuitability, styleCoherence, suitabilityLabel,
 } from "@/engines/tactics/effectiveness";
 
 const FORMATIONS = Object.keys(FORMATION_SLOTS);
@@ -253,6 +253,22 @@ export default function TacticsPage() {
     mutateWorld((w) => { w.clubs[w.userClubId]!.captainId = playerId; });
   }
 
+  // Apply a team play style to the CURRENT tactic: mentality + every
+  // instruction bundle, formation/roles/custom positions untouched.
+  // Tweaking instructions afterwards fades the coherence bonus and the
+  // UI labels the identity "Custom".
+  function handleApplyStyle(styleId: TacticSetup["tacticalStyleId"]) {
+    const d = TACTICAL_STYLES[styleId].defaults;
+    updateTactic({
+      tacticalStyleId: styleId,
+      mentality: d.mentality,
+      inPossession: { ...tactic!.inPossession, instructions: { ...d.inPossession } },
+      outOfPossession: { ...tactic!.outOfPossession, instructions: { ...d.outOfPossession } },
+      attack: { ...d.attack },
+      transition: { ...d.transition },
+    }, -6);
+  }
+
   function handleCreateTactic(styleId: TacticSetup["tacticalStyleId"], formation: string) {
     const { startingXI: freshXI } = pickAutoLineup(club!.squadIds, world!.players, formation);
     const fresh = buildTacticFromStyle(styleId, formation, freshXI, tactic!.name);
@@ -270,6 +286,8 @@ export default function TacticsPage() {
   });
   const modifiers = instructionModifiers(tactic);
   const style = TACTICAL_STYLES[tactic.tacticalStyleId];
+  const coherence = styleCoherence(tactic);
+  const isCustomStyle = coherence < 0.999;
   const selectedPlayerId = selectedSlot !== null ? inAssignments[selectedSlot] : null;
   const selectedRole = selectedPlayerId ? tactic.playerRoles[selectedPlayerId] : null;
   const intensity = intensityScore(tactic);
@@ -303,13 +321,52 @@ export default function TacticsPage() {
       </div>
 
       {topTab === "Overview" && (
+        <div className="flex flex-col gap-4 land:gap-3">
+          {/* Team play styles — the identity picker. Selecting one rewires
+              mentality + all instructions coherently; formation stays. */}
+          <div>
+            <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">Team Play Style</p>
+              <p className="text-xs text-ink-400">
+                {isCustomStyle
+                  ? <>Custom — based on <span className="font-semibold text-ink-100">{style.label}</span> ({Math.round(coherence * 100)}% of the preset; identity bonus fades as you tweak)</>
+                  : <>Playing <span className="font-semibold text-ink-100">{style.label}</span> — full identity bonus</>}
+              </p>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 land:gap-2.5" data-testid="style-picker">
+              {STYLE_ORDER.map((id) => {
+                const s = TACTICAL_STYLES[id];
+                const active = tactic.tacticalStyleId === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => handleApplyStyle(id)}
+                    className={`flex min-h-[104px] w-[208px] shrink-0 flex-col rounded-card border p-3 text-left transition-colors land:min-h-[96px] land:w-[196px] ${
+                      active
+                        ? isCustomStyle
+                          ? "border-dashed border-accent-400 bg-accent-500/15"
+                          : "border-accent-400 bg-accent-500/20 shadow-glow"
+                        : "border-navy-600 bg-navy-900 hover:bg-navy-800"
+                    }`}
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-display text-[15px] leading-tight text-ink-100">{s.label}</span>
+                      {active && (
+                        <span className="shrink-0 rounded bg-accent-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                          {isCustomStyle ? "Custom" : "Active"}
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-400">{s.description}</span>
+                    <span className="mt-auto pt-1.5 text-[10px] leading-snug text-ink-500">{s.bullets[0]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 land:grid-cols-3 land:gap-3">
           <div className="flex flex-col gap-4 land:gap-3">
-            <button onClick={() => setCreatingTactic(true)} className="rounded-card border border-navy-600 bg-navy-900 p-4 text-left hover:bg-navy-800">
-              <p className="text-[11px] uppercase tracking-wide text-ink-500">Tactical Style</p>
-              <p className="mt-1 font-display text-xl text-ink-100">{style.label}</p>
-              <p className="mt-1 text-xs text-ink-500">Tap to create a new tactic from a style template</p>
-            </button>
 
             <div className="rounded-card border border-navy-600 bg-navy-900 p-4">
               <p className="mb-2 text-[11px] uppercase tracking-wide text-ink-500">Mentality</p>
@@ -373,6 +430,7 @@ export default function TacticsPage() {
               Edit Instructions
             </button>
           </div>
+        </div>
         </div>
       )}
 

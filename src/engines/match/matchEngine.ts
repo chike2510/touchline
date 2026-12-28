@@ -167,15 +167,21 @@ export function simulateOneMinute(
   const homeStrength = computeTeamStrength(state.home, players, chemistryByClub[state.home.clubId] ?? 60, tacticFamiliarityByClub[state.home.clubId] ?? 60);
   const awayStrength = computeTeamStrength(state.away, players, chemistryByClub[state.away.clubId] ?? 60, tacticFamiliarityByClub[state.away.clubId] ?? 60);
 
-  // 1. Possession for this minute.
-  const homeAdv = state.context.isNeutralVenue ? 0 : state.context.homeAdvantageStrength * 8;
+  // 1. Possession for this minute. The score ratio is EXPONENTIATED:
+  // a coherent possession stack (short passing + build-up + narrow +
+  // slow + counter-press) compounds multiplicatively, and exponentiating
+  // turns that into genuine dominance (60-70% vs a direct side) instead
+  // of the old linear ratio where every style sat near 50%.
+  const homeAdv = state.context.isNeutralVenue ? 0 : state.context.homeAdvantageStrength * 1.2;
   const homeMods = instructionModifiers(state.home.tactic);
   const awayMods = instructionModifiers(state.away.tactic);
   const boostHome = (state.moraleBoostByClub[state.home.clubId] ?? 0) / 100;
   const boostAway = (state.moraleBoostByClub[state.away.clubId] ?? 0) / 100;
-  const possessionScoreHome = (homeStrength.possessionSkill + homeAdv) * homeMods.possession * (1 + boostHome);
-  const possessionScoreAway = awayStrength.possessionSkill * awayMods.possession * (1 + boostAway);
-  const homePossessionChance = possessionScoreHome / (possessionScoreHome + possessionScoreAway);
+  const possMod = (m: number) => Math.max(0.85, Math.min(1.3, m));
+  const possessionScoreHome = (homeStrength.possessionSkill + homeAdv) * possMod(homeMods.possession) * (1 + boostHome);
+  const possessionScoreAway = awayStrength.possessionSkill * possMod(awayMods.possession) * (1 + boostAway);
+  const possRatio = Math.pow(possessionScoreHome / Math.max(0.1, possessionScoreAway), 1.35);
+  const homePossessionChance = possRatio / (1 + possRatio);
   const homeHasBall = rand() < homePossessionChance * weatherMods.passingAccuracy + (1 - weatherMods.passingAccuracy) * 0.5;
 
   if (homeHasBall) state.possessionHomeTicks += 1; else state.possessionAwayTicks += 1;
@@ -186,7 +192,7 @@ export function simulateOneMinute(
   const possessingMods = homeHasBall ? homeMods : awayMods;
   const defendingMods = homeHasBall ? awayMods : homeMods;
   const passAttemptsThisMinute = Math.max(2, Math.round((6 + Math.round(rand() * 4)) * possessingMods.passVolume));
-  const passSuccessRate = clamp(0.68 + (possessingStrength.possessionSkill - 12) / 60 + possessingMods.passAccuracy, 0.45, 0.97) * weatherMods.passingAccuracy;
+  const passSuccessRate = clamp(0.7 + (possessingStrength.possessionSkill - 12) / 55 + possessingMods.passAccuracy, 0.5, 0.96) * weatherMods.passingAccuracy;
   let passesCompletedThisMinute = 0;
   for (let i = 0; i < passAttemptsThisMinute; i++) if (rand() < passSuccessRate) passesCompletedThisMinute += 1;
   if (homeHasBall) {
@@ -205,21 +211,27 @@ export function simulateOneMinute(
   // chance creation at the cost of defensive solidity (handled below via
   // defense's own mentality symmetric effect when they're attacking).
   const mentalityAttackBoost: Record<string, number> = {
-    "very-defensive": 0.6, defensive: 0.8, balanced: 1.0, attacking: 1.2, "very-attacking": 1.4,
+    "very-defensive": 0.82, defensive: 0.92, balanced: 1.0, attacking: 1.12, "very-attacking": 1.24,
   };
   const attackBoost = mentalityAttackBoost[attackingSetup.tactic.mentality] ?? 1;
 
   const concentrateFactor = (state.concentrateUntilByClub[defendingSetup.clubId] ?? 0) >= state.minute ? 0.8 : 1;
   const attackBoostMorale = 1 + (homeHasBall ? boostHome : boostAway);
-  const chanceRate = 0.20 * attackBoost * possessingMods.chanceRate * defendingMods.suppressOpponent * concentrateFactor * attackBoostMorale
+  const chanceRate = 0.21 * attackBoost * Math.min(1.45, possessingMods.chanceRate) * Math.max(0.75, defendingMods.suppressOpponent) * concentrateFactor * attackBoostMorale
     * (1 + (attackingStrength.attack - defendingStrength.defense) / 40) * (1 + attackHomeAdv / 100);
-  const chanceCreated = rand() < clamp(chanceRate, 0.005, 0.35);
+  const chanceCreated = rand() < clamp(chanceRate, 0.005, 0.3);
 
   // Expected Threat — a smaller, continuous measure of buildup danger,
   // separate from xG (which only accrues on an actual shot). Ticks up every
   // minute the team is in possession in proportion to attack vs. defense.
-  const xtTick = clamp(0.01 * (1 + (attackingStrength.attack - defendingStrength.defense) / 30), 0.002, 0.05);
+  const xtTick = clamp(0.011 * possessingMods.finalThirdRate * (1 + (attackingStrength.attack - defendingStrength.defense) / 30), 0.002, 0.05);
   if (homeHasBall) state.homeXt += xtTick; else state.awayXt += xtTick;
+
+  // Corners from pressure: wide/crossing sides force them even in minutes
+  // that don't become a shot.
+  if (rand() < 0.03 * possessingMods.setPieceRate) {
+    if (homeHasBall) state.cornersHome += 1; else state.cornersAway += 1;
+  }
 
   if (chanceCreated) {
     resolveOpenPlayChance(state, rand, attackingSetup, defendingSetup, attackingStrength, defendingStrength, weatherMods, homeHasBall, players, possessingMods.chanceQuality * defendingMods.opponentQuality, possessingMods.setPieceRate);
@@ -341,9 +353,9 @@ function resolveOpenPlayChance(
     state.events.push({ minute: state.minute, type: "free-kick", clubId: attacking.clubId, description: "Free kick in a dangerous area." });
   } else {
     isOpenPlay = true;
-    const baseXg = 0.22 * qualityMultiplier * (1 + (attackingStrength.attack - defendingStrength.defense) / 30);
-    xg = clamp(baseXg, 0.03, 0.6) * weatherMods.shotAccuracy;
-    const gkSave = 1 - clamp(defendingStrength.goalkeeping / 20, 0.3, 0.95) * 0.35;
+    const baseXg = 0.175 * qualityMultiplier * (1 + (attackingStrength.attack - defendingStrength.defense) / 30);
+    xg = clamp(baseXg, 0.03, 0.55) * weatherMods.shotAccuracy;
+    const gkSave = 1 - clamp(defendingStrength.goalkeeping / 20, 0.3, 0.95) * 0.22;
     scored = rand() < xg * gkSave;
   }
 
@@ -410,12 +422,12 @@ function rollForCards(state: MatchState, rand: () => number, defendingSetup: Tea
 
   // Most fouls never produce a card — roll for the foul itself first (at a
   // noticeably higher rate), then decide whether it's bad enough to book.
-  const foulBaseRate = 0.05 * (20 - defendingStrength.discipline) / 20 * instructionModifiers(defendingSetup.tactic).foulRate;
+  const foulBaseRate = 0.11 * (20 - defendingStrength.discipline) / 20 * Math.min(2, instructionModifiers(defendingSetup.tactic).foulRate);
   if (rand() < foulBaseRate) {
     if (isHomeDefending) state.foulsHome += 1; else state.foulsAway += 1;
   }
 
-  const cardBaseRate = 0.006 * (referee.strictness / 50) * (20 - defendingStrength.discipline) / 20 * instructionModifiers(defendingSetup.tactic).foulRate;
+  const cardBaseRate = 0.018 * (referee.strictness / 50) * (20 - defendingStrength.discipline) / 20 * Math.min(2, instructionModifiers(defendingSetup.tactic).foulRate);
   if (rand() < cardBaseRate) {
     const candidates = defendingSetup.startingXI.filter((id) => (state.playerStates[id]?.redCards ?? 0) === 0);
     if (candidates.length === 0) return;
