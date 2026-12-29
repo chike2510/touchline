@@ -59,7 +59,7 @@ export function TopBar() {
         <button
           onClick={async () => { const r = await simToNextMatch(); if (r === "matchday") router.push("/matchday"); }}
           disabled={simStatus === "simming"}
-          className="flex shrink-0 items-center gap-1.5 rounded-card border border-navy-600 px-4 py-2 text-sm font-semibold text-ink-200 transition-transform duration-150 active:scale-95 disabled:opacity-40 land:px-3 land:py-1.5 land:text-[13px]"
+          className="flex shrink-0 items-center gap-1.5 rounded-card border border-navy-600 px-4 py-2 text-sm font-semibold text-ink-200 tl-press disabled:opacity-40 land:px-3 land:py-1.5 land:text-[13px]"
           title="Fast-forward to the next matchday (stops if a decision needs you)"
         >
           Sim to match
@@ -68,7 +68,7 @@ export function TopBar() {
       <button
         onClick={handleContinue}
         disabled={!world || simStatus === "simming"}
-        className="flex shrink-0 items-center gap-1.5 rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-5 py-2 text-sm font-bold text-white shadow-glow transition-transform duration-150 active:scale-95 disabled:opacity-40 land:px-4 land:py-1.5 land:text-[13px]"
+        className="flex shrink-0 items-center gap-1.5 rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-5 py-2 text-sm font-bold text-white shadow-glow tl-press disabled:opacity-40 land:px-4 land:py-1.5 land:text-[13px]"
       >
         {isLive ? "Go to match" : simStatus === "simming" ? "Simming…" : "Continue"}
         <ChevronRight size={16} aria-hidden />

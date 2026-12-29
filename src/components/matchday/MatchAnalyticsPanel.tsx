@@ -13,8 +13,8 @@ function SplitBar({ label, homePct }: { label: string; homePct: number }) {
         <span>{Math.round(100 - homePct)}%</span>
       </div>
       <div className="flex h-1.5 overflow-hidden rounded-full bg-navy-700">
-        <div className="h-full bg-accent-500" style={{ width: `${homePct}%` }} />
-        <div className="h-full bg-pulse-500" style={{ width: `${100 - homePct}%` }} />
+        <div className="tl-bar h-full bg-accent-500" style={{ width: `${homePct}%` }} />
+        <div className="tl-bar h-full bg-pulse-500" style={{ width: `${100 - homePct}%` }} />
       </div>
     </div>
   );

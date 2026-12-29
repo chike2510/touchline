@@ -27,7 +27,7 @@ export function LeveledSlider<T extends string>({
       </div>
       <div className="relative flex h-10 items-center">
         <div className="h-1.5 w-full rounded-full bg-navy-700">
-          <div className="h-full rounded-full bg-accent-500" style={{ width: `${pct}%` }} />
+          <div className="tl-bar h-full rounded-full bg-accent-500" style={{ width: `${pct}%` }} />
         </div>
         <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-0">
           {levels.map((lvl, i) => (
@@ -39,7 +39,7 @@ export function LeveledSlider<T extends string>({
               style={{ marginLeft: i === 0 ? "-10px" : i === levels.length - 1 ? undefined : "-10px", marginRight: i === levels.length - 1 ? "-10px" : undefined }}
             >
               <span
-                className={`block h-5 w-5 rounded-full border-2 transition-transform duration-150 ${
+                className={`tl-thumb block h-5 w-5 rounded-full border-2 ${
                   i === index
                     ? "scale-125 border-white bg-accent-500 shadow-glow"
                     : "border-navy-600 bg-navy-800 hover:border-ink-500"
