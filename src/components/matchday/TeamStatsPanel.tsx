@@ -17,8 +17,8 @@ function StatRow({ row }: { row: Row }) {
         <span className={`w-14 font-data font-semibold ${awayBetter ? "text-ink-100" : "text-ink-400"}`}>{fmt(row.away, "away")}</span>
       </div>
       <div className="mx-auto mt-0.5 flex h-1 w-full max-w-[420px] overflow-hidden rounded-full bg-navy-700">
-        <div className="h-full bg-accent-500 transition-all duration-500" style={{ width: `${homePct}%` }} />
-        <div className="h-full flex-1 bg-pulse-500/70 transition-all duration-500" />
+        <div className="tl-bar h-full bg-accent-500" style={{ width: `${homePct}%` }} />
+        <div className="tl-bar h-full flex-1 bg-pulse-500/70" />
       </div>
     </div>
   );

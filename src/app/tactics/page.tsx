@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useGameStore } from "@/state/gameStore";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { FormationPitch, caToOverall } from "@/components/tactics/FormationPitch";
@@ -99,6 +99,20 @@ export default function TacticsPage() {
   const [creatingTactic, setCreatingTactic] = useState(false);
   const [changingFormation, setChangingFormation] = useState(false);
   const [pitchPhase, setPitchPhase] = useState<"in" | "out">("in");
+  // Sliding tab underline: measured from the active tab so it stretches
+  // toward the next tab and settles with a small overshoot.
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const bar = tabBarRef.current;
+      const activeEl = bar?.querySelector<HTMLElement>('[data-tab-active="true"]');
+      if (bar && activeEl) setTabIndicator({ left: activeEl.offsetLeft, width: activeEl.offsetWidth });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [topTab, world]);
 
   const club = world?.clubs[world.userClubId];
   const tactic = world?.activeTactic;
@@ -303,21 +317,31 @@ export default function TacticsPage() {
           <p className="text-[10px] uppercase tracking-wide text-ink-500">Tactical Effectiveness</p>
           <p className="font-data text-2xl font-bold leading-none text-positive-500">{effectiveness.overall}</p>
         </div>
-        <button onClick={() => setChangingFormation(true)} className="rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-sm font-semibold text-white shadow-glow active:scale-95">Formation</button>
-        <button onClick={() => setCreatingTactic(true)} className="rounded-card border border-navy-600 px-4 py-2 text-sm font-semibold text-ink-200 active:scale-95">New tactic</button>
+        <button onClick={() => setChangingFormation(true)} className="rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-sm font-semibold text-white shadow-glow tl-press">Formation</button>
+        <button onClick={() => setCreatingTactic(true)} className="rounded-card border border-navy-600 px-4 py-2 text-sm font-semibold text-ink-200 tl-press">New tactic</button>
       </div>
-      <div className="flex gap-1 overflow-x-auto border-b border-navy-700">
+      <div ref={tabBarRef} className="relative flex gap-1 overflow-x-auto border-b border-navy-700">
         {TOP_TABS.map((t) => (
           <button
             key={t}
+            data-tab-active={topTab === t}
             onClick={() => setTopTab(t)}
-            className={`min-h-[44px] shrink-0 px-3.5 py-2.5 text-sm transition-colors duration-150 land:min-h-[40px] land:py-2 ${
-              topTab === t ? "border-b-2 border-accent-500 font-medium text-ink-100" : "text-ink-500"
+            className={`tl-press min-h-[44px] shrink-0 px-3.5 py-2.5 text-sm land:min-h-[40px] land:py-2 ${
+              topTab === t ? "font-medium text-ink-100" : "text-ink-500"
             }`}
           >
             {t}
           </button>
         ))}
+        <span
+          aria-hidden
+          className="tl-indicator pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-accent-500 shadow-glow"
+          style={{
+            width: tabIndicator?.width ?? 0,
+            opacity: tabIndicator ? 1 : 0,
+            transform: `translateX(${tabIndicator?.left ?? 0}px)`,
+          }}
+        />
       </div>
 
       <div key={topTab} className="tl-tab-in">
@@ -342,7 +366,7 @@ export default function TacticsPage() {
                   <button
                     key={id}
                     onClick={() => handleApplyStyle(id)}
-                    className={`flex min-h-[104px] w-[208px] shrink-0 flex-col rounded-card border p-3 text-left transition-colors land:min-h-[96px] land:w-[196px] ${
+                    className={`tl-press-card flex min-h-[104px] w-[208px] shrink-0 flex-col rounded-card border p-3 text-left land:min-h-[96px] land:w-[196px] ${active ? "tl-pop" : ""} ${
                       active
                         ? isCustomStyle
                           ? "border-dashed border-accent-400 bg-accent-500/15"
@@ -353,7 +377,7 @@ export default function TacticsPage() {
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-display text-[15px] leading-tight text-ink-100">{s.label}</span>
                       {active && (
-                        <span className="shrink-0 rounded bg-accent-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                        <span className="tl-pop shrink-0 rounded bg-accent-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
                           {isCustomStyle ? "Custom" : "Active"}
                         </span>
                       )}
@@ -376,7 +400,7 @@ export default function TacticsPage() {
                   <button
                     key={m}
                     onClick={() => updateTactic({ mentality: m })}
-                    className={`min-h-[40px] rounded-card px-3 py-2 text-xs capitalize ${tactic.mentality === m ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}
+                    className={`tl-press min-h-[40px] rounded-card px-3 py-2 text-xs capitalize ${tactic.mentality === m ? "tl-pop bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}
                   >
                     {m.replace(/-/g, " ")}
                   </button>
@@ -402,7 +426,7 @@ export default function TacticsPage() {
                   </span>
                 )}
               </p>
-              <button onClick={() => setTopTab("Formation")} className="mt-3 min-h-[44px] w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2.5 text-sm font-semibold text-white shadow-glow active:scale-95">
+              <button onClick={() => setTopTab("Formation")} className="mt-3 min-h-[44px] w-full rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2.5 text-sm font-semibold text-white shadow-glow tl-press">
                 Open Formation
               </button>
             </div>
@@ -427,7 +451,7 @@ export default function TacticsPage() {
             <BulletCard title="In Possession" bullets={describeInPossession(tactic)} />
             <BulletCard title="In Transition" bullets={describeTransition(tactic)} />
             <BulletCard title="Out Of Possession" bullets={describeOutOfPossession(tactic)} />
-            <button onClick={() => setTopTab("Instructions")} className="min-h-[44px] rounded-card border border-navy-600 bg-navy-900 px-4 py-2.5 text-sm font-semibold text-ink-100 hover:bg-navy-800 active:scale-95">
+            <button onClick={() => setTopTab("Instructions")} className="min-h-[44px] rounded-card border border-navy-600 bg-navy-900 px-4 py-2.5 text-sm font-semibold text-ink-100 hover:bg-navy-800 tl-press">
               Edit Instructions
             </button>
           </div>
@@ -439,7 +463,7 @@ export default function TacticsPage() {
         <div className="grid grid-cols-1 gap-3 land:grid-cols-[minmax(0,1fr)_268px] xl:grid-cols-[minmax(0,1fr)_330px]">
           {/* Portrait-only header (landscape controls live in the right rail) */}
           <div className="flex items-center gap-2 land:hidden">
-            <button onClick={() => setChangingFormation(true)} className="min-h-[44px] flex-1 rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-left text-white shadow-glow active:scale-95">
+            <button onClick={() => setChangingFormation(true)} className="min-h-[44px] flex-1 rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-left text-white shadow-glow tl-press">
               <span className="block text-[10px] uppercase tracking-wide opacity-80">Formation — tap to change</span>
               <span className="font-display text-lg leading-tight">{pitchPhase === "in" ? tactic.inPossession.formation : tactic.outOfPossession.formation}</span>
             </button>
@@ -481,7 +505,7 @@ export default function TacticsPage() {
             {pitchCustom && (
               <button
                 onClick={() => handleResetPositions(pitchPhase)}
-                className="absolute right-2 top-2 z-40 min-h-[36px] rounded-card bg-navy-950/85 px-3 py-1.5 text-xs font-semibold text-ink-100 ring-1 ring-navy-600 active:scale-95"
+                className="absolute right-2 top-2 z-40 min-h-[36px] rounded-card bg-navy-950/85 px-3 py-1.5 text-xs font-semibold text-ink-100 ring-1 ring-navy-600 tl-press"
               >
                 Reset positions
               </button>
@@ -499,7 +523,7 @@ export default function TacticsPage() {
           {/* Right rail: controls, XI, editor, bench */}
           <div className="flex flex-col gap-3 land:max-h-[calc(100dvh-118px)] land:overflow-y-auto land:pr-1 xl:max-h-[calc(100dvh-190px)]">
             <div className="hidden flex-col gap-2 land:flex">
-              <button onClick={() => setChangingFormation(true)} className="min-h-[44px] rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-left text-white shadow-glow active:scale-95">
+              <button onClick={() => setChangingFormation(true)} className="min-h-[44px] rounded-card bg-gradient-to-r from-accent-500 to-accent-600 px-4 py-2 text-left text-white shadow-glow tl-press">
                 <span className="block text-[10px] uppercase tracking-wide opacity-80">Formation — tap to change</span>
                 <span className="font-display text-xl leading-tight">{tactic.inPossession.formation}</span>
               </button>
@@ -806,7 +830,7 @@ function Pillar({ label, value, hint }: { label: string; value: number; hint: st
         <span className="font-data text-sm font-bold text-ink-100">{value}</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-navy-700">
-        <div className={`h-full rounded-full transition-all duration-300 ${value >= 70 ? "bg-positive-500" : value >= 50 ? "bg-warning-500" : "bg-danger-500"}`} style={{ width: `${value}%` }} />
+        <div className={`tl-bar h-full rounded-full ${value >= 70 ? "bg-positive-500" : value >= 50 ? "bg-warning-500" : "bg-danger-500"}`} style={{ width: `${value}%` }} />
       </div>
       <p className="text-[10px] text-ink-500">{hint}</p>
     </div>
@@ -829,7 +853,7 @@ function MiniBar({ label, value, tone = "positive" }: { label: string; value: nu
     <div className="w-20">
       <p className="text-[10px] text-ink-500">{label}</p>
       <div className="h-1.5 overflow-hidden rounded-full bg-navy-700">
-        <div className={`h-full rounded-full ${tone === "positive" ? "bg-positive-500" : "bg-accent-500"}`} style={{ width: `${value}%` }} />
+        <div className={`tl-bar h-full rounded-full ${tone === "positive" ? "bg-positive-500" : "bg-accent-500"}`} style={{ width: `${value}%` }} />
       </div>
     </div>
   );
@@ -842,8 +866,8 @@ function PairToggle<T extends string>({
     <div>
       <p className="mb-1 text-xs uppercase tracking-wide text-ink-500">{label}</p>
       <div className="flex overflow-hidden rounded-card border border-navy-600">
-        <button onClick={() => onChange(a)} className={`min-h-[40px] flex-1 px-2 py-2 text-xs ${value === a ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{aLabel}</button>
-        <button onClick={() => onChange(b)} className={`min-h-[40px] flex-1 px-2 py-2 text-xs ${value === b ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{bLabel}</button>
+        <button onClick={() => onChange(a)} className={`tl-press min-h-[40px] flex-1 px-2 py-2 text-xs ${value === a ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{aLabel}</button>
+        <button onClick={() => onChange(b)} className={`tl-press min-h-[40px] flex-1 px-2 py-2 text-xs ${value === b ? "bg-accent-500 font-semibold text-white" : "bg-navy-800 text-ink-300"}`}>{bLabel}</button>
       </div>
     </div>
   );

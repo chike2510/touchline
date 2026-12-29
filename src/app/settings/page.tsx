@@ -52,7 +52,7 @@ function SettingsCard({ title, subtitle, icon: Icon, danger, children }: {
 /** Navigation-style row: label left, value + chevron right. */
 function ChevronRow({ label, value, onClick, danger }: { label: string; value?: string; onClick: () => void; danger?: boolean }) {
   return (
-    <button onClick={onClick} className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-card px-1 py-2 text-left transition-colors hover:bg-navy-800 active:scale-[0.99]">
+    <button onClick={onClick} className="tl-press-card flex min-h-[44px] w-full items-center justify-between gap-2 rounded-card px-1 py-2 text-left hover:bg-navy-800">
       <span className={`text-sm ${danger ? "font-semibold text-danger-500" : "text-ink-200"}`}>{label}</span>
       <span className="flex items-center gap-1 text-xs text-ink-500">
         {value}
@@ -84,8 +84,8 @@ function Select<T extends string>({ value, options, onChange }: { value: T; opti
 
 function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button role="switch" aria-checked={value} onClick={() => onChange(!value)} className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${value ? "bg-positive-500" : "bg-navy-600"}`}>
-      <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${value ? "translate-x-5" : "translate-x-0"}`} />
+    <button role="switch" aria-checked={value} data-on={value} onClick={() => onChange(!value)} className={`tl-switch relative h-6 w-11 shrink-0 rounded-full ${value ? "bg-positive-500" : "bg-navy-600"}`}>
+      <span className="tl-switch-thumb absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow" />
     </button>
   );
 }

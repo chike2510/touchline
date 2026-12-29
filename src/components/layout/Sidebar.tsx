@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -39,6 +39,20 @@ export function Sidebar() {
   const club = world ? world.clubs[world.userClubId] : undefined;
   const manager = world ? world.managers[world.userManagerId] : undefined;
   const boardConfidence = club?.boardConfidence ?? 0;
+  // Sliding active indicator: measured from the active link so it stretches
+  // and settles between items instead of the highlight teleporting.
+  const navRef = useRef<HTMLElement>(null);
+  const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const nav = navRef.current;
+      const activeEl = nav?.querySelector<HTMLElement>('[data-nav-active="true"]');
+      if (nav && activeEl) setIndicator({ top: activeEl.offsetTop, height: activeEl.offsetHeight });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [pathname, railExpanded]);
   const reputationStars = Math.round((manager?.reputation ?? 0) / 40); // 1-200 -> 0-5
 
   return (
@@ -55,21 +69,34 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-0.5 px-1.5 py-2 md:px-2.5 land:gap-0 land:px-1 land:py-1">
+      <nav ref={navRef} className="relative flex flex-1 flex-col gap-0.5 px-1.5 py-2 md:px-2.5 land:gap-0 land:px-1 land:py-1">
+        <span
+          aria-hidden
+          className="tl-indicator pointer-events-none absolute left-0 top-0 w-[3px] rounded-full bg-accent-500 shadow-glow"
+          style={{
+            height: indicator?.height ?? 0,
+            opacity: indicator ? 1 : 0,
+            transform: `translateY(${indicator?.top ?? 0}px)`,
+          }}
+        />
         {NAV_ITEMS.map(({ href, label, Icon }) => {
-          const active = pathname === href || (href !== "/home" && pathname?.startsWith(href));
+          // Normalise trailing slash (static export serves /home/) so the
+          // Home item and its sliding indicator activate correctly.
+          const path = pathname?.replace(/\/$/, "") || "/";
+          const active = path === href || (href !== "/home" && path.startsWith(href));
           return (
             <Link
               key={href}
               href={href}
               title={label}
-              className={`flex items-center gap-2.5 rounded-card px-2.5 py-2 text-[13px] transition-all duration-150 land:py-[5px] ${railExpanded ? "land:justify-start land:px-2.5" : "land:justify-center land:px-1"} ${
+              data-nav-active={active}
+              className={`tl-press flex items-center gap-2.5 rounded-card px-2.5 py-2 text-[13px] land:py-[5px] ${railExpanded ? "land:justify-start land:px-2.5" : "land:justify-center land:px-1"} ${
                 active
-                  ? "border-l-2 border-accent-500 bg-accent-500/12 font-medium text-accent-300"
-                  : "border-l-2 border-transparent text-ink-300 hover:bg-navy-700/60 hover:text-ink-100"
+                  ? "bg-accent-500/12 font-medium text-accent-300"
+                  : "text-ink-300 hover:bg-navy-700/60 hover:text-ink-100"
               }`}
             >
-              <Icon size={16} strokeWidth={active ? 2.2 : 1.8} aria-hidden className="shrink-0" />
+              <Icon size={16} strokeWidth={active ? 2.2 : 1.8} aria-hidden className={`shrink-0 ${active ? "tl-pop" : ""}`} />
               <span className={`hidden truncate md:inline ${railExpanded ? "land:!inline" : "land:!hidden"}`}>{label}</span>
             </Link>
           );
@@ -78,7 +105,7 @@ export function Sidebar() {
           onClick={() => setRailExpanded((v) => !v)}
           aria-label={railExpanded ? "Collapse navigation" : "Expand navigation"}
           data-testid="rail-toggle"
-          className="mt-1 hidden items-center gap-2.5 rounded-card px-2.5 py-[5px] text-[13px] text-ink-400 transition-colors hover:bg-navy-700/60 hover:text-ink-100 land:flex"
+          className="tl-press mt-1 hidden items-center gap-2.5 rounded-card px-2.5 py-[5px] text-[13px] text-ink-400 hover:bg-navy-700/60 hover:text-ink-100 land:flex"
         >
           {railExpanded ? <ChevronsLeft size={16} className="shrink-0" /> : <ChevronsRight size={16} className="shrink-0" />}
           {railExpanded && <span className="truncate">Collapse</span>}
@@ -117,7 +144,7 @@ export function Sidebar() {
             <span className="text-ink-200">{boardConfidence}%</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-navy-700">
-            <div className="h-full rounded-full bg-positive-500" style={{ width: `${boardConfidence}%` }} />
+            <div className="tl-bar h-full rounded-full bg-positive-500" style={{ width: `${boardConfidence}%` }} />
           </div>
         </div>
       </div>

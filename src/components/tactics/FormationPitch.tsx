@@ -65,6 +65,9 @@ export function FormationPitch({
   // Suppress the click that follows a completed drag so the editor doesn't
   // pop open when the manager was only repositioning a player.
   const suppressClickUntil = useRef(0);
+  // Slot that just landed from a drag — plays the squash-settle once.
+  const [settlingSlot, setSettlingSlot] = useState<number | null>(null);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function setDragBoth(next: DragState | null) {
     dragRef.current = next;
@@ -115,6 +118,9 @@ export function FormationPitch({
         y: Math.round(current.coord.y * 10) / 10,
       };
       onPositionChange?.(current.slotIndex, rounded);
+      setSettlingSlot(current.slotIndex);
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+      settleTimer.current = setTimeout(() => setSettlingSlot(null), 320);
     }
   }
 
@@ -188,8 +194,8 @@ export function FormationPitch({
           >
             <div
               title={player && suitability?.[i] !== undefined ? `Role suitability ${Math.round(suitability[i]!)}/100` : undefined}
-              className={`flex h-11 w-11 items-center land:h-8 land:w-8 land:text-[11px] justify-center rounded-full text-sm font-bold text-navy-950 shadow-glow ${
-                isDraggingThis ? "scale-125 ring-2 ring-white" : "transition-transform duration-150 group-hover:scale-110 group-active:scale-95"
+              className={`tl-disc flex h-11 w-11 items-center land:h-8 land:w-8 land:text-[11px] justify-center rounded-full text-sm font-bold text-navy-950 shadow-glow ${
+                isDraggingThis ? "tl-disc-dragging ring-2 ring-white" : settlingSlot === i ? "tl-disc-settle" : ""
               } ${
                 isSelected ? "ring-2 ring-pulse-400 ring-offset-2 ring-offset-transparent" : ""
               } ${player ? "bg-gradient-to-br from-white via-accent-400 to-accent-600" : "border-2 border-dashed border-ink-500 bg-navy-800 text-ink-500"}`}
