@@ -8,7 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:journeys",
+    "test:journeys": "npm run test:journeys:engine && npm run test:journeys:browser",
+    "test:journeys:engine": "node --experimental-strip-types --loader ./scripts/alias-loader.mjs --test tests/journeys/engine.journeys.test.mjs",
+    "test:journeys:browser": "node tests/journeys/browser.journeys.mjs"
   },
   "dependencies": {
     "next": "14.2.5",

@@ -2,3 +2,6 @@ node_modules/
 .next/
 out/
 *.tsbuildinfo
+
+# Critical-journey failure screenshots (regenerated each run)
+tests/journeys/artifacts/
